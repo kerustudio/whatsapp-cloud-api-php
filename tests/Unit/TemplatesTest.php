@@ -81,6 +81,7 @@ it('retrieves a template and keeps unknown values readable', function (): void {
         'rejected_reason' => 'NONE',
         'quality_score' => ['score' => 'GREEN', 'date' => 1700000000],
         'message_send_ttl_seconds' => 3600,
+        'last_updated_time' => '2024-01-02T03:04:05+0000',
     ])]);
 
     $template = $client->templates()->retrieve('1252715608684590');
@@ -92,7 +93,8 @@ it('retrieves a template and keeps unknown values readable', function (): void {
         ->and($template->statusValue)->toBe('SOMETHING_NEW')
         ->and($template->rejectedReason)->toBeNull()
         ->and($template->qualityScore)->toBe('GREEN')
-        ->and($template->timeToLive)->toBe(3600);
+        ->and($template->timeToLive)->toBe(3600)
+        ->and($template->updatedAt?->format(DATE_ATOM))->toBe('2024-01-02T03:04:05+00:00');
 });
 
 it('creates a template and reads Meta\'s answer', function (): void {

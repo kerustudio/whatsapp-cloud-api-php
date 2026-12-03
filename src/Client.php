@@ -10,6 +10,7 @@ use KeruStudio\WhatsAppCloudApi\Exceptions\InvalidConfiguration;
 use KeruStudio\WhatsAppCloudApi\Resources\BlockedUsers;
 use KeruStudio\WhatsAppCloudApi\Resources\BusinessUsernames;
 use KeruStudio\WhatsAppCloudApi\Resources\ContactBook;
+use KeruStudio\WhatsAppCloudApi\Resources\Flows;
 use KeruStudio\WhatsAppCloudApi\Resources\Groups;
 use KeruStudio\WhatsAppCloudApi\Resources\Media;
 use KeruStudio\WhatsAppCloudApi\Resources\Messages;
@@ -61,6 +62,14 @@ final readonly class Client implements ClientContract
     public function templates(): Templates
     {
         return new Templates($this->transporter, $this->businessAccountId ?? throw InvalidConfiguration::businessAccountRequired('Templates'));
+    }
+
+    /**
+     * @throws InvalidConfiguration when the client has no WhatsApp Business Account ID
+     */
+    public function flows(): Flows
+    {
+        return new Flows($this->transporter, $this->businessAccountId ?? throw InvalidConfiguration::businessAccountRequired('Flows'));
     }
 
     /**

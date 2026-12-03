@@ -295,6 +295,9 @@ pub fn routes(whatsapp: &mut WhatsAppRouter) {
    `Factory::withBusinessAccountId()`.
    Resumable uploads (start, transfer, resume) give the handles that template media headers
    and the profile picture take; they need `Factory::withAppId()`.
+   Flows (list, details with health per phone number, create, clone, metadata, Flow JSON
+   upload, preview links, assets, publish, deprecate, delete, migrate) with a fake that
+   follows Meta's lifecycle rules.
 7. Routing and filters; Flow JSON builder.
 8. Commerce and regional features: catalog and product messages, product templates, payments
    (`order_details`, `order_status`), address messages, call permission requests.
@@ -339,3 +342,7 @@ pub fn routes(whatsapp: &mut WhatsAppRouter) {
   `file_offset`. Read as "send from the offset", so only the remaining bytes are sent.
 - Resumable upload authorisation: the guide requires `Authorization: OAuth <token>` on the
   `upload:` endpoints, so those two calls use it; session creation keeps `Bearer`.
+- Flow migration `source_flow_names`: documented as an array in the query string. Sent as a
+  JSON list, the form Meta uses for `hsm_ids`.
+- Flow previews: asking for the `preview` field creates a link, so details leave it out and
+  `preview()` asks for it.

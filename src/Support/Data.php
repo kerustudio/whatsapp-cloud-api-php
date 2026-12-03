@@ -42,7 +42,8 @@ final class Data
     }
 
     /**
-     * A Unix timestamp, in seconds, as a UTC date.
+     * A date sent as a Unix timestamp in seconds, read as UTC, or as Graph's ISO 8601 form
+     * `2023-05-21T11:18:09+0000`.
      *
      * @param  array<array-key, mixed>  $data
      */
@@ -50,7 +51,19 @@ final class Data
     {
         $timestamp = self::int($data, $key);
 
-        return $timestamp === null ? null : (new DateTimeImmutable('@'.$timestamp))->setTimezone(new DateTimeZone('UTC'));
+        if ($timestamp !== null) {
+            return (new DateTimeImmutable('@'.$timestamp))->setTimezone(new DateTimeZone('UTC'));
+        }
+
+        $value = self::string($data, $key);
+
+        if ($value === null) {
+            return null;
+        }
+
+        $time = DateTimeImmutable::createFromFormat('Y-m-d\TH:i:sO', $value);
+
+        return $time === false ? null : $time;
     }
 
     /**

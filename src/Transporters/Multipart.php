@@ -15,7 +15,7 @@ final readonly class Multipart
 
     /**
      * @param  array<string, string>  $fields
-     * @param  array<string, MediaFile>  $files
+     * @param  array<string, MediaFile|Attachment>  $files
      */
     public function __construct(
         public array $fields = [],
@@ -42,7 +42,11 @@ final readonly class Multipart
 
         foreach ($this->files as $name => $file) {
             fwrite($stream, $this->partHeader($name, $file->filename)."Content-Type: {$file->mimeType}\r\n\r\n");
-            $file->copyTo($stream);
+            if ($file instanceof MediaFile) {
+                $file->copyTo($stream);
+            } else {
+                fwrite($stream, $file->contents);
+            }
             fwrite($stream, "\r\n");
         }
 

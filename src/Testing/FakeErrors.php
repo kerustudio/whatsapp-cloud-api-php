@@ -23,4 +23,16 @@ final class FakeErrors
             'error_subcode' => 33,
         ], 400);
     }
+
+    /**
+     * A generic invalid-parameter error, for requests Meta refuses in the object's state.
+     */
+    public static function invalidParameter(string $message): GraphException
+    {
+        return GraphException::from([
+            'message' => "(#100) {$message}",
+            'type' => 'OAuthException',
+            'code' => 100,
+        ], 400);
+    }
 }
