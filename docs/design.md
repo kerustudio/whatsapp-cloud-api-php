@@ -270,15 +270,17 @@ pub fn routes(whatsapp: &mut WhatsAppRouter) {
 ## Milestones for the PHP core
 
 1. Done: scaffold, transport, factory and client; errors mapped to exceptions.
-2. Done except the client fake: identity (`User`, `Bsuid`, `Group`, `Recipient`) and the
+2. Done: identity (`User`, `Bsuid`, `Group`, `Recipient`) and the
    messages resource with text, media, reaction, location, contacts and mark-as-read.
 3. Done: interactive messages (reply buttons, list, CTA URL, media carousel, location request,
    flow, contact info request), templates (named and positional values, media and location
    headers, quick reply, URL, copy code, one-time password and flow buttons, limited-time
    offers, carousels, tap targets), and the media resource (upload, lookup, delete, downloads
    checked against Meta's SHA-256 and sent only to Meta's hosts).
-4. Webhook parsing into typed updates and incoming messages; signature verification; the
-   client fake.
+4. Done: webhooks (verification challenge, `X-Hub-Signature-256` check, typed incoming
+   messages for every documented type, statuses with pricing, conversation and group
+   recipients, errors; other fields kept raw; lenient parsing tested on Meta's samples) and
+   `Testing\ClientFake` with assertions and in-memory media.
 5. Groups, business username, contact book, blocking.
 6. Templates, Flows and phone-number management resources; pagination.
 7. Routing and filters; Flow JSON builder.
@@ -288,8 +290,8 @@ pub fn routes(whatsapp: &mut WhatsAppRouter) {
 ## Still to confirm against live traffic
 
 - Whether sending to a BSUID is live: the docs said it would start in July 2026.
-- Exact system message payloads for `user_changed_user_id` (fields known, full JSON from the
-  webhook reference before writing fixtures).
+- Interactive `product` replies, `call_permission_reply` and `request_welcome` arrive as
+  `UnknownMessage` until milestone 8 models them.
 - Reactions, location and Flows in groups: not listed as supported, so treated as unsupported.
 - Stickers in groups: Meta defines media as audio, document, image and video, so stickers are
   refused for groups.
