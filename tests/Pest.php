@@ -8,6 +8,9 @@ use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Middleware;
 use GuzzleHttp\Psr7\Response;
 use KeruStudio\WhatsAppCloudApi\Client;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Messages\IncomingMessage;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Notification;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Webhook;
 use KeruStudio\WhatsAppCloudApi\WhatsApp;
 use Psr\Http\Message\RequestInterface;
 
@@ -86,4 +89,23 @@ function sentMessage(string $id = 'wamid.HBgLMTY1MDM4Nzk0MzkVAgARGBJDQjZCMzlEQUE
         'contacts' => [['input' => '+16505551234', 'wa_id' => '16505551234']],
         'messages' => [['id' => $id]],
     ];
+}
+
+/**
+ * A webhook payload from tests/Fixtures/webhooks: Meta's own samples from the docs, except
+ * files ending in -from-template, which are built from the documented templates.
+ */
+function webhookFixture(string $name): string
+{
+    return (string) file_get_contents(__DIR__."/Fixtures/webhooks/{$name}.json");
+}
+
+function parsedWebhook(string $name): Notification
+{
+    return Webhook::parse(webhookFixture($name));
+}
+
+function firstMessage(string $name): IncomingMessage
+{
+    return parsedWebhook($name)->messages()[0];
 }

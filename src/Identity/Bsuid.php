@@ -32,6 +32,14 @@ final readonly class Bsuid implements Stringable
         return new self($value);
     }
 
+    /**
+     * A BSUID, or null for null and anything that isn't one.
+     */
+    public static function tryFrom(?string $value): ?self
+    {
+        return $value !== null && self::isValid($value) ? new self($value) : null;
+    }
+
     public static function isValid(string $value): bool
     {
         return preg_match(self::PATTERN, $value) === 1;

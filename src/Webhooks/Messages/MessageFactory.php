@@ -1,0 +1,233 @@
+<?php
+
+declare(strict_types=1);
+
+namespace KeruStudio\WhatsAppCloudApi\Webhooks\Messages;
+
+use JsonException;
+use KeruStudio\WhatsAppCloudApi\Identity\Bsuid;
+use KeruStudio\WhatsAppCloudApi\Identity\Group;
+use KeruStudio\WhatsAppCloudApi\Identity\User;
+use KeruStudio\WhatsAppCloudApi\Support\Data;
+use KeruStudio\WhatsAppCloudApi\Webhooks\ContactProfile;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Identities;
+use KeruStudio\WhatsAppCloudApi\Webhooks\WebhookError;
+
+/**
+ * Turns one object of a webhook's `messages` array into a typed message. Required fields
+ * that are missing make it an {@see UnknownMessage} rather than one with made-up values.
+ *
+ * @internal
+ */
+final readonly class MessageFactory
+{
+    /**
+     * @param  list<ContactProfile>  $contacts  the webhook's `contacts`, for names and usernames
+     */
+    public function __construct(private array $contacts = []) {}
+
+    /**
+     * @param  array<string, mixed>  $message
+     */
+    public function make(array $message): ?IncomingMessage
+    {
+        $id = Data::string($message, 'id');
+
+        return $id === null ? null : $this->build($message, $this->envelope($id, $message));
+    }
+
+    /**
+     * @param  array<string, mixed>  $message
+     */
+    private function build(array $message, Envelope $envelope): IncomingMessage
+    {
+        $type = Data::string($message, 'type');
+        $content = $type === null ? [] : Data::object($message, $type);
+
+        return match ($type) {
+            'text' => $this->text($envelope, $content),
+            'image' => new ImageMessage($envelope, ReceivedMedia::from($content)),
+            'video' => new VideoMessage($envelope, ReceivedMedia::from($content)),
+            'audio' => new AudioMessage($envelope, ReceivedMedia::from($content), Data::bool($content, 'voice')),
+            'document' => new DocumentMessage($envelope, ReceivedMedia::from($content), Data::string($content, 'filename')),
+            'sticker' => new StickerMessage($envelope, ReceivedMedia::from($content), Data::bool($content, 'animated')),
+            'location' => new LocationMessage(
+                $envelope,
+                Data::float($content, 'latitude'),
+                Data::float($content, 'longitude'),
+                Data::string($content, 'name'),
+                Data::string($content, 'address'),
+                Data::string($content, 'url'),
+            ),
+            'reaction' => new ReactionMessage($envelope, Data::string($content, 'message_id'), Data::string($content, 'emoji')),
+            'button' => new ButtonMessage($envelope, Data::string($content, 'text'), Data::string($content, 'payload')),
+            'interactive' => $this->interactive($envelope, $content),
+            'contacts' => new ContactsMessage($envelope, array_map(ReceivedContact::from(...), Data::objects($message, 'contacts'))),
+            'order' => $this->order($envelope, $content),
+            'edit' => $this->edit($envelope, $content),
+            'revoke' => new RevokeMessage($envelope, Data::string($content, 'original_message_id')),
+            'system' => $this->system($envelope, $content),
+            'unsupported' => new UnsupportedMessage($envelope, Data::string($content, 'type'), WebhookError::listFrom($message)),
+            default => new UnknownMessage($envelope),
+        };
+    }
+
+    /**
+     * @param  array<string, mixed>  $content
+     */
+    private function text(Envelope $envelope, array $content): IncomingMessage
+    {
+        $body = Data::string($content, 'body');
+
+        return $body === null ? new UnknownMessage($envelope) : new TextMessage($envelope, $body);
+    }
+
+    /**
+     * @param  array<string, mixed>  $content
+     */
+    private function interactive(Envelope $envelope, array $content): IncomingMessage
+    {
+        $type = Data::string($content, 'type');
+        $reply = $type === null ? [] : Data::object($content, $type);
+        $id = Data::string($reply, 'id');
+
+        return match (true) {
+            $type === 'button_reply' && $id !== null => new ButtonReply($envelope, $id, Data::string($reply, 'title')),
+            $type === 'list_reply' && $id !== null => new ListReply($envelope, $id, Data::string($reply, 'title'), Data::string($reply, 'description')),
+            $type === 'nfm_reply' => new FlowReply($envelope, Data::string($reply, 'name'), $this->json(Data::string($reply, 'response_json'))),
+            default => new UnknownMessage($envelope),
+        };
+    }
+
+    /**
+     * @param  array<string, mixed>  $content
+     */
+    private function order(Envelope $envelope, array $content): OrderMessage
+    {
+        return new OrderMessage(
+            $envelope,
+            Data::string($content, 'catalog_id'),
+            Data::string($content, 'text'),
+            array_map(static fn (array $item): array => [
+                'productRetailerId' => Data::string($item, 'product_retailer_id'),
+                'quantity' => Data::int($item, 'quantity'),
+                'itemPrice' => Data::float($item, 'item_price'),
+                'currency' => Data::string($item, 'currency'),
+            ], Data::objects($content, 'product_items')),
+        );
+    }
+
+    /**
+     * The edit's new content is parsed as a message of its own, carrying the original's ID.
+     *
+     * @param  array<string, mixed>  $content
+     */
+    private function edit(Envelope $envelope, array $content): IncomingMessage
+    {
+        $originalId = Data::string($content, 'original_message_id');
+        $edited = Data::object($content, 'message');
+
+        if ($originalId === null || $edited === []) {
+            return new UnknownMessage($envelope);
+        }
+
+        $context = Data::object($edited, 'context');
+        $editedEnvelope = new Envelope(
+            $originalId,
+            $envelope->sentAt,
+            $envelope->from,
+            $envelope->group,
+            $context === [] ? null : Context::from($context),
+            null,
+            $edited,
+        );
+
+        return new EditMessage($envelope, $originalId, $this->build($edited, $editedEnvelope));
+    }
+
+    /**
+     * @param  array<string, mixed>  $content
+     */
+    private function system(Envelope $envelope, array $content): SystemMessage
+    {
+        return new SystemMessage(
+            $envelope,
+            Data::string($content, 'type'),
+            Data::string($content, 'body'),
+            Identities::phone(Data::string($content, 'wa_id')),
+            Bsuid::tryFrom(Data::string($content, 'user_id')),
+            Bsuid::tryFrom(Data::string($content, 'parent_user_id')),
+            Bsuid::tryFrom(Data::string($content, 'previous_user_id')),
+            Bsuid::tryFrom(Data::string($content, 'previous_parent_user_id')),
+        );
+    }
+
+    /**
+     * @param  array<string, mixed>  $message
+     */
+    private function envelope(string $id, array $message): Envelope
+    {
+        $context = Data::object($message, 'context');
+        $referral = Data::object($message, 'referral');
+        $groupId = Data::string($message, 'group_id');
+
+        return new Envelope(
+            $id,
+            Data::time($message, 'timestamp'),
+            $this->sender($message),
+            $groupId === null || trim($groupId) === '' ? null : Group::id($groupId),
+            $context === [] ? null : Context::from($context),
+            $referral === [] ? null : Referral::from($referral),
+            $message,
+        );
+    }
+
+    /**
+     * The sender from the message's own fields, with name and username from `contacts`.
+     *
+     * @param  array<string, mixed>  $message
+     */
+    private function sender(array $message): ?User
+    {
+        $phone = Identities::phone(Data::string($message, 'from'));
+        $userId = Data::string($message, 'from_user_id');
+        $profile = $this->profileFor($phone, Bsuid::tryFrom($userId))?->user;
+
+        return Identities::user(
+            $phone,
+            $userId,
+            Data::string($message, 'from_parent_user_id') ?? $profile?->parentUserId?->value,
+            $profile?->username,
+            $profile?->name,
+        );
+    }
+
+    private function profileFor(?string $phone, ?Bsuid $userId): ?ContactProfile
+    {
+        foreach ($this->contacts as $contact) {
+            if ($contact->matches($phone, $userId)) {
+                return $contact;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function json(?string $json): array
+    {
+        if ($json === null) {
+            return [];
+        }
+
+        try {
+            $data = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
+        } catch (JsonException) {
+            return [];
+        }
+
+        return Data::object(['data' => $data], 'data');
+    }
+}
