@@ -8,12 +8,15 @@ use KeruStudio\WhatsAppCloudApi\Contracts\ClientContract;
 use KeruStudio\WhatsAppCloudApi\Contracts\TransporterContract;
 use KeruStudio\WhatsAppCloudApi\Exceptions\InvalidConfiguration;
 use KeruStudio\WhatsAppCloudApi\Resources\BlockedUsers;
+use KeruStudio\WhatsAppCloudApi\Resources\BusinessProfile;
 use KeruStudio\WhatsAppCloudApi\Resources\BusinessUsernames;
 use KeruStudio\WhatsAppCloudApi\Resources\ContactBook;
 use KeruStudio\WhatsAppCloudApi\Resources\Flows;
 use KeruStudio\WhatsAppCloudApi\Resources\Groups;
 use KeruStudio\WhatsAppCloudApi\Resources\Media;
 use KeruStudio\WhatsAppCloudApi\Resources\Messages;
+use KeruStudio\WhatsAppCloudApi\Resources\PhoneNumber;
+use KeruStudio\WhatsAppCloudApi\Resources\PhoneNumbers;
 use KeruStudio\WhatsAppCloudApi\Resources\Templates;
 use KeruStudio\WhatsAppCloudApi\Resources\Uploads;
 
@@ -70,6 +73,29 @@ final readonly class Client implements ClientContract
     public function flows(): Flows
     {
         return new Flows($this->transporter, $this->businessAccountId ?? throw InvalidConfiguration::businessAccountRequired('Flows'));
+    }
+
+    /**
+     * The client's own phone number.
+     */
+    public function phoneNumber(): PhoneNumber
+    {
+        return new PhoneNumber($this->transporter, $this->phoneNumberId);
+    }
+
+    public function businessProfile(): BusinessProfile
+    {
+        return new BusinessProfile($this->transporter, $this->phoneNumberId);
+    }
+
+    /**
+     * Every phone number of the WhatsApp Business Account.
+     *
+     * @throws InvalidConfiguration when the client has no WhatsApp Business Account ID
+     */
+    public function phoneNumbers(): PhoneNumbers
+    {
+        return new PhoneNumbers($this->transporter, $this->businessAccountId ?? throw InvalidConfiguration::businessAccountRequired('Phone number lists'));
     }
 
     /**

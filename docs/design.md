@@ -298,6 +298,10 @@ pub fn routes(whatsapp: &mut WhatsAppRouter) {
    Flows (list, details with health per phone number, create, clone, metadata, Flow JSON
    upload, preview links, assets, publish, deprecate, delete, migrate) with a fake that
    follows Meta's lifecycle rules.
+   Phone numbers: the account's list, and for the client's number its details, health,
+   code verification, registration (with local storage regions), deregistration, PIN and
+   conversational components (ice breakers, commands, welcome messages); the business
+   profile with Meta's field limits; fakes that model verification and registration.
 7. Routing and filters; Flow JSON builder.
 8. Commerce and regional features: catalog and product messages, product templates, payments
    (`order_details`, `order_status`), address messages, call permission requests.
@@ -346,3 +350,10 @@ pub fn routes(whatsapp: &mut WhatsAppRouter) {
   JSON list, the form Meta uses for `hsm_ids`.
 - Flow previews: asking for the `preview` field creates a link, so details leave it out and
   `preview()` asks for it.
+- Phone number quality: one reference lists `NA`, another `UNKNOWN`; code verification
+  status is `UNVERIFIED` in one, `NOT_VERIFIED` and `EXPIRED` in another. Values are kept as
+  sent; the enums cover the reference used for the list endpoint.
+- `verify_code`: the guide sends `code` as form data, the reference as a body field. Sent
+  as JSON, like every other Graph POST here.
+- Ice breakers and commands: emojis are not supported, but no rule says what counts as one,
+  so they are left to Meta to refuse.

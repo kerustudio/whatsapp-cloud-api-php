@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace KeruStudio\WhatsAppCloudApi\Contracts;
 
 use KeruStudio\WhatsAppCloudApi\Contracts\Resources\BlockedUsersContract;
+use KeruStudio\WhatsAppCloudApi\Contracts\Resources\BusinessProfileContract;
 use KeruStudio\WhatsAppCloudApi\Contracts\Resources\BusinessUsernamesContract;
 use KeruStudio\WhatsAppCloudApi\Contracts\Resources\ContactBookContract;
 use KeruStudio\WhatsAppCloudApi\Contracts\Resources\FlowsContract;
 use KeruStudio\WhatsAppCloudApi\Contracts\Resources\GroupsContract;
 use KeruStudio\WhatsAppCloudApi\Contracts\Resources\MediaContract;
 use KeruStudio\WhatsAppCloudApi\Contracts\Resources\MessagesContract;
+use KeruStudio\WhatsAppCloudApi\Contracts\Resources\PhoneNumberContract;
+use KeruStudio\WhatsAppCloudApi\Contracts\Resources\PhoneNumbersContract;
 use KeruStudio\WhatsAppCloudApi\Contracts\Resources\TemplatesContract;
 use KeruStudio\WhatsAppCloudApi\Contracts\Resources\UploadsContract;
 
@@ -33,6 +36,12 @@ interface ClientContract
     public function uploads(): UploadsContract;
 
     public function flows(): FlowsContract;
+
+    public function phoneNumber(): PhoneNumberContract;
+
+    public function businessProfile(): BusinessProfileContract;
+
+    public function phoneNumbers(): PhoneNumbersContract;
 
     public function phoneNumberId(): string;
 }
