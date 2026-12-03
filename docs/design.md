@@ -281,14 +281,32 @@ pub fn routes(whatsapp: &mut WhatsAppRouter) {
    messages for every documented type, statuses with pricing, conversation and group
    recipients, errors; other fields kept raw; lenient parsing tested on Meta's samples) and
    `Testing\ClientFake` with assertions and in-memory media.
-5. Groups, business username, contact book, blocking.
-6. Templates, Flows and phone-number management resources; pagination.
+5. Done: groups (create, list, retrieve, update, picture, delete, invite links, participant
+   removal, join requests, pinning, the `group_id` template parameter, and typed webhooks
+   for all four group fields), blocking with partial failures returned rather than thrown,
+   business username with Meta's format rules checked locally and its webhook, the contact
+   book, cursor pagination (`Page`), and fakes for each.
+6. Templates, Flows and phone-number management resources.
 7. Routing and filters; Flow JSON builder.
 8. Commerce and regional features: catalog and product messages, product templates, payments
    (`order_details`, `order_status`), address messages, call permission requests.
 
 ## Still to confirm against live traffic
 
+- Adding group participants: the API reference lists `POST /{group_id}/participants`, but
+  the guide says participants can only join by invite link. Not offered.
+- Pin `expiration_days`: typed as an integer, shown as a string in the example. Sent as an
+  integer.
+- Group webhook samples are not valid JSON (comments, trailing commas) and place
+  `initiated_by` both inside and outside the event. Read from the event object.
+- Group list `created_at` is documented only as a string. Read as a Unix timestamp, the
+  format of `creation_timestamp`.
+- Group creation answers with `request_id` (from the OpenAPI spec; the guide shows no
+  response). The group ID comes by webhook.
+- Business username domain endings: Meta lists examples (.com, .org…), so only those are
+  refused locally.
+- Blocking partial failures (139100): the HTTP status isn't documented; the result is read
+  from the body whatever the status.
 - Whether sending to a BSUID is live: the docs said it would start in July 2026.
 - Interactive `product` replies, `call_permission_reply` and `request_welcome` arrive as
   `UnknownMessage` until milestone 8 models them.
