@@ -1,0 +1,286 @@
+# WhatsApp Cloud API packages: design
+
+A family of packages for Meta's WhatsApp Cloud API, built alongside our WhatsApp Flows crypto
+packages so that one ecosystem sends a flow, serves its endpoint and receives its completion.
+
+| | PHP | Rust |
+|---|---|---|
+| Core, no framework | `kerustudio/whatsapp-cloud-api-php` | crate name to be decided (`whatsapp-cloud-api` is taken) |
+| Framework layer | `kerustudio/laravel-whatsapp-cloud-api` | Laravel for Rust integration |
+| Flows crypto (exists) | `kerustudio/whatsapp-flows-crypto-php`, `kerustudio/laravel-whatsapp-flows-crypto` | `whatsapp-flows-crypto`, `laravel-whatsapp-flows-crypto` |
+
+Build order: PHP core, Laravel layer, massage-pro adopts it (booking flow), then the Rust core and
+its Laravel for Rust integration, mirroring the PHP API.
+
+## Ground rules
+
+- **Graph API v27.0 by default**, configurable per client.
+- PHP 8.2+, Laravel 12 and 13. Same tooling and style as the crypto packages
+  (openai-php/client + openai-php/laravel): Pest, PHPStan (strict), Pint, Rector.
+- HTTP through PSR-18/PSR-17 with discovery, so any client works. Guzzle in dev only.
+- Readonly response objects. Builders are immutable (every `with…` returns a copy).
+- **Never key people by phone number alone.** Usernames let users hide their number; every
+  messages webhook carries a business-scoped user ID (BSUID).
+- New webhook types never crash parsing: unknown updates and message types arrive as `Unknown`
+  objects with the raw payload.
+- Facts come from Meta's OpenAPI spec (`facebook/openapi`, `business-messaging-api_v23.0.yaml`)
+  and the docs, mirrored as Markdown in `.reference/` (gitignored). Newer features (usernames,
+  BSUIDs) come from the docs, since the spec stops at v23.0.
+
+## PHP core: `kerustudio/whatsapp-cloud-api-php`
+
+Namespace `KeruStudio\WhatsAppCloudApi`.
+
+```
+src/
+├── WhatsApp.php                  # WhatsApp::client($token, $phoneNumberId), WhatsApp::factory()
+├── Factory.php                   # withToken, withPhoneNumberId, withBusinessAccountId,
+│                                 # withApiVersion (default v27.0), withHttpClient, withBaseUri
+├── Client.php                    # entry to every resource; immutable
+├── Contracts/                    # ClientContract, TransporterContract, resource contracts
+├── Transporters/                 # HttpTransporter (PSR-18), Payload, Headers, BaseUri, Response
+├── Identity/
+│   ├── User.php                  # phone (?), userId (BSUID), parentUserId (?), username (?), name (?)
+│   ├── Bsuid.php                 # "CC." + up to 128 alphanumerics, e.g. US.13491208655302741918
+│   ├── Group.php                 # Group::id('…'); ids are never guessed from strings
+│   └── Recipient.php             # what a message goes to: phone, BSUID (or parent BSUID), User, Group
+├── Messages/                     # fluent, immutable builders
+│   ├── Message.php               # to(Recipient|string|User|Group), replyTo($messageId), toArray()
+│   ├── Text.php                  # body, previewUrl
+│   ├── Image.php, Video.php, Audio.php, Document.php, Sticker.php   # Media::id/url, caption, filename
+│   ├── Location.php, LocationRequest.php, Contacts.php, Reaction.php, Address.php
+│   ├── Interactive/              # Buttons, ListMessage (Section, Row), CtaUrl, MediaCarousel,
+│   │                             # Flow, Product, ProductList
+│   ├── Template/                 # Template, Header, Body, Button, Parameter
+│   │                             # (text, currency, date_time, image, video, document, location,
+│   │                             #  coupon code, flow, group invite)
+│   └── Pin.php                   # groups only: pin or unpin, 1–30 days
+├── Media/MediaSource.php         # Media::id(), Media::url(), Media::path(), Media::contents()
+├── Resources/
+│   ├── Messages.php              # send(), markAsRead(), typing() (typing indicator on read)
+│   ├── MarketingMessages.php     # POST /{phone}/marketing_messages
+│   ├── Media.php                 # upload(), info(), download(), delete()
+│   ├── Templates.php             # list (paginated), get, create, update, delete
+│   ├── Flows.php                 # list, create, updateJson (assets), publish, deprecate, delete, preview
+│   ├── Groups.php                # create, list, get, update, delete, inviteLink, resetInviteLink,
+│   │                             # removeParticipants, joinRequests → list / approve / reject
+│   ├── PhoneNumbers.php          # list, get, register, deregister, requestCode, verifyCode, settings
+│   ├── BusinessUsername.php      # get, set (transfer_action), delete, suggestions
+│   ├── ContactBook.php           # check (present flag), delete — by BSUID
+│   ├── BusinessProfile.php
+│   ├── Subscriptions.php         # subscribed_apps on a WABA
+│   ├── QrCodes.php               # message_qrdls
+│   ├── Blocking.php              # block_users; accepts phones, BSUIDs and parent BSUIDs
+│   └── Calls.php                 # later
+├── Responses/                    # readonly DTOs + CursorPaginator (IteratorAggregate, lazy pages)
+│   └── Messages/SendResponse.php # messageId, contact: input, phone (?), userId (?), parentUserId (?)
+├── Webhooks/
+│   ├── Webhook.php               # parse(body): list<Update>; verifyChallenge(); verifySignature()
+│   │                             # (signatures via kerustudio/whatsapp-flows-crypto-php)
+│   ├── Updates/
+│   │   ├── MessageReceived.php   # message, sender: User, group: ?Group, business phone metadata
+│   │   ├── StatusUpdated.php     # sent/delivered/read/failed, pricing, errors, group recipient
+│   │   ├── FlowCompleted.php     # nfm_reply with decoded response_json and flow_token
+│   │   ├── UserChangedNumber.php, UserChangedUserId.php   # system messages, with previous ids
+│   │   ├── BusinessUsernameUpdated.php                    # approved, reserved, deleted (+ revoked)
+│   │   ├── TemplateStatusUpdated.php, TemplateQualityUpdated.php, TemplateCategoryUpdated.php
+│   │   ├── PhoneNumberQualityUpdated.php, PhoneNumberNameUpdated.php, AccountUpdated.php
+│   │   ├── UserPreferencesUpdated.php                     # marketing opt-out / opt-in
+│   │   ├── Groups/               # GroupCreated, GroupDeleted, ParticipantsJoined, ParticipantsLeft,
+│   │   │                         # ParticipantsRemoved, JoinRequested, JoinRequestRevoked,
+│   │   │                         # GroupSettingsUpdated, GroupSuspended, GroupSuspensionCleared
+│   │   └── Unknown.php
+│   └── Messages/                 # incoming: TextMessage, ImageMessage … StickerMessage,
+│                                 # LocationMessage, ContactsMessage, ReactionMessage, ButtonReply,
+│                                 # ListReply, OrderMessage, EditedMessage, RevokedMessage,
+│                                 # UnsupportedMessage, UnknownMessage
+├── Routing/                      # pywa-style handlers for plain PHP
+│   ├── Router.php                # $router->on(Filter::text('menu'), $handler); dispatch(updates)
+│   └── Filter.php                # text, startsWith, matches, button, list, flow, from, media,
+│                                 # location, inGroup, direct, all, any, not
+├── Flows/Json/                   # Flow JSON builder with our hard-won checks (see FLOW_IDEAS.md)
+├── Enums/                        # MessageType, MessageStatus, MediaType, TemplateCategory,
+│                                 # TemplateStatus, PricingCategory (incl. group_*), UsernameStatus…
+├── Exceptions/
+│   ├── GraphException.php        # message, type, code, subcode, details, fbtraceId, raw
+│   ├── TransporterException.php, UnserializableResponse.php
+│   └── named by Meta error code:
+│       ├── OutsideCustomerServiceWindow   131047
+│       ├── RecipientUnreachable           131026
+│       ├── ThroughputExceeded             130429 (messages), 80007
+│       ├── PairRateLimitExceeded          131056
+│       ├── BsuidRecipientNotSupported     131062
+│       ├── TemplateParametersMismatch     132000, 132012
+│       ├── TemplateNotFound               132001
+│       ├── TemplatePaused                 132015, 132016
+│       ├── FlowBlocked / FlowThrottled    132068 / 132069
+│       ├── MarketingOptedOut              131050
+│       ├── DuplicateRequest               1752041
+│       ├── AccessTokenExpired             190
+│       └── UsernameUnavailable … UsernameChangeLimitReached   147001–147007, 130429/2655131
+└── Testing/
+    ├── ClientFake.php            # records sends; assertSent, assertSentTimes, assertNothingSent
+    └── WebhookPayload.php        # builders for every update type, for handler tests
+```
+
+### Identity rules (from Meta's BSUID docs)
+
+- Incoming messages carry `from_user_id` (BSUID) and maybe `profile.username`; `from` and `wa_id`
+  are present only if the phone is shareable (messages in the last 30 days, or the contact book).
+- Sending: `to` (phone), `recipient` (BSUID or parent BSUID), or both. With both, **the phone
+  takes precedence** and the response omits `user_id`. `Recipient::forUser()` sends both when
+  both are known, which Meta recommends because it keeps phone numbers coming in webhooks.
+- One-tap, zero-tap and copy-code authentication templates can't go to a BSUID: builders refuse
+  them before sending; Meta's error is 131062.
+- `user_changed_number` and `user_changed_user_id` system messages carry the new ids plus
+  `previous_user_id` and `previous_parent_user_id`.
+
+### Groups rules (from Meta's Groups docs)
+
+- Official Business Accounts only; up to 8 participants per group, 10,000 groups per number.
+- No adding participants: send the invite link, or the `group_invite_link` utility template.
+- Messages to groups: `"recipient_type": "group", "to": "<GROUP_ID>"`. Only text, media, text and
+  media templates, pin/unpin and mark-as-read. **No interactive messages.** Builders allowed in
+  groups implement `SendableToGroup`; everything else throws `UnsupportedInGroups` before sending.
+- Inbound group messages carry `group_id`; the sender is `from_user_id`. Statuses carry
+  `recipient_type: group` and the participant, and may be aggregated.
+
+### Usage
+
+```php
+$whatsapp = WhatsApp::client($token, $phoneNumberId);
+
+$whatsapp->messages()->send(Text::to('256772123456')->body('Your order is on its way'));
+$whatsapp->messages()->send(Text::to(Bsuid::from('UG.8f3k…'))->body('Hi'));
+$whatsapp->messages()->send(Image::to($phone)->media(Media::url('https://…/rolex.jpg'))->caption('Special'));
+
+$whatsapp->messages()->send(
+    ListMessage::to($phone)->body('What would you like?')->button('Menu')
+        ->section('Snacks', fn (Section $s) => $s
+            ->row('rolex', 'Classic Rolex', 'UGX 4,000')
+            ->row('samosa', 'Samosas', 'UGX 3,000'))
+);
+
+$whatsapp->messages()->send(
+    Template::to($phone)->name('order_ready')->language('en')
+        ->body(Parameter::text('A101'), Parameter::currency(25_000, 'UGX'))
+);
+
+$whatsapp->messages()->send(
+    Flow::to($phone)->id('1234567890')->cta('Order now')->token($order->token)->dataExchange()
+        ->body('Order from Mama’s Kitchen')
+);
+
+$group = $whatsapp->groups()->create('Ntinda riders', description: 'Daily dispatch', joinApproval: true);
+$whatsapp->messages()->send(Text::to($group)->body('Three orders ready at Kololo'));
+
+foreach ($whatsapp->templates()->list() as $template) { /* pages load lazily */ }
+
+try {
+    $whatsapp->messages()->send(Text::to($phone)->body('Hi again'));
+} catch (OutsideCustomerServiceWindow) {
+    $whatsapp->messages()->send(Template::to($phone)->name('reconnect'));
+}
+
+$router = new Router();
+$router->on(Filter::text('menu')->direct(), fn (TextMessage $m) => $m->reply(Text::make('Our menu…')));
+$router->on(Filter::flow('food_order'), fn (FlowCompleted $f) => Orders::confirm($f->response['order_number']));
+$router->dispatch(Webhook::parse($body, signature: $header, appSecret: $secret));
+```
+
+## Laravel layer: `kerustudio/laravel-whatsapp-cloud-api`
+
+```
+config/whatsapp.php               # numbers (default + named), token, app_secret, verify_token,
+                                  # api_version, webhook path, queue, routes file, identity sync
+routes/whatsapp.php (published)   # conversation routes, like routes/web.php
+src/
+├── WhatsAppServiceProvider.php
+├── Facades/WhatsApp.php          # WhatsApp::fake(), assertSent()
+├── WhatsAppManager.php           # WhatsApp::number('support'); per-tenant resolvers
+├── Contracts/NumberResolver.php
+├── Concerns/HasWhatsAppIdentity.php   # model trait + migration stub: phone, user_id,
+│                                      # parent_user_id, username; findByWhatsApp(User)
+├── Listeners/SyncWhatsAppIdentity.php # opt-in: follows UserChangedNumber / UserChangedUserId
+├── Http/
+│   ├── Controllers/WebhookController.php   # GET verify challenge, POST receive
+│   └── Middleware/VerifyWebhookSignature.php
+├── Routing/                      # ConversationRouter: text, button, list, flow, media, onGroup,
+│                                 # fallback; ->direct(), ->inGroup(), ->from(), ->when(), ->middleware()
+├── Conversations/                # ask → expect → then, cache-backed, keyed by user_id
+├── Events/                       # one per update type, queueable
+├── Notifications/                # WhatsAppChannel, WhatsAppMessage
+├── Jobs/SendMessage.php          # queued sends, backs off on throughput errors
+├── Console/                      # whatsapp:install, whatsapp:send, whatsapp:webhook:subscribe,
+│                                 # whatsapp:templates:sync, whatsapp:flows:publish, whatsapp:username
+└── Testing/InteractsWithWhatsApp.php   # $this->receiveWhatsApp(WebhookPayload::text('menu'))
+```
+
+```php
+WhatsApp::to('256772123456')->text('Your order is on its way');
+WhatsApp::to($customer)->text('Your order is ready');            // model with HasWhatsAppIdentity
+WhatsApp::number('support')->to($customer)->template('order_ready', ['A101', Money::ugx(25_000)]);
+WhatsApp::to($customer)->flow('food_order')->cta('Order now')->token($order->token)->send();
+WhatsApp::to($group)->pin($messageId, days: 1);
+
+// routes/whatsapp.php
+WhatsApp::text('menu', ShowMenu::class)->direct();
+WhatsApp::text('/^order\s+(?<number>A\d+)$/i', TrackOrder::class);
+WhatsApp::text('/^done (?<order>A\d+)$/i', MarkDelivered::class)->inGroup(config('kitchen.riders_group'));
+WhatsApp::button('confirm_*', ConfirmBooking::class);
+WhatsApp::flow('food_order', PlaceOrder::class);
+WhatsApp::onGroup(ParticipantsJoined::class, WelcomeRider::class);
+WhatsApp::fallback(SendHelp::class);
+
+final class TrackOrder
+{
+    public function __invoke(TextMessage $message, string $number, Orders $orders): Reply
+    {
+        $order = $orders->findFor($number, $message->sender);
+
+        return Reply::text("Order {$order->number} is {$order->status->label()}.")
+            ->buttons(['call_rider' => 'Call rider', 'cancel' => 'Cancel order']);
+    }
+}
+
+WhatsApp::fake();
+$this->receiveWhatsApp(WebhookPayload::text('order A101')->from(Bsuid::from('UG.8f3k…')));
+WhatsApp::assertSent(fn (Text $message) => str_contains($message->body, 'A101'));
+```
+
+## Rust
+
+Same split. The core mirrors the PHP modules, with a `Transport` trait for fakes, a
+`#[non_exhaustive]` `Update` enum, and group-only messages enforced by trait bounds, so sending
+buttons to a group doesn't compile. The Laravel for Rust integration adds a service provider,
+a config `Section`, `Inject`-able clients, a `routes/whatsapp.rs` conversation router, events,
+commands and testing helpers.
+
+```rust
+whatsapp.send(Text::to("256772123456").body("Your order is on its way")).await?;
+
+pub fn routes(whatsapp: &mut WhatsAppRouter) {
+    whatsapp.text("menu", handlers::show_menu).direct();
+    whatsapp.text(regex!(r"^order\s+(?<number>A\d+)$"), handlers::track_order);
+    whatsapp.flow("food_order", handlers::place_order);
+    whatsapp.fallback(handlers::help);
+}
+```
+
+## Milestones for the PHP core
+
+1. Scaffold, transport, factory and client; errors mapped to exceptions.
+2. Identity (`User`, `Bsuid`, `Group`, `Recipient`) and the messages resource with text, media,
+   reaction, location, contacts and mark-as-read; the client fake.
+3. Interactive messages and templates; media resource.
+4. Webhook parsing into typed updates and incoming messages; signature verification.
+5. Groups, business username, contact book, blocking.
+6. Templates, Flows and phone-number management resources; pagination.
+7. Routing and filters; Flow JSON builder.
+
+## Still to confirm against live traffic
+
+- Whether sending to a BSUID is live: the docs said it would start in July 2026.
+- Exact system message payloads for `user_changed_user_id` (fields known, full JSON from the
+  webhook reference before writing fixtures).
+- Reactions, location and Flows in groups: not listed as supported, so treated as unsupported.
