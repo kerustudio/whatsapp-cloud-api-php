@@ -10,6 +10,7 @@ use KeruStudio\WhatsAppCloudApi\Contracts\Resources\ContactBookContract;
 use KeruStudio\WhatsAppCloudApi\Contracts\Resources\GroupsContract;
 use KeruStudio\WhatsAppCloudApi\Contracts\Resources\MediaContract;
 use KeruStudio\WhatsAppCloudApi\Contracts\Resources\MessagesContract;
+use KeruStudio\WhatsAppCloudApi\Contracts\Resources\TemplatesContract;
 
 interface ClientContract
 {
@@ -24,6 +25,8 @@ interface ClientContract
     public function username(): BusinessUsernamesContract;
 
     public function contactBook(): ContactBookContract;
+
+    public function templates(): TemplatesContract;
 
     public function phoneNumberId(): string;
 }

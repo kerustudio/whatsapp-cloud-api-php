@@ -286,7 +286,13 @@ pub fn routes(whatsapp: &mut WhatsAppRouter) {
    for all four group fields), blocking with partial failures returned rather than thrown,
    business username with Meta's format rules checked locally and its webhook, the contact
    book, cursor pagination (`Page`), and fakes for each.
-6. Templates, Flows and phone-number management resources.
+6. Templates, Flows and phone-number management resources. Done so far: template management
+   (list, retrieve, create, edit, delete by name, ID or in bulk) with typed definitions
+   checked against Meta's rules (name format, text lengths, variable numbering and examples,
+   one parameter format, button counts and grouping, authentication bodies, footers and
+   one-time password buttons, time-to-live by category) and a fake that keeps templates
+   pending until a test approves them. The resources on the WhatsApp Business Account need
+   `Factory::withBusinessAccountId()`.
 7. Routing and filters; Flow JSON builder.
 8. Commerce and regional features: catalog and product messages, product templates, payments
    (`order_details`, `order_status`), address messages, call permission requests.
@@ -319,3 +325,11 @@ pub fn routes(whatsapp: &mut WhatsAppRouter) {
 - CTA URL and carousel headers: the docs document media by URL only, so media IDs are refused.
 - Template button `index`: the spec says string, some docs examples use numbers. Sent as a
   string.
+- Positional body examples: the management guide and real responses nest them
+  (`body_text: [[...]]`), the components page shows a flat list. Sent nested.
+- URL button variables: every example uses `{{1}}`, and named URL variables are not
+  documented, so only `{{1}}` is accepted, also in templates with named variables.
+- One-time password buttons are created as `OTP` but read back as `URL`; `TemplateInfo` keeps
+  components as Meta returns them.
+- Template edits: the time-to-live range depends on the category, which an edit may not
+  name, so edits accept 30 seconds to 30 days (or -1) and leave the rest to Meta.

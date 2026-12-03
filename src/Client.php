@@ -6,12 +6,14 @@ namespace KeruStudio\WhatsAppCloudApi;
 
 use KeruStudio\WhatsAppCloudApi\Contracts\ClientContract;
 use KeruStudio\WhatsAppCloudApi\Contracts\TransporterContract;
+use KeruStudio\WhatsAppCloudApi\Exceptions\InvalidConfiguration;
 use KeruStudio\WhatsAppCloudApi\Resources\BlockedUsers;
 use KeruStudio\WhatsAppCloudApi\Resources\BusinessUsernames;
 use KeruStudio\WhatsAppCloudApi\Resources\ContactBook;
 use KeruStudio\WhatsAppCloudApi\Resources\Groups;
 use KeruStudio\WhatsAppCloudApi\Resources\Media;
 use KeruStudio\WhatsAppCloudApi\Resources\Messages;
+use KeruStudio\WhatsAppCloudApi\Resources\Templates;
 
 final readonly class Client implements ClientContract
 {
@@ -49,6 +51,14 @@ final readonly class Client implements ClientContract
     public function contactBook(): ContactBook
     {
         return new ContactBook($this->transporter, $this->phoneNumberId);
+    }
+
+    /**
+     * @throws InvalidConfiguration when the client has no WhatsApp Business Account ID
+     */
+    public function templates(): Templates
+    {
+        return new Templates($this->transporter, $this->businessAccountId ?? throw InvalidConfiguration::businessAccountRequired('Templates'));
     }
 
     public function phoneNumberId(): string

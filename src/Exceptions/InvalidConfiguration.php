@@ -13,6 +13,11 @@ final class InvalidConfiguration extends InvalidArgumentException implements Wha
         return new self("A WhatsApp client needs a {$what}.");
     }
 
+    public static function businessAccountRequired(string $feature): self
+    {
+        return new self("{$feature} belong to a WhatsApp Business Account. Set its ID with Factory::withBusinessAccountId().");
+    }
+
     public static function apiVersion(string $version): self
     {
         return new self("[{$version}] is not a Graph API version. Use the form v27.0.");

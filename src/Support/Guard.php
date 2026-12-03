@@ -14,15 +14,23 @@ use KeruStudio\WhatsAppCloudApi\Exceptions\InvalidRequest;
 final class Guard
 {
     /**
-     * Checks text isn't blank or over the limit and returns it.
+     * Checks a value isn't blank and returns it.
      */
-    public static function text(string $value, int $limit, string $field): string
+    public static function filled(string $value, string $field): string
     {
         if (trim($value) === '') {
             throw InvalidRequest::empty($field);
         }
 
-        if (mb_strlen($value) > $limit) {
+        return $value;
+    }
+
+    /**
+     * Checks text isn't blank or over the limit and returns it.
+     */
+    public static function text(string $value, int $limit, string $field): string
+    {
+        if (mb_strlen(self::filled($value, $field)) > $limit) {
             throw InvalidRequest::tooLong($field, $limit);
         }
 
