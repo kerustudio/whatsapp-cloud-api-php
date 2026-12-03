@@ -16,6 +16,6 @@ final class UnsupportedInGroups extends InvalidArgumentException implements What
 {
     public static function message(Message $message): self
     {
-        return new self(sprintf('WhatsApp groups don\'t accept %s messages. Groups take text, media and text or media templates.', $message->type()));
+        return new self(sprintf('WhatsApp groups don\'t accept %s messages. Groups take text, media and text or media templates.', $message->describe()));
     }
 }

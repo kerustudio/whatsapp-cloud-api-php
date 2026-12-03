@@ -5,6 +5,7 @@ declare(strict_types=1);
 use KeruStudio\WhatsAppCloudApi\Exceptions\GraphException;
 use KeruStudio\WhatsAppCloudApi\Exceptions\WhatsAppException;
 use KeruStudio\WhatsAppCloudApi\Factory;
+use KeruStudio\WhatsAppCloudApi\Messages\Interactive\InteractiveMessage;
 use KeruStudio\WhatsAppCloudApi\Messages\MediaMessage;
 use KeruStudio\WhatsAppCloudApi\Messages\Message;
 
@@ -28,7 +29,7 @@ arch('concrete classes are final')
     ->expect('KeruStudio\WhatsAppCloudApi')
     ->classes()
     ->toBeFinal()
-    ->ignoring([GraphException::class, Message::class, MediaMessage::class]);
+    ->ignoring([GraphException::class, Message::class, MediaMessage::class, InteractiveMessage::class]);
 
 arch('exceptions share a marker interface')
     ->expect('KeruStudio\WhatsAppCloudApi\Exceptions')

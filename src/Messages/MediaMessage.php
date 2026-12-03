@@ -17,11 +17,7 @@ abstract class MediaMessage extends Message
     public function media(Media|string $media): static
     {
         $message = clone $this;
-        $message->media = match (true) {
-            $media instanceof Media => $media,
-            str_starts_with($media, 'http://'), str_starts_with($media, 'https://') => Media::url($media),
-            default => Media::id($media),
-        };
+        $message->media = Media::from($media);
 
         return $message;
     }

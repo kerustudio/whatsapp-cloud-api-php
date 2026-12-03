@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace KeruStudio\WhatsAppCloudApi\Media;
 
-use KeruStudio\WhatsAppCloudApi\Exceptions\InvalidMessage;
+use KeruStudio\WhatsAppCloudApi\Messages\Support\Assert;
 
 /**
  * Media for a message: an uploaded asset's ID, which Meta recommends, or a public URL.
@@ -16,24 +16,31 @@ final readonly class Media
         public ?string $url,
     ) {}
 
+    /**
+     * Wraps an uploaded media ID or a URL: strings starting with http:// or https:// are URLs.
+     */
+    public static function from(self|string $media): self
+    {
+        return match (true) {
+            $media instanceof self => $media,
+            str_starts_with($media, 'http://'), str_starts_with($media, 'https://') => self::url($media),
+            default => self::id($media),
+        };
+    }
+
     public static function id(string $id): self
     {
-        if (trim($id) === '') {
-            throw InvalidMessage::invalid('media ID', 'is empty');
-        }
-
-        return new self($id, null);
+        return new self(Assert::filled($id, 'media ID'), null);
     }
 
     public static function url(string $url): self
     {
-        $scheme = parse_url($url, PHP_URL_SCHEME);
+        return new self(null, Assert::url($url, 'media URL'));
+    }
 
-        if (filter_var($url, FILTER_VALIDATE_URL) === false || ! in_array($scheme, ['http', 'https'], true)) {
-            throw InvalidMessage::invalid('media URL', "[{$url}] is not an http or https URL");
-        }
-
-        return new self(null, $url);
+    public function isUrl(): bool
+    {
+        return $this->url !== null;
     }
 
     /**

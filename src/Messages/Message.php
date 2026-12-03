@@ -69,7 +69,17 @@ abstract class Message
     abstract public function type(): string;
 
     /**
-     * @return array<string, mixed>
+     * How errors name this kind of message, such as `text` or `list`.
+     */
+    public function describe(): string
+    {
+        return $this->type();
+    }
+
+    /**
+     * The object, or for contacts the list, stored under the message type.
+     *
+     * @return array<array-key, mixed>
      */
     abstract protected function content(): array;
 

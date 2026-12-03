@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace KeruStudio\WhatsAppCloudApi\Messages\Concerns;
 
-use KeruStudio\WhatsAppCloudApi\Exceptions\InvalidMessage;
+use KeruStudio\WhatsAppCloudApi\Messages\Support\Assert;
 
 trait HasCaption
 {
@@ -12,12 +12,8 @@ trait HasCaption
 
     public function caption(string $caption): static
     {
-        if (mb_strlen($caption) > 1024) {
-            throw InvalidMessage::tooLong('caption', 1024);
-        }
-
         $message = clone $this;
-        $message->caption = $caption;
+        $message->caption = Assert::text($caption, 1024, 'caption');
 
         return $message;
     }

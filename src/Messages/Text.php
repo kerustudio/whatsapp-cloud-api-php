@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace KeruStudio\WhatsAppCloudApi\Messages;
 
 use KeruStudio\WhatsAppCloudApi\Exceptions\InvalidMessage;
+use KeruStudio\WhatsAppCloudApi\Messages\Support\Assert;
 
 final class Text extends Message implements SendableToGroup
 {
@@ -16,12 +17,8 @@ final class Text extends Message implements SendableToGroup
 
     public function body(string $body): self
     {
-        if (mb_strlen($body) > self::MAX_LENGTH) {
-            throw InvalidMessage::tooLong('text body', self::MAX_LENGTH);
-        }
-
         $message = clone $this;
-        $message->body = $body;
+        $message->body = Assert::text($body, self::MAX_LENGTH, 'text body');
 
         return $message;
     }
