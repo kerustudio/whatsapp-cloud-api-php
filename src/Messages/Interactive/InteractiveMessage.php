@@ -53,9 +53,17 @@ abstract class InteractiveMessage extends Message
         return 1024;
     }
 
+    /**
+     * Whether Meta refuses this type without body text.
+     */
+    protected function requiresBody(): bool
+    {
+        return true;
+    }
+
     final protected function content(): array
     {
-        if ($this->body === null) {
+        if ($this->body === null && $this->requiresBody()) {
             throw InvalidMessage::missing('body', $this);
         }
 
@@ -65,7 +73,9 @@ abstract class InteractiveMessage extends Message
             $content['header'] = $this->header->toArray();
         }
 
-        $content['body'] = ['text' => $this->body];
+        if ($this->body !== null) {
+            $content['body'] = ['text' => $this->body];
+        }
 
         if ($this->footer !== null) {
             $content['footer'] = ['text' => $this->footer];

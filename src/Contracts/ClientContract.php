@@ -7,6 +7,7 @@ namespace KeruStudio\WhatsAppCloudApi\Contracts;
 use KeruStudio\WhatsAppCloudApi\Contracts\Resources\BlockedUsersContract;
 use KeruStudio\WhatsAppCloudApi\Contracts\Resources\BusinessProfileContract;
 use KeruStudio\WhatsAppCloudApi\Contracts\Resources\BusinessUsernamesContract;
+use KeruStudio\WhatsAppCloudApi\Contracts\Resources\CommerceSettingsContract;
 use KeruStudio\WhatsAppCloudApi\Contracts\Resources\ContactBookContract;
 use KeruStudio\WhatsAppCloudApi\Contracts\Resources\FlowsContract;
 use KeruStudio\WhatsAppCloudApi\Contracts\Resources\GroupsContract;
@@ -40,6 +41,8 @@ interface ClientContract
     public function phoneNumber(): PhoneNumberContract;
 
     public function businessProfile(): BusinessProfileContract;
+
+    public function commerceSettings(): CommerceSettingsContract;
 
     public function phoneNumbers(): PhoneNumbersContract;
 

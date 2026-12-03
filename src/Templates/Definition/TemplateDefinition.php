@@ -154,6 +154,10 @@ final class TemplateDefinition
             throw InvalidRequest::invalid('location header', 'is only for utility and marketing templates');
         }
 
+        if ($components->isMarketingOnly() && $this->category !== TemplateCategory::Marketing) {
+            throw InvalidRequest::invalid('multi-product and carousel templates', 'are marketing templates');
+        }
+
         if ($isAuthentication && $components->headerFormat() !== null) {
             throw InvalidRequest::invalid('authentication template', 'cannot have a header');
         }

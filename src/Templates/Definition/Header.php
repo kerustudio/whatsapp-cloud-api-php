@@ -82,6 +82,14 @@ final readonly class Header implements Component
         return new self('LOCATION', []);
     }
 
+    /**
+     * The product chosen at send time, for single-product templates and product cards.
+     */
+    public static function product(): self
+    {
+        return new self('PRODUCT', []);
+    }
+
     public function type(): string
     {
         return 'HEADER';

@@ -63,11 +63,11 @@ final class Template extends Message implements SendableToGroup
     }
 
     /**
-     * The value for a header with a variable, a media header, or a location header.
+     * The value for a header with a variable, or a media, location or product header.
      */
     public function header(Parameter $parameter): self
     {
-        if (! in_array($parameter->type, ['text', 'image', 'video', 'document', 'location'], true)) {
+        if ($parameter->type !== 'text' && ! $parameter->isHeaderOnly()) {
             throw InvalidMessage::invalid('template header', "can't take a {$parameter->type} parameter");
         }
 

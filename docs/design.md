@@ -316,7 +316,13 @@ pub fn routes(whatsapp: &mut WhatsAppRouter) {
    `Flows::create()` and `updateJson()`. `RawComponent` covers NavigationList,
    ChipsSelector, CalendarPicker, ImageCarousel and the media pickers until modelled.
 8. Commerce and regional features: catalog and product messages, product templates, payments
-   (`order_details`, `order_status`), address messages, call permission requests.
+   (`order_details`, `order_status`), address messages, call permission requests. Done so
+   far: `Catalog`, `Product`, `ProductList` and `ProductCarousel` messages; catalog, single-
+   and multi-product templates and media and product card carousel templates, defined
+   (`Header::product()`, `Button::catalog()`/`multiProduct()`/`singleProduct()`, `Card`,
+   `Carousel`) and sent (`Parameter::product()`, `TemplateButton::catalog()`/`multiProduct()`,
+   `TemplateCard::product()`); `commerceSettings()` for the cart and catalog storefront;
+   `Filter::order()`.
 
 ## Still to confirm against live traffic
 
@@ -380,3 +386,9 @@ pub fn routes(whatsapp: &mut WhatsAppRouter) {
   are sent as numbers though typed string; input names are kept unique across `If` and
   `Switch` branches, as the duplicate-name error reads; payloads are always sent, `{}` when
   empty; option `color` and the 6.0+ option properties are not modelled yet.
+- Commerce doc readings: catalog, MPM and SPM buttons are sent with the fixed labels Meta's
+  syntax shows ("View catalog", "View items", "View"); the 10-section limit is documented
+  for multi-product templates only, so product list messages are held to 30 products and
+  titled sections alone; MPM and carousel templates are held to the marketing category,
+  which their docs state, while catalog and SPM templates are not; the catalog template
+  button's `sub_type` is sent as `CATALOG`, as written.

@@ -102,6 +102,17 @@ final readonly class Parameter
     }
 
     /**
+     * A product from your catalog, for single-product template headers and product cards.
+     */
+    public static function product(string $catalogId, string $productRetailerId): self
+    {
+        return new self('product', ['product' => [
+            'product_retailer_id' => Assert::filled($productRetailerId, 'product retailer ID'),
+            'catalog_id' => Assert::filled($catalogId, 'catalog ID'),
+        ]]);
+    }
+
+    /**
      * The same value under a parameter name, for templates created with named parameters.
      */
     public function named(string $name): self
@@ -114,11 +125,11 @@ final readonly class Parameter
     }
 
     /**
-     * Whether the parameter is media or a location, which only headers and cards take.
+     * Whether the parameter is media, a location or a product, which only headers and cards take.
      */
     public function isHeaderOnly(): bool
     {
-        return in_array($this->type, ['image', 'video', 'document', 'location'], true);
+        return in_array($this->type, ['image', 'video', 'document', 'location', 'product'], true);
     }
 
     /**

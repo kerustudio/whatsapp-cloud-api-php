@@ -15,7 +15,7 @@ use KeruStudio\WhatsAppCloudApi\Templates\ParameterFormat;
  */
 final readonly class ComponentSet
 {
-    private const ORDER = ['HEADER' => 0, 'BODY' => 1, 'FOOTER' => 2, 'BUTTONS' => 3];
+    private const ORDER = ['HEADER' => 0, 'BODY' => 1, 'FOOTER' => 2, 'BUTTONS' => 3, 'CAROUSEL' => 4];
 
     /**
      * @param  array<string, Component>  $components  by type
@@ -52,6 +52,8 @@ final readonly class ComponentSet
             throw InvalidRequest::invalid('template', 'needs a body');
         }
 
+        self::assertProductRules($byType);
+
         uksort($byType, static fn (string $a, string $b): int => self::ORDER[$a] <=> self::ORDER[$b]);
 
         return new self($byType, $format);
@@ -71,6 +73,16 @@ final readonly class ComponentSet
         return $buttons instanceof Buttons && $buttons->hasOtp();
     }
 
+    /**
+     * Whether Meta requires the marketing category: multi-product and carousel templates.
+     */
+    public function isMarketingOnly(): bool
+    {
+        $buttons = $this->components['BUTTONS'] ?? null;
+
+        return isset($this->components['CAROUSEL']) || ($buttons instanceof Buttons && $buttons->has('MPM'));
+    }
+
     public function headerFormat(): ?string
     {
         $header = $this->components['HEADER'] ?? null;
@@ -84,5 +96,37 @@ final readonly class ComponentSet
     public function toArray(): array
     {
         return array_values(array_map(static fn (Component $component): array => $component->toArray(), $this->components));
+    }
+
+    /**
+     * Single-product templates pair a product header with a "View" button and keep their
+     * body to 160 characters; multi-product templates need a text header; carousels sit
+     * alone with the body.
+     *
+     * @param  array<string, Component>  $components  by type
+     */
+    private static function assertProductRules(array $components): void
+    {
+        $header = $components['HEADER'] ?? null;
+        $body = $components['BODY'] ?? null;
+        $buttons = $components['BUTTONS'] ?? null;
+        $headerFormat = $header instanceof Header ? $header->format : null;
+        $hasButton = static fn (string $type): bool => $buttons instanceof Buttons && $buttons->has($type);
+
+        if (($headerFormat === 'PRODUCT') !== $hasButton('SPM')) {
+            throw InvalidRequest::invalid('single-product template', 'pairs Header::product() with Button::singleProduct()');
+        }
+
+        if ($hasButton('SPM') && $body instanceof Body && $body->textLength() > Card::MAX_BODY_LENGTH) {
+            throw InvalidRequest::tooLong('single-product template body text', Card::MAX_BODY_LENGTH);
+        }
+
+        if ($hasButton('MPM') && $headerFormat !== 'TEXT') {
+            throw InvalidRequest::invalid('multi-product template', 'needs a text header');
+        }
+
+        if (isset($components['CAROUSEL']) && array_diff(array_keys($components), ['BODY', 'CAROUSEL']) !== []) {
+            throw InvalidRequest::invalid('carousel template', 'has only a body and its cards');
+        }
     }
 }

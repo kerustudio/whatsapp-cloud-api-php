@@ -8,8 +8,9 @@ use KeruStudio\WhatsAppCloudApi\Exceptions\InvalidMessage;
 use KeruStudio\WhatsAppCloudApi\Media\Media;
 
 /**
- * The values for one card of a carousel template: its image or video, its body variables
- * and its buttons. Send exactly as many cards as the template was created with.
+ * The values for one card of a carousel template: its image, video or product, its body
+ * variables and its buttons. Media carousels send as many cards as they were created with;
+ * product carousels send up to 10.
  */
 final class TemplateCard
 {
@@ -29,6 +30,14 @@ final class TemplateCard
     public static function video(Media|string $video): self
     {
         return new self(Parameter::video($video));
+    }
+
+    /**
+     * A product card of a product carousel template.
+     */
+    public static function product(string $catalogId, string $productRetailerId): self
+    {
+        return new self(Parameter::product($catalogId, $productRetailerId));
     }
 
     /**

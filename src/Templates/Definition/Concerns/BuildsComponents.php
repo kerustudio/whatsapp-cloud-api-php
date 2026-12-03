@@ -7,6 +7,8 @@ namespace KeruStudio\WhatsAppCloudApi\Templates\Definition\Concerns;
 use KeruStudio\WhatsAppCloudApi\Templates\Definition\Body;
 use KeruStudio\WhatsAppCloudApi\Templates\Definition\Button;
 use KeruStudio\WhatsAppCloudApi\Templates\Definition\Buttons;
+use KeruStudio\WhatsAppCloudApi\Templates\Definition\Card;
+use KeruStudio\WhatsAppCloudApi\Templates\Definition\Carousel;
 use KeruStudio\WhatsAppCloudApi\Templates\Definition\Component;
 use KeruStudio\WhatsAppCloudApi\Templates\Definition\ComponentSet;
 use KeruStudio\WhatsAppCloudApi\Templates\Definition\Footer;
@@ -38,6 +40,11 @@ trait BuildsComponents
     public function buttons(Button ...$buttons): static
     {
         return $this->withComponent(Buttons::of(...$buttons));
+    }
+
+    public function carousel(Card ...$cards): static
+    {
+        return $this->withComponent(Carousel::of(...$cards));
     }
 
     private function withComponent(Component $component): static

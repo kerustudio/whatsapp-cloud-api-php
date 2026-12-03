@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace KeruStudio\WhatsAppCloudApi\Messages\Templates;
 
 use KeruStudio\WhatsAppCloudApi\Exceptions\InvalidMessage;
+use KeruStudio\WhatsAppCloudApi\Messages\Interactive\ProductSection;
 use KeruStudio\WhatsAppCloudApi\Messages\Support\Assert;
 
 /**
@@ -17,13 +18,15 @@ final readonly class TemplateButton
 
     public const MAX_COUPON_CODE_LENGTH = 20;
 
+    public const MAX_PRODUCT_SECTIONS = 10;
+
     /**
-     * @param  array<string, mixed>  $parameter
+     * @param  array<string, mixed>|null  $parameter  null for buttons sent without parameters
      */
     private function __construct(
         public string $subType,
         public int $index,
-        private array $parameter,
+        private ?array $parameter,
     ) {
         if ($index < 0 || $index > self::MAX_INDEX) {
             throw InvalidMessage::invalid('button index', 'must be between 0 and '.self::MAX_INDEX);
@@ -96,10 +99,43 @@ final readonly class TemplateButton
     }
 
     /**
-     * @return array{type: string, sub_type: string, index: string, parameters: list<array<string, mixed>>}
+     * The "View catalog" button of a catalog template, optionally headed by a product's
+     * image; Meta uses the catalog's first product otherwise.
+     */
+    public static function catalog(int $index = 0, ?string $thumbnailProductRetailerId = null): self
+    {
+        if ($thumbnailProductRetailerId === null) {
+            return new self('CATALOG', $index, null);
+        }
+
+        return new self('CATALOG', $index, ['type' => 'action', 'action' => [
+            'thumbnail_product_retailer_id' => Assert::filled($thumbnailProductRetailerId, 'thumbnail product retailer ID'),
+        ]]);
+    }
+
+    /**
+     * The products a multi-product template shows: up to 10 sections and 30 products, headed
+     * by one product's image. Sections need titles when there are several.
+     */
+    public static function multiProduct(int $index, string $thumbnailProductRetailerId, ProductSection ...$sections): self
+    {
+        $sections = array_values($sections);
+        Assert::count($sections, 1, self::MAX_PRODUCT_SECTIONS, 'product sections');
+        ProductSection::assertFitTogether($sections);
+
+        return new self('mpm', $index, ['type' => 'action', 'action' => [
+            'thumbnail_product_retailer_id' => Assert::filled($thumbnailProductRetailerId, 'thumbnail product retailer ID'),
+            'sections' => array_map(static fn (ProductSection $section): array => $section->toArray(), $sections),
+        ]]);
+    }
+
+    /**
+     * @return array{type: string, sub_type: string, index: string, parameters?: list<array<string, mixed>>}
      */
     public function toArray(): array
     {
-        return ['type' => 'button', 'sub_type' => $this->subType, 'index' => (string) $this->index, 'parameters' => [$this->parameter]];
+        $button = ['type' => 'button', 'sub_type' => $this->subType, 'index' => (string) $this->index];
+
+        return $this->parameter === null ? $button : [...$button, 'parameters' => [$this->parameter]];
     }
 }

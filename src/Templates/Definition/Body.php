@@ -52,6 +52,11 @@ final readonly class Body implements Component
         return new self(['add_security_recommendation' => $securityRecommendation], null, true);
     }
 
+    public function textLength(): int
+    {
+        return is_string($this->fields['text'] ?? null) ? mb_strlen($this->fields['text']) : 0;
+    }
+
     public function type(): string
     {
         return 'BODY';

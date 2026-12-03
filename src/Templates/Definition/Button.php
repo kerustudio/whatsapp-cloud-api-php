@@ -138,6 +138,30 @@ final readonly class Button
         return self::otp('zero_tap', $text, $autofillText, $apps, ['zero_tap_terms_accepted' => true]);
     }
 
+    /**
+     * "View catalog": opens your catalog, for catalog templates.
+     */
+    public static function catalog(): self
+    {
+        return new self('CATALOG', ['text' => 'View catalog']);
+    }
+
+    /**
+     * "View items": opens the products chosen at send time, for multi-product templates.
+     */
+    public static function multiProduct(): self
+    {
+        return new self('MPM', ['text' => 'View items']);
+    }
+
+    /**
+     * "View": opens the product in the header, for single-product templates and product cards.
+     */
+    public static function singleProduct(): self
+    {
+        return new self('SPM', ['text' => 'View']);
+    }
+
     public function isQuickReply(): bool
     {
         return $this->type === 'QUICK_REPLY';

@@ -49,6 +49,8 @@ final readonly class ClientFake implements ClientContract
 
     private BusinessProfileFake $businessProfile;
 
+    private CommerceSettingsFake $commerceSettings;
+
     public function __construct(private string $phoneNumberId = '106540352242922')
     {
         $this->messages = new MessagesFake;
@@ -63,6 +65,7 @@ final readonly class ClientFake implements ClientContract
         $this->phoneNumber = new PhoneNumberFake($phoneNumberId);
         $this->phoneNumbers = new PhoneNumbersFake;
         $this->businessProfile = new BusinessProfileFake;
+        $this->commerceSettings = new CommerceSettingsFake;
     }
 
     public function messages(): MessagesFake
@@ -123,6 +126,11 @@ final readonly class ClientFake implements ClientContract
     public function businessProfile(): BusinessProfileFake
     {
         return $this->businessProfile;
+    }
+
+    public function commerceSettings(): CommerceSettingsFake
+    {
+        return $this->commerceSettings;
     }
 
     public function phoneNumberId(): string

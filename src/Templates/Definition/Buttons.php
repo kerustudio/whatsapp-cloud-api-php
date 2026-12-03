@@ -18,7 +18,7 @@ final readonly class Buttons implements Component
     /**
      * Per-type limits Meta documents.
      */
-    private const LIMITS = ['URL' => 2, 'PHONE_NUMBER' => 1, 'COPY_CODE' => 1, 'OTP' => 1];
+    private const LIMITS = ['URL' => 2, 'PHONE_NUMBER' => 1, 'COPY_CODE' => 1, 'OTP' => 1, 'CATALOG' => 1, 'MPM' => 1, 'SPM' => 1];
 
     /**
      * @param  list<Button>  $buttons
@@ -61,6 +61,17 @@ final readonly class Buttons implements Component
     {
         foreach ($this->buttons as $button) {
             if ($button->isOtp()) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public function has(string $type): bool
+    {
+        foreach ($this->buttons as $button) {
+            if ($button->type === $type) {
                 return true;
             }
         }

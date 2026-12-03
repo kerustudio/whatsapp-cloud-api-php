@@ -17,6 +17,7 @@ use KeruStudio\WhatsAppCloudApi\Webhooks\Messages\ImageMessage;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Messages\IncomingMessage;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Messages\ListReply;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Messages\LocationMessage;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Messages\OrderMessage;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Messages\ReactionMessage;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Messages\StickerMessage;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Messages\TextMessage;
@@ -162,6 +163,14 @@ final readonly class Filter
     public static function media(): self
     {
         return self::of(ImageMessage::class, VideoMessage::class, AudioMessage::class, DocumentMessage::class, StickerMessage::class);
+    }
+
+    /**
+     * Carts users send from your catalog.
+     */
+    public static function order(): self
+    {
+        return self::of(OrderMessage::class);
     }
 
     public static function location(): self
