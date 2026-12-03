@@ -269,14 +269,21 @@ pub fn routes(whatsapp: &mut WhatsAppRouter) {
 
 ## Milestones for the PHP core
 
-1. Scaffold, transport, factory and client; errors mapped to exceptions.
-2. Identity (`User`, `Bsuid`, `Group`, `Recipient`) and the messages resource with text, media,
-   reaction, location, contacts and mark-as-read; the client fake.
-3. Interactive messages and templates; media resource.
-4. Webhook parsing into typed updates and incoming messages; signature verification.
+1. Done: scaffold, transport, factory and client; errors mapped to exceptions.
+2. Done except the client fake: identity (`User`, `Bsuid`, `Group`, `Recipient`) and the
+   messages resource with text, media, reaction, location, contacts and mark-as-read.
+3. Done: interactive messages (reply buttons, list, CTA URL, media carousel, location request,
+   flow, contact info request), templates (named and positional values, media and location
+   headers, quick reply, URL, copy code, one-time password and flow buttons, limited-time
+   offers, carousels, tap targets), and the media resource (upload, lookup, delete, downloads
+   checked against Meta's SHA-256 and sent only to Meta's hosts).
+4. Webhook parsing into typed updates and incoming messages; signature verification; the
+   client fake.
 5. Groups, business username, contact book, blocking.
 6. Templates, Flows and phone-number management resources; pagination.
 7. Routing and filters; Flow JSON builder.
+8. Commerce and regional features: catalog and product messages, product templates, payments
+   (`order_details`, `order_status`), address messages, call permission requests.
 
 ## Still to confirm against live traffic
 
@@ -284,3 +291,11 @@ pub fn routes(whatsapp: &mut WhatsAppRouter) {
 - Exact system message payloads for `user_changed_user_id` (fields known, full JSON from the
   webhook reference before writing fixtures).
 - Reactions, location and Flows in groups: not listed as supported, so treated as unsupported.
+- Stickers in groups: Meta defines media as audio, document, image and video, so stickers are
+  refused for groups.
+- Flow `flow_action_payload.data`: the spec and one docs table say object, one docs example
+  sends a JSON string. Sent as an object.
+- Carousel quick replies: the docs set no maximum per card, only the same count on every card.
+- CTA URL and carousel headers: the docs document media by URL only, so media IDs are refused.
+- Template button `index`: the spec says string, some docs examples use numbers. Sent as a
+  string.
