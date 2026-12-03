@@ -94,10 +94,11 @@ src/
 │                                 # LocationMessage, ContactsMessage, ReactionMessage, ButtonReply,
 │                                 # ListReply, OrderMessage, EditedMessage, RevokedMessage,
 │                                 # UnsupportedMessage, UnknownMessage
-├── Routing/                      # pywa-style handlers for plain PHP
-│   ├── Router.php                # $router->on(Filter::text('menu'), $handler); dispatch(updates)
-│   └── Filter.php                # text, startsWith, matches, button, list, flow, from, media,
-│                                 # location, inGroup, direct, all, any, not
+├── Routing/                      # handlers for plain PHP
+│   ├── Router.php                # Router::make()->on($filter, $handler)->fallback(…); dispatch()
+│   └── Filter.php                # text, startsWith, matches, button, listReply, flow, media,
+│                                 # location, reaction, status, of, when; direct, inGroup, from;
+│                                 # and, or, all, oneOf, not
 ├── Flows/Json/                   # Flow JSON builder with our hard-won checks (see FLOW_IDEAS.md)
 ├── Enums/                        # MessageType, MessageStatus, MediaType, TemplateCategory,
 │                                 # TemplateStatus, PricingCategory (incl. group_*), UsernameStatus…
@@ -182,10 +183,14 @@ try {
     $whatsapp->messages()->send(Template::to($phone)->name('reconnect'));
 }
 
-$router = new Router();
-$router->on(Filter::text('menu')->direct(), fn (TextMessage $m) => $m->reply(Text::make('Our menu…')));
-$router->on(Filter::flow('food_order'), fn (FlowCompleted $f) => Orders::confirm($f->response['order_number']));
-$router->dispatch(Webhook::parse($body, signature: $header, appSecret: $secret));
+$router = Router::make()
+    ->on(Filter::text('menu')->direct(), fn (TextMessage $message) => $menu->sendTo($message->from))
+    ->on(Filter::matches('/^order\s+(?<number>A\d+)$/i'), fn (TextMessage $message, array $captures) => $orders->track($captures['number']))
+    ->on(Filter::flow('food_order:*'), fn (FlowReply $reply) => $orders->place($reply->response))
+    ->on(Filter::of(TemplateStatusUpdate::class), fn (TemplateStatusUpdate $update) => $templates->sync($update))
+    ->fallback(fn (IncomingMessage $message) => $help->sendTo($message->from));
+
+$router->dispatch(Webhook::verifyAndParse($body, $signature, $appSecret));
 ```
 
 ## Laravel layer: `kerustudio/laravel-whatsapp-cloud-api`
@@ -296,7 +301,11 @@ pub fn routes(whatsapp: &mut WhatsAppRouter) {
    endpoint alerts, read through `Notification::values()`; fakes for each resource.
    Resources on the WhatsApp Business Account need `Factory::withBusinessAccountId()`, uploads
    need `Factory::withAppId()`.
-7. Routing and filters; Flow JSON builder.
+7. Routing and filters; Flow JSON builder. Done so far: `Notification::updates()` lists
+   every message, status, group event and account event in order as an `Update`; `Router`
+   sends each to the first matching route (fallback for unmatched messages); `Filter`
+   matches text, patterns with named captures, buttons, list picks, flows by token, media,
+   reactions, statuses and update classes, narrowed by chat and sender and combined freely.
 8. Commerce and regional features: catalog and product messages, product templates, payments
    (`order_details`, `order_status`), address messages, call permission requests.
 

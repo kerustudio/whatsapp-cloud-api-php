@@ -7,13 +7,14 @@ namespace KeruStudio\WhatsAppCloudApi\Webhooks\Groups;
 use DateTimeImmutable;
 use KeruStudio\WhatsAppCloudApi\Identity\Group;
 use KeruStudio\WhatsAppCloudApi\Responses\ReportedError;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Update;
 
 /**
  * Something that happened to a group: created, deleted, joined, left, changed or
  * suspended. Events that answer one of your requests carry its request ID; failed ones
  * carry errors.
  */
-abstract class GroupEvent
+abstract class GroupEvent implements Update
 {
     /**
      * The event `type`, such as `group_create` or `group_participants_remove`.

@@ -7,11 +7,12 @@ namespace KeruStudio\WhatsAppCloudApi\Webhooks\Templates;
 use KeruStudio\WhatsAppCloudApi\PhoneNumbers\QualityRating;
 use KeruStudio\WhatsAppCloudApi\Support\Data;
 use KeruStudio\WhatsAppCloudApi\Webhooks\ChangeValue;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Update;
 
 /**
  * A template's quality score changed, from how recipients responded to it.
  */
-final readonly class TemplateQualityUpdate implements ChangeValue
+final readonly class TemplateQualityUpdate implements ChangeValue, Update
 {
     public const FIELD = 'message_template_quality_update';
 

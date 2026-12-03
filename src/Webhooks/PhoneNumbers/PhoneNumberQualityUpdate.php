@@ -6,13 +6,14 @@ namespace KeruStudio\WhatsAppCloudApi\Webhooks\PhoneNumbers;
 
 use KeruStudio\WhatsAppCloudApi\Support\Data;
 use KeruStudio\WhatsAppCloudApi\Webhooks\ChangeValue;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Update;
 
 /**
  * A phone number's messaging limit or throughput changed. Read the business portfolio's
  * limit from {@see $maxDailyConversations}: Meta is removing `current_limit` and
  * `old_limit`, kept here while they are sent.
  */
-final readonly class PhoneNumberQualityUpdate implements ChangeValue
+final readonly class PhoneNumberQualityUpdate implements ChangeValue, Update
 {
     public const FIELD = 'phone_number_quality_update';
 

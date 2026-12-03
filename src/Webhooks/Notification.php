@@ -105,6 +105,32 @@ final readonly class Notification
     }
 
     /**
+     * Everything that happened, in the order Meta sent it: messages and their statuses, group
+     * events, and account events. Changes this package doesn't parse are left out; read them
+     * with {@see changes()}.
+     *
+     * @return list<Update>
+     */
+    public function updates(): array
+    {
+        $updates = [];
+
+        foreach ($this->changes() as $change) {
+            $value = $change->parsed;
+
+            if ($value instanceof MessagesValue) {
+                array_push($updates, ...$value->messages, ...$value->statuses);
+            } elseif ($value instanceof GroupsValue) {
+                array_push($updates, ...$value->events);
+            } elseif ($value instanceof Update) {
+                $updates[] = $value;
+            }
+        }
+
+        return $updates;
+    }
+
+    /**
      * The parsed values of one kind across every change, such as
      * `$notification->values(FlowEvent::class)`.
      *

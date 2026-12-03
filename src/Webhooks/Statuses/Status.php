@@ -12,12 +12,13 @@ use KeruStudio\WhatsAppCloudApi\Responses\ReportedError;
 use KeruStudio\WhatsAppCloudApi\Support\Data;
 use KeruStudio\WhatsAppCloudApi\Support\Identities;
 use KeruStudio\WhatsAppCloudApi\Webhooks\ContactProfile;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Update;
 
 /**
  * What happened to a message you sent: sent, delivered, read, played or failed. Match it to
  * the send by {@see $messageId}.
  */
-final readonly class Status
+final readonly class Status implements Update
 {
     /**
      * @param  list<ReportedError>  $errors

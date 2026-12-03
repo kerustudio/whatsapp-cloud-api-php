@@ -6,11 +6,12 @@ namespace KeruStudio\WhatsAppCloudApi\Webhooks\PhoneNumbers;
 
 use KeruStudio\WhatsAppCloudApi\Support\Data;
 use KeruStudio\WhatsAppCloudApi\Webhooks\ChangeValue;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Update;
 
 /**
  * The outcome of a display name review.
  */
-final readonly class PhoneNumberNameUpdate implements ChangeValue
+final readonly class PhoneNumberNameUpdate implements ChangeValue, Update
 {
     public const FIELD = 'phone_number_name_update';
 

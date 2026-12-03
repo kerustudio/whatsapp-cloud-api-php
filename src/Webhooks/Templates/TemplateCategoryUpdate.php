@@ -8,12 +8,13 @@ use DateTimeImmutable;
 use KeruStudio\WhatsAppCloudApi\Support\Data;
 use KeruStudio\WhatsAppCloudApi\Templates\TemplateCategory;
 use KeruStudio\WhatsAppCloudApi\Webhooks\ChangeValue;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Update;
 
 /**
  * Meta recategorised a template, or will in 24 hours. An impending change names the correct
  * category and when it applies; a completed one names the previous category.
  */
-final readonly class TemplateCategoryUpdate implements ChangeValue
+final readonly class TemplateCategoryUpdate implements ChangeValue, Update
 {
     public const FIELD = 'template_category_update';
 

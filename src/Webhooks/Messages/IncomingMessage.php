@@ -7,12 +7,13 @@ namespace KeruStudio\WhatsAppCloudApi\Webhooks\Messages;
 use DateTimeImmutable;
 use KeruStudio\WhatsAppCloudApi\Identity\Group;
 use KeruStudio\WhatsAppCloudApi\Identity\User;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Update;
 
 /**
  * A message a WhatsApp user sent. Meta retries webhooks for up to 7 days, so the same
  * message can arrive more than once: use {@see $id} to skip duplicates.
  */
-abstract class IncomingMessage
+abstract class IncomingMessage implements Update
 {
     public readonly string $id;
 

@@ -9,6 +9,7 @@ use KeruStudio\WhatsAppCloudApi\Support\Data;
 use KeruStudio\WhatsAppCloudApi\Templates\TemplateCategory;
 use KeruStudio\WhatsAppCloudApi\Templates\TemplateStatus;
 use KeruStudio\WhatsAppCloudApi\Webhooks\ChangeValue;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Update;
 
 /**
  * A template's review or lifecycle moved on: approved, rejected, paused, disabled, archived
@@ -17,7 +18,7 @@ use KeruStudio\WhatsAppCloudApi\Webhooks\ChangeValue;
  *
  * @see https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/reference/message_template_status_update
  */
-final readonly class TemplateStatusUpdate implements ChangeValue
+final readonly class TemplateStatusUpdate implements ChangeValue, Update
 {
     public const FIELD = 'message_template_status_update';
 

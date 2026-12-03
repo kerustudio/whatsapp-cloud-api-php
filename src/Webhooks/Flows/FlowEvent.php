@@ -7,6 +7,7 @@ namespace KeruStudio\WhatsAppCloudApi\Webhooks\Flows;
 use KeruStudio\WhatsAppCloudApi\Flows\FlowStatus;
 use KeruStudio\WhatsAppCloudApi\Support\Data;
 use KeruStudio\WhatsAppCloudApi\Webhooks\ChangeValue;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Update;
 
 /**
  * A `flows` notification: a status change (also sent when a flow is created, and with a
@@ -15,7 +16,7 @@ use KeruStudio\WhatsAppCloudApi\Webhooks\ChangeValue;
  *
  * @see https://developers.facebook.com/documentation/business-messaging/whatsapp/flows/guides/flowswebhooks
  */
-final readonly class FlowEvent implements ChangeValue
+final readonly class FlowEvent implements ChangeValue, Update
 {
     public const FIELD = 'flows';
 

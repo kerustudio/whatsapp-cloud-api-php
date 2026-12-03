@@ -6,12 +6,13 @@ namespace KeruStudio\WhatsAppCloudApi\Webhooks\Templates;
 
 use KeruStudio\WhatsAppCloudApi\Support\Data;
 use KeruStudio\WhatsAppCloudApi\Webhooks\ChangeValue;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Update;
 
 /**
  * A template's text or buttons were edited. Meta reports the header text, body, footer and
  * URL or phone number buttons; buttons stay as sent.
  */
-final readonly class TemplateComponentsUpdate implements ChangeValue
+final readonly class TemplateComponentsUpdate implements ChangeValue, Update
 {
     public const FIELD = 'message_template_components_update';
 
