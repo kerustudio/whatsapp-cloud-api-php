@@ -301,11 +301,20 @@ pub fn routes(whatsapp: &mut WhatsAppRouter) {
    endpoint alerts, read through `Notification::values()`; fakes for each resource.
    Resources on the WhatsApp Business Account need `Factory::withBusinessAccountId()`, uploads
    need `Factory::withAppId()`.
-7. Routing and filters; Flow JSON builder. Done so far: `Notification::updates()` lists
-   every message, status, group event and account event in order as an `Update`; `Router`
-   sends each to the first matching route (fallback for unmatched messages); `Filter`
-   matches text, patterns with named captures, buttons, list picks, flows by token, media,
+7. Routing and filters; Flow JSON builder. **Done.** `Notification::updates()` lists every
+   message, status, group event and account event in order as an `Update`; `Router` sends
+   each to the first matching route (fallback for unmatched messages); `Filter` matches
+   text, patterns with named captures, buttons, list picks, flows by token, media,
    reactions, statuses and update classes, narrowed by chat and sender and combined freely.
+   `FlowDefinition` builds Flow JSON 6.0–7.3 (7.3 by default) from `Screen`s and components
+   named after their Meta `type` (`IfComponent` and `SwitchComponent` for the PHP keywords),
+   with `Expression` for `${data…}`/`${form…}` references and backtick concatenation, screen
+   data typed from examples, and `Action`s each component accepts. It checks Meta's
+   documented limits: lengths, option counts, per-screen counts (one `If`/`Switch` branch
+   at a time), terminal footers, unique screen IDs and input names, navigation targets,
+   10 branches, endpoint routing and features newer than the version. It plugs into
+   `Flows::create()` and `updateJson()`. `RawComponent` covers NavigationList,
+   ChipsSelector, CalendarPicker, ImageCarousel and the media pickers until modelled.
 8. Commerce and regional features: catalog and product messages, product templates, payments
    (`order_details`, `order_status`), address messages, call permission requests.
 
@@ -365,3 +374,9 @@ pub fn routes(whatsapp: &mut WhatsAppRouter) {
 - `phone_number_quality_update`: `current_limit` and `old_limit` are being removed in favour
   of `max_daily_conversations_per_business`, which Meta's sample doesn't include yet. All
   three are read.
+- Flow JSON doc readings: `TextCaption` is limited to 409 characters as written (maybe a
+  typo for 4096); `RadioButtonsGroup` and `Dropdown` `init-value` is a string (the form
+  table) though one component table says array; `min-chars`, `max-chars` and `max-length`
+  are sent as numbers though typed string; input names are kept unique across `If` and
+  `Switch` branches, as the duplicate-name error reads; payloads are always sent, `{}` when
+  empty; option `color` and the 6.0+ option properties are not modelled yet.
