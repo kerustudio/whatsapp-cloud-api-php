@@ -3,6 +3,9 @@ includes:
 
 parameters:
     level: max
+    phpVersion:
+        min: 80200
+        max: 80499
     paths:
         - src
     reportUnmatchedIgnoredErrors: true
