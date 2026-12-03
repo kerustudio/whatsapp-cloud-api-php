@@ -23,6 +23,14 @@ final class InvalidMedia extends InvalidArgumentException implements WhatsAppExc
         return new self("WhatsApp doesn't accept [{$mimeType}] files. See Meta's supported media types.");
     }
 
+    /**
+     * @param  list<string>  $supported
+     */
+    public static function notResumable(string $mimeType, array $supported): self
+    {
+        return new self('The Resumable Upload API takes '.implode(', ', $supported)." files, not [{$mimeType}].");
+    }
+
     public static function groupPicture(string $mimeType): self
     {
         return new self("A group picture must be a JPEG, not [{$mimeType}].");

@@ -18,6 +18,11 @@ final class InvalidConfiguration extends InvalidArgumentException implements Wha
         return new self("{$feature} belong to a WhatsApp Business Account. Set its ID with Factory::withBusinessAccountId().");
     }
 
+    public static function appIdRequired(): self
+    {
+        return new self('Resumable uploads are made through your Meta app. Set its ID with Factory::withAppId().');
+    }
+
     public static function apiVersion(string $version): self
     {
         return new self("[{$version}] is not a Graph API version. Use the form v27.0.");

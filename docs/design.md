@@ -293,6 +293,8 @@ pub fn routes(whatsapp: &mut WhatsAppRouter) {
    one-time password buttons, time-to-live by category) and a fake that keeps templates
    pending until a test approves them. The resources on the WhatsApp Business Account need
    `Factory::withBusinessAccountId()`.
+   Resumable uploads (start, transfer, resume) give the handles that template media headers
+   and the profile picture take; they need `Factory::withAppId()`.
 7. Routing and filters; Flow JSON builder.
 8. Commerce and regional features: catalog and product messages, product templates, payments
    (`order_details`, `order_status`), address messages, call permission requests.
@@ -333,3 +335,7 @@ pub fn routes(whatsapp: &mut WhatsAppRouter) {
   components as Meta returns them.
 - Template edits: the time-to-live range depends on the category, which an edit may not
   name, so edits accept 30 seconds to 30 days (or -1) and leave the rest to Meta.
+- Resumable upload resume: the guide's resume example sends the whole file with the new
+  `file_offset`. Read as "send from the offset", so only the remaining bytes are sent.
+- Resumable upload authorisation: the guide requires `Authorization: OAuth <token>` on the
+  `upload:` endpoints, so those two calls use it; session creation keeps `Bearer`.

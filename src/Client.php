@@ -14,6 +14,7 @@ use KeruStudio\WhatsAppCloudApi\Resources\Groups;
 use KeruStudio\WhatsAppCloudApi\Resources\Media;
 use KeruStudio\WhatsAppCloudApi\Resources\Messages;
 use KeruStudio\WhatsAppCloudApi\Resources\Templates;
+use KeruStudio\WhatsAppCloudApi\Resources\Uploads;
 
 final readonly class Client implements ClientContract
 {
@@ -21,6 +22,7 @@ final readonly class Client implements ClientContract
         private TransporterContract $transporter,
         private string $phoneNumberId,
         private ?string $businessAccountId = null,
+        private ?string $appId = null,
     ) {}
 
     public function messages(): Messages
@@ -59,6 +61,14 @@ final readonly class Client implements ClientContract
     public function templates(): Templates
     {
         return new Templates($this->transporter, $this->businessAccountId ?? throw InvalidConfiguration::businessAccountRequired('Templates'));
+    }
+
+    /**
+     * @throws InvalidConfiguration when the client has no Meta app ID
+     */
+    public function uploads(): Uploads
+    {
+        return new Uploads($this->transporter, $this->appId ?? throw InvalidConfiguration::appIdRequired());
     }
 
     public function phoneNumberId(): string

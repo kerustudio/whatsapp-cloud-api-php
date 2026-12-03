@@ -110,7 +110,18 @@ final readonly class HttpTransporter implements TransporterContract
     {
         $request = $this->authorised(
             $this->requests->createRequest($payload->method, $this->baseUri->to($payload->path, $payload->query)),
+            $payload->authorizationScheme,
         )->withHeader('Accept', 'application/json');
+
+        foreach ($payload->headers as $name => $value) {
+            $request = $request->withHeader($name, $value);
+        }
+
+        if (is_resource($payload->binary)) {
+            return $request
+                ->withHeader('Content-Type', 'application/octet-stream')
+                ->withBody($this->streams->createStreamFromResource($payload->binary));
+        }
 
         if ($payload->multipart instanceof Multipart) {
             return $request
@@ -129,9 +140,9 @@ final readonly class HttpTransporter implements TransporterContract
             ->withBody($this->streams->createStream($json));
     }
 
-    private function authorised(RequestInterface $request): RequestInterface
+    private function authorised(RequestInterface $request, string $scheme = Payload::BEARER): RequestInterface
     {
-        $request = $request->withHeader('Authorization', 'Bearer '.$this->accessToken);
+        $request = $request->withHeader('Authorization', $scheme.' '.$this->accessToken);
 
         foreach ($this->headers as $name => $value) {
             $request = $request->withHeader($name, $value);

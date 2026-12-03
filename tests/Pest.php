@@ -51,6 +51,7 @@ function fakeGraph(array $responses): array
         ->withAccessToken('test-token')
         ->withPhoneNumberId('106540352242922')
         ->withBusinessAccountId('102290129340398')
+        ->withAppId('530117429394781')
         ->withHttpClient(new Guzzle(['handler' => $stack]))
         ->make();
 

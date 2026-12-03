@@ -24,6 +24,8 @@ final class Factory
 
     private ?string $businessAccountId = null;
 
+    private ?string $appId = null;
+
     private string $apiVersion = WhatsApp::DEFAULT_API_VERSION;
 
     private string $baseUri = WhatsApp::DEFAULT_BASE_URI;
@@ -57,6 +59,17 @@ final class Factory
     {
         $factory = clone $this;
         $factory->businessAccountId = $businessAccountId;
+
+        return $factory;
+    }
+
+    /**
+     * Your Meta app's ID, for the Resumable Upload API.
+     */
+    public function withAppId(string $appId): self
+    {
+        $factory = clone $this;
+        $factory->appId = $appId;
 
         return $factory;
     }
@@ -131,7 +144,7 @@ final class Factory
             $this->headers,
         );
 
-        return new Client($transporter, $this->phoneNumberId, $this->businessAccountId);
+        return new Client($transporter, $this->phoneNumberId, $this->businessAccountId, $this->appId);
     }
 
     private function guzzle(): ClientInterface

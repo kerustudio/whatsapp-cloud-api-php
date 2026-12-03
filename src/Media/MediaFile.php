@@ -6,6 +6,7 @@ namespace KeruStudio\WhatsAppCloudApi\Media;
 
 use KeruStudio\WhatsAppCloudApi\Exceptions\InvalidMedia;
 use Psr\Http\Message\StreamInterface;
+use RuntimeException;
 
 /**
  * A file to upload: a path on disk, a string of bytes, or a PSR-7 stream. The MIME type is
@@ -44,6 +45,24 @@ final readonly class MediaFile
     }
 
     /**
+     * The file's size in bytes.
+     */
+    public function size(): int
+    {
+        if ($this->source instanceof StreamInterface) {
+            return $this->source->getSize() ?? $this->measure();
+        }
+
+        if ($this->sourceIsPath) {
+            $size = filesize($this->source);
+
+            return $size === false ? throw InvalidMedia::unreadable($this->source) : $size;
+        }
+
+        return strlen($this->source);
+    }
+
+    /**
      * @param  resource  $target
      */
     public function copyTo($target): void
@@ -61,6 +80,23 @@ final readonly class MediaFile
         }
 
         fwrite($target, $this->source);
+    }
+
+    private function measure(): int
+    {
+        $count = fopen('php://memory', 'r+b');
+
+        if ($count === false) {
+            throw new RuntimeException('Could not open a stream to measure the file.');
+        }
+
+        try {
+            $this->copyTo($count);
+
+            return (int) ftell($count);
+        } finally {
+            fclose($count);
+        }
     }
 
     /**

@@ -39,6 +39,8 @@ final readonly class ClientFake implements ClientContract
 
     private TemplatesFake $templates;
 
+    private UploadsFake $uploads;
+
     public function __construct(private string $phoneNumberId = '106540352242922')
     {
         $this->messages = new MessagesFake;
@@ -48,6 +50,7 @@ final readonly class ClientFake implements ClientContract
         $this->username = new BusinessUsernamesFake;
         $this->contactBook = new ContactBookFake;
         $this->templates = new TemplatesFake;
+        $this->uploads = new UploadsFake;
     }
 
     public function messages(): MessagesFake
@@ -83,6 +86,11 @@ final readonly class ClientFake implements ClientContract
     public function templates(): TemplatesFake
     {
         return $this->templates;
+    }
+
+    public function uploads(): UploadsFake
+    {
+        return $this->uploads;
     }
 
     public function phoneNumberId(): string
