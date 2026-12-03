@@ -10,6 +10,7 @@ use KeruStudio\WhatsAppCloudApi\Exceptions\InvalidConfiguration;
 use KeruStudio\WhatsAppCloudApi\Resources\BlockedUsers;
 use KeruStudio\WhatsAppCloudApi\Resources\BusinessProfile;
 use KeruStudio\WhatsAppCloudApi\Resources\BusinessUsernames;
+use KeruStudio\WhatsAppCloudApi\Resources\CallPermissions;
 use KeruStudio\WhatsAppCloudApi\Resources\CommerceSettings;
 use KeruStudio\WhatsAppCloudApi\Resources\ContactBook;
 use KeruStudio\WhatsAppCloudApi\Resources\Flows;
@@ -92,6 +93,11 @@ final readonly class Client implements ClientContract
     public function commerceSettings(): CommerceSettings
     {
         return new CommerceSettings($this->transporter, $this->phoneNumberId);
+    }
+
+    public function callPermissions(): CallPermissions
+    {
+        return new CallPermissions($this->transporter, $this->phoneNumberId);
     }
 
     /**

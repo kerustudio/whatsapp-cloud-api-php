@@ -7,6 +7,7 @@ namespace KeruStudio\WhatsAppCloudApi\Templates\Definition\Concerns;
 use KeruStudio\WhatsAppCloudApi\Templates\Definition\Body;
 use KeruStudio\WhatsAppCloudApi\Templates\Definition\Button;
 use KeruStudio\WhatsAppCloudApi\Templates\Definition\Buttons;
+use KeruStudio\WhatsAppCloudApi\Templates\Definition\CallPermissionRequest;
 use KeruStudio\WhatsAppCloudApi\Templates\Definition\Card;
 use KeruStudio\WhatsAppCloudApi\Templates\Definition\Carousel;
 use KeruStudio\WhatsAppCloudApi\Templates\Definition\Component;
@@ -45,6 +46,14 @@ trait BuildsComponents
     public function carousel(Card ...$cards): static
     {
         return $this->withComponent(Carousel::of(...$cards));
+    }
+
+    /**
+     * Asks the user's permission to call them, in a marketing or utility template.
+     */
+    public function callPermissionRequest(): static
+    {
+        return $this->withComponent(new CallPermissionRequest);
     }
 
     private function withComponent(Component $component): static

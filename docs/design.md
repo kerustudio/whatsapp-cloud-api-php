@@ -322,7 +322,10 @@ pub fn routes(whatsapp: &mut WhatsAppRouter) {
    (`Header::product()`, `Button::catalog()`/`multiProduct()`/`singleProduct()`, `Card`,
    `Carousel`) and sent (`Parameter::product()`, `TemplateButton::catalog()`/`multiProduct()`,
    `TemplateCard::product()`); `commerceSettings()` for the cart and catalog storefront;
-   `Filter::order()`.
+   `Filter::order()`. `AddressMessage` with `DeliveryAddress` (prefill, saved addresses,
+   validation errors) and its `AddressReply` webhook; `CallPermissionRequest` messages and
+   template component, `CallPermissionReply` webhooks, and `callPermissions()->retrieve()`
+   for the permission and the limits on asking and calling.
 
 ## Still to confirm against live traffic
 
@@ -392,3 +395,8 @@ pub fn routes(whatsapp: &mut WhatsAppRouter) {
   titled sections alone; MPM and carousel templates are held to the marketing category,
   which their docs state, while catalog and SPM templates are not; the catalog template
   button's `sub_type` is sent as `CATALOG`, as written.
+- Address and calling doc readings: address messages default to country `IN`, the only one
+  Meta supports, and take a text header and footer as the "four parts" sentence allows;
+  the pin code limit (6) is the only field limit Meta states. The call permission guide's
+  template sample has a header without `format` and with `body_text`; the template guides'
+  samples (body plus `call_permission_request`) are followed instead.

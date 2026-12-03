@@ -7,8 +7,9 @@ namespace KeruStudio\WhatsAppCloudApi\Webhooks\Messages;
 use KeruStudio\WhatsAppCloudApi\Support\Data;
 
 /**
- * A completed flow, or another native flow message such as an address message. The response
- * holds what the flow's complete action sent, including the flow token.
+ * A completed flow, or another native flow reply this library doesn't model. The response
+ * holds what the flow's complete action sent, including the flow token. Address messages
+ * arrive as {@see AddressReply}.
  */
 final class FlowReply extends IncomingMessage
 {

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace KeruStudio\WhatsAppCloudApi\Webhooks\Messages;
 
 use JsonException;
+use KeruStudio\WhatsAppCloudApi\Commerce\DeliveryAddress;
 use KeruStudio\WhatsAppCloudApi\Identity\Bsuid;
 use KeruStudio\WhatsAppCloudApi\Identity\Group;
 use KeruStudio\WhatsAppCloudApi\Identity\User;
@@ -94,9 +95,38 @@ final readonly class MessageFactory
         return match (true) {
             $type === 'button_reply' && $id !== null => new ButtonReply($envelope, $id, Data::string($reply, 'title')),
             $type === 'list_reply' && $id !== null => new ListReply($envelope, $id, Data::string($reply, 'title'), Data::string($reply, 'description')),
-            $type === 'nfm_reply' => new FlowReply($envelope, Data::string($reply, 'name'), $this->json(Data::string($reply, 'response_json'))),
+            $type === 'nfm_reply' => $this->nativeFlowReply($envelope, $reply),
+            $type === 'call_permission_reply' => new CallPermissionReply(
+                $envelope,
+                Data::string($reply, 'response'),
+                Data::bool($reply, 'is_permanent'),
+                Data::time($reply, 'expiration_timestamp'),
+                Data::string($reply, 'response_source'),
+            ),
             default => new UnknownMessage($envelope),
         };
+    }
+
+    /**
+     * Address messages answer as native flows too, named `address_message`.
+     *
+     * @param  array<string, mixed>  $reply
+     */
+    private function nativeFlowReply(Envelope $envelope, array $reply): IncomingMessage
+    {
+        $name = Data::string($reply, 'name');
+        $response = $this->json(Data::string($reply, 'response_json'));
+
+        if ($name === 'address_message') {
+            return new AddressReply(
+                $envelope,
+                DeliveryAddress::from(Data::object($response, 'values')),
+                Data::string($response, 'saved_address_id'),
+                Data::string($reply, 'body'),
+            );
+        }
+
+        return new FlowReply($envelope, $name, $response);
     }
 
     /**

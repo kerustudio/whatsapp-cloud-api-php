@@ -15,7 +15,7 @@ use KeruStudio\WhatsAppCloudApi\Templates\ParameterFormat;
  */
 final readonly class ComponentSet
 {
-    private const ORDER = ['HEADER' => 0, 'BODY' => 1, 'FOOTER' => 2, 'BUTTONS' => 3, 'CAROUSEL' => 4];
+    private const ORDER = ['HEADER' => 0, 'BODY' => 1, 'FOOTER' => 2, 'BUTTONS' => 3, 'CAROUSEL' => 4, 'CALL_PERMISSION_REQUEST' => 5];
 
     /**
      * @param  array<string, Component>  $components  by type
@@ -52,7 +52,7 @@ final readonly class ComponentSet
             throw InvalidRequest::invalid('template', 'needs a body');
         }
 
-        self::assertProductRules($byType);
+        self::assertInteractiveRules($byType);
 
         uksort($byType, static fn (string $a, string $b): int => self::ORDER[$a] <=> self::ORDER[$b]);
 
@@ -101,11 +101,11 @@ final readonly class ComponentSet
     /**
      * Single-product templates pair a product header with a "View" button and keep their
      * body to 160 characters; multi-product templates need a text header; carousels sit
-     * alone with the body.
+     * alone with the body; call permission requests take no other interactive component.
      *
      * @param  array<string, Component>  $components  by type
      */
-    private static function assertProductRules(array $components): void
+    private static function assertInteractiveRules(array $components): void
     {
         $header = $components['HEADER'] ?? null;
         $body = $components['BODY'] ?? null;
@@ -127,6 +127,10 @@ final readonly class ComponentSet
 
         if (isset($components['CAROUSEL']) && array_diff(array_keys($components), ['BODY', 'CAROUSEL']) !== []) {
             throw InvalidRequest::invalid('carousel template', 'has only a body and its cards');
+        }
+
+        if (isset($components['CALL_PERMISSION_REQUEST']) && ($buttons instanceof Buttons || isset($components['CAROUSEL']))) {
+            throw InvalidRequest::invalid('call permission request', "can't be combined with buttons or a carousel");
         }
     }
 }
