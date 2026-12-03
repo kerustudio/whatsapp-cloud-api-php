@@ -7,6 +7,7 @@ namespace KeruStudio\WhatsAppCloudApi\Webhooks;
 use KeruStudio\WhatsAppCloudApi\Identity\Bsuid;
 use KeruStudio\WhatsAppCloudApi\Identity\User;
 use KeruStudio\WhatsAppCloudApi\Support\Data;
+use KeruStudio\WhatsAppCloudApi\Support\Identities;
 
 /**
  * A WhatsApp user from a webhook's `contacts` array: who wrote, or who a status is about.

@@ -45,9 +45,10 @@ final readonly class Payload
 
     /**
      * @param  array<string, scalar>  $query
+     * @param  array<string, mixed>|null  $body  for bulk deletes, which name what to remove
      */
-    public static function delete(string $path, array $query = []): self
+    public static function delete(string $path, array $query = [], ?array $body = null): self
     {
-        return new self('DELETE', $path, $query);
+        return new self('DELETE', $path, $query, $body);
     }
 }

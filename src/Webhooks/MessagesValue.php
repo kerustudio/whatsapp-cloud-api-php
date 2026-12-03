@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KeruStudio\WhatsAppCloudApi\Webhooks;
 
+use KeruStudio\WhatsAppCloudApi\Responses\ReportedError;
 use KeruStudio\WhatsAppCloudApi\Support\Data;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Messages\IncomingMessage;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Messages\MessageFactory;
@@ -18,7 +19,7 @@ final readonly class MessagesValue
      * @param  list<ContactProfile>  $contacts
      * @param  list<IncomingMessage>  $messages
      * @param  list<Status>  $statuses
-     * @param  list<WebhookError>  $errors
+     * @param  list<ReportedError>  $errors
      */
     public function __construct(
         public Metadata $metadata,
@@ -47,7 +48,7 @@ final readonly class MessagesValue
                 array_map(static fn (array $status): ?Status => Status::from($status, $contacts), Data::objects($value, 'statuses')),
                 static fn (?Status $status): bool => $status instanceof Status,
             )),
-            WebhookError::listFrom($value),
+            ReportedError::listFrom($value),
         );
     }
 }

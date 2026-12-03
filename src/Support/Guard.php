@@ -1,0 +1,73 @@
+<?php
+
+declare(strict_types=1);
+
+namespace KeruStudio\WhatsAppCloudApi\Support;
+
+use KeruStudio\WhatsAppCloudApi\Exceptions\InvalidRequest;
+
+/**
+ * Checks request values against Meta's documented limits before anything is sent.
+ *
+ * @internal
+ */
+final class Guard
+{
+    /**
+     * Checks text isn't blank or over the limit and returns it.
+     */
+    public static function text(string $value, int $limit, string $field): string
+    {
+        if (trim($value) === '') {
+            throw InvalidRequest::empty($field);
+        }
+
+        if (mb_strlen($value) > $limit) {
+            throw InvalidRequest::tooLong($field, $limit);
+        }
+
+        return $value;
+    }
+
+    public static function optionalText(?string $value, int $limit, string $field): ?string
+    {
+        if ($value !== null && mb_strlen($value) > $limit) {
+            throw InvalidRequest::tooLong($field, $limit);
+        }
+
+        return $value;
+    }
+
+    /**
+     * @template T of array<array-key, mixed>
+     *
+     * @param  T  $items
+     * @return T
+     */
+    public static function count(array $items, int $min, int $max, string $what): array
+    {
+        if (count($items) < $min || count($items) > $max) {
+            throw InvalidRequest::count($what, $min, $max);
+        }
+
+        return $items;
+    }
+
+    public static function range(?int $value, int $min, int $max, string $field): ?int
+    {
+        if ($value !== null && ($value < $min || $value > $max)) {
+            throw InvalidRequest::outOfRange($field, $value, $min, $max);
+        }
+
+        return $value;
+    }
+
+    public static function positive(?int $value, string $field): ?int
+    {
+        if ($value !== null && $value < 1) {
+            throw InvalidRequest::invalid($field, "must be at least 1, not {$value}");
+        }
+
+        return $value;
+    }
+}

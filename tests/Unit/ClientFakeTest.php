@@ -3,15 +3,21 @@
 declare(strict_types=1);
 
 use KeruStudio\WhatsAppCloudApi\Exceptions\GraphException;
+use KeruStudio\WhatsAppCloudApi\Exceptions\InvalidIdentifier;
 use KeruStudio\WhatsAppCloudApi\Exceptions\InvalidMessage;
+use KeruStudio\WhatsAppCloudApi\Exceptions\InvalidRequest;
 use KeruStudio\WhatsAppCloudApi\Exceptions\OutsideCustomerServiceWindow;
 use KeruStudio\WhatsAppCloudApi\Exceptions\UnsupportedInGroups;
+use KeruStudio\WhatsAppCloudApi\Groups\JoinApprovalMode;
+use KeruStudio\WhatsAppCloudApi\Identity\Bsuid;
 use KeruStudio\WhatsAppCloudApi\Identity\Group;
 use KeruStudio\WhatsAppCloudApi\Identity\User;
 use KeruStudio\WhatsAppCloudApi\Media\MediaFile;
 use KeruStudio\WhatsAppCloudApi\Messages\Image;
 use KeruStudio\WhatsAppCloudApi\Messages\Interactive\ReplyButtons;
 use KeruStudio\WhatsAppCloudApi\Messages\Text;
+use KeruStudio\WhatsAppCloudApi\Responses\Groups\GroupCreation;
+use KeruStudio\WhatsAppCloudApi\Responses\Groups\GroupInfo;
 use KeruStudio\WhatsAppCloudApi\Responses\Media\DownloadedMedia;
 use KeruStudio\WhatsAppCloudApi\Responses\Media\MediaInfo;
 use KeruStudio\WhatsAppCloudApi\Responses\Messages\SendResponse;
@@ -128,4 +134,63 @@ it('reads its in-memory stream like any PSR-7 stream', function (): void {
         ->and($stream->isWritable())->toBeFalse()
         ->and(fn (): int => $stream->write('x'))->toThrow(RuntimeException::class)
         ->and(fn () => $stream->seek(-1))->toThrow(RuntimeException::class);
+});
+
+it('keeps groups in memory, created at once', function (): void {
+    $whatsapp = new ClientFake;
+    $groups = $whatsapp->groups();
+
+    $creation = $groups->create('Spa members', joinApprovalMode: JoinApprovalMode::ApprovalRequired);
+    $groupId = 'fake-group-1';
+    $link = $groups->inviteLink($groupId);
+
+    $groups->addParticipant($groupId, User::withPhone('16505551234'));
+    $groups->addParticipant($groupId, User::withBsuid('US.13491208655302741918'));
+    $requestId = $groups->addJoinRequest($groupId, User::withPhone('14155559876'));
+    $groups->update($groupId, subject: 'Spa VIPs');
+
+    expect($creation->requestId)->toBe('fake-request-1')
+        ->and($groups->list()->items[0]->subject)->toBe('Spa VIPs')
+        ->and($groups->retrieve($groupId)->participantCount)->toBe(2)
+        ->and($groups->joinRequests($groupId)->items[0]->id)->toBe($requestId)
+        ->and($groups->resetInviteLink($groupId))->not->toBe($link);
+
+    $result = $groups->approveJoinRequests($groupId, $requestId, 'unknown');
+    $groups->removeParticipants($groupId, 'US.13491208655302741918', '16505551234');
+
+    expect($result->succeeded)->toBe([$requestId])
+        ->and($result->failed)->toHaveKey('unknown')
+        ->and($groups->retrieve($groupId)->participants)->toHaveCount(1)
+        ->and($groups->retrieve($groupId)->participants[0]->phone)->toBe('14155559876');
+
+    $groups->delete($groupId);
+
+    expect(fn (): GroupInfo => $groups->retrieve($groupId))->toThrow(GraphException::class, 'does not exist')
+        ->and(fn (): GroupCreation => $groups->create(''))->toThrow(InvalidRequest::class);
+});
+
+it('keeps the blocklist, username and contact book in memory', function (): void {
+    $whatsapp = new ClientFake;
+
+    $whatsapp->blockedUsers()->block('+1 650 555 1234', 'US.13491208655302741918');
+    $whatsapp->assertBlocked('16505551234');
+    $whatsapp->assertBlocked(Bsuid::from('US.13491208655302741918'));
+
+    $whatsapp->blockedUsers()->unblock('16505551234');
+    $whatsapp->assertNotBlocked('16505551234');
+
+    expect($whatsapp->blockedUsers()->list()->items)->toHaveCount(1)
+        ->and(fn () => $whatsapp->assertBlocked('16505551234'))->toThrow(AssertionFailedError::class, 'not blocked');
+
+    expect($whatsapp->username()->current()->hasUsername())->toBeFalse()
+        ->and($whatsapp->username()->request('serenity.spa')->username)->toBe('serenity.spa')
+        ->and($whatsapp->username()->delete())->toBeTrue()
+        ->and($whatsapp->username()->delete())->toBeFalse();
+
+    $whatsapp->contactBook()->add('US.13491208655302741918');
+
+    expect($whatsapp->contactBook()->has('US.13491208655302741918'))->toBeTrue()
+        ->and($whatsapp->contactBook()->delete('US.13491208655302741918'))->toBeTrue()
+        ->and($whatsapp->contactBook()->has('US.13491208655302741918'))->toBeFalse()
+        ->and(fn (): bool => $whatsapp->contactBook()->has('US.ENT.11815799212886844830'))->toThrow(InvalidIdentifier::class);
 });

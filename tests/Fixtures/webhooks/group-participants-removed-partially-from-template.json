@@ -1,0 +1,65 @@
+{
+  "object": "whatsapp_business_account",
+  "entry": [
+    {
+      "id": "102290129340398",
+      "changes": [
+        {
+          "value": {
+            "messaging_product": "whatsapp",
+            "metadata": {
+              "display_phone_number": "15550783881",
+              "phone_number_id": "106540352242922"
+            },
+            "groups": [
+              {
+                "timestamp": "1755549100",
+                "group_id": "Y2FwaV9ncm91cDoxNzA1NTU1MDEzOToxMjAzNjM0MDQ2OTQyMzM4MjAZD",
+                "type": "group_participants_remove",
+                "request_id": "5c6d7e8f9a0b",
+                "initiated_by": "business",
+                "removed_participants": [
+                  {
+                    "input": "16505551234",
+                    "wa_id": "16505551234",
+                    "user_id": "US.13491208655302741918"
+                  },
+                  {
+                    "input": "US.10492817365520194823"
+                  }
+                ],
+                "failed_participants": [
+                  {
+                    "input": "14155559876",
+                    "user_id": "US.17733920018273645512",
+                    "errors": [
+                      {
+                        "code": 131203,
+                        "title": "Unable to remove participant",
+                        "message": "(#131203) Unable to remove participant",
+                        "error_data": {
+                          "details": "The user is not in the group"
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "errors": [
+                  {
+                    "code": 131200,
+                    "title": "Not All Participants Remove Succeeded",
+                    "message": "Failed to remove some participants from the group",
+                    "error_data": {
+                      "details": "See failed_participants"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "field": "group_participants_update"
+        }
+      ]
+    }
+  ]
+}

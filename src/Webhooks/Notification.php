@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace KeruStudio\WhatsAppCloudApi\Webhooks;
 
+use KeruStudio\WhatsAppCloudApi\Responses\ReportedError;
 use KeruStudio\WhatsAppCloudApi\Support\Data;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Groups\GroupEvent;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Messages\IncomingMessage;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Statuses\Status;
 
@@ -72,11 +74,47 @@ final readonly class Notification
      * App and account errors from `messages` changes. Errors for single messages are on the
      * message or status they belong to.
      *
-     * @return list<WebhookError>
+     * @return list<ReportedError>
      */
     public function errors(): array
     {
         return $this->collect(static fn (MessagesValue $value): array => $value->errors);
+    }
+
+    /**
+     * Group events from every group field, in order.
+     *
+     * @return list<GroupEvent>
+     */
+    public function groupEvents(): array
+    {
+        $events = [];
+
+        foreach ($this->changes() as $change) {
+            $groups = $change->groups();
+
+            if ($groups instanceof GroupsValue) {
+                array_push($events, ...$groups->events);
+            }
+        }
+
+        return $events;
+    }
+
+    /**
+     * @return list<UsernameUpdate>
+     */
+    public function usernameUpdates(): array
+    {
+        $updates = [];
+
+        foreach ($this->changes(UsernameUpdate::FIELD) as $change) {
+            if ($change->usernameUpdate() instanceof UsernameUpdate) {
+                $updates[] = $change->usernameUpdate();
+            }
+        }
+
+        return $updates;
     }
 
     /**
@@ -90,8 +128,10 @@ final readonly class Notification
         $items = [];
 
         foreach ($this->changes('messages') as $change) {
-            if ($change->messages instanceof MessagesValue) {
-                array_push($items, ...$pick($change->messages));
+            $value = $change->messages();
+
+            if ($value instanceof MessagesValue) {
+                array_push($items, ...$pick($value));
             }
         }
 

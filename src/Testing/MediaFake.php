@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace KeruStudio\WhatsAppCloudApi\Testing;
 
 use KeruStudio\WhatsAppCloudApi\Contracts\Resources\MediaContract;
-use KeruStudio\WhatsAppCloudApi\Exceptions\GraphException;
 use KeruStudio\WhatsAppCloudApi\Media\Media;
 use KeruStudio\WhatsAppCloudApi\Media\MediaFile;
 use KeruStudio\WhatsAppCloudApi\Responses\Media\DownloadedMedia;
@@ -48,7 +47,7 @@ final class MediaFake implements MediaContract
 
     public function retrieve(string $mediaId): MediaInfo
     {
-        $media = $this->media[$mediaId] ?? throw $this->unknown($mediaId);
+        $media = $this->media[$mediaId] ?? throw FakeErrors::unknownObject($mediaId);
 
         return new MediaInfo(
             $mediaId,
@@ -62,7 +61,7 @@ final class MediaFake implements MediaContract
     public function delete(string $mediaId): void
     {
         if (! isset($this->media[$mediaId])) {
-            throw $this->unknown($mediaId);
+            throw FakeErrors::unknownObject($mediaId);
         }
 
         unset($this->media[$mediaId]);
@@ -73,7 +72,7 @@ final class MediaFake implements MediaContract
     {
         $mediaId = $media instanceof MediaInfo ? $media->id : $this->idFromUrl($media);
 
-        $stored = $this->media[$mediaId] ?? throw $this->unknown($mediaId);
+        $stored = $this->media[$mediaId] ?? throw FakeErrors::unknownObject($mediaId);
 
         return new DownloadedMedia(new MemoryStream($stored['contents']), $stored['mimeType'], hash('sha256', $stored['contents']));
     }
@@ -107,15 +106,5 @@ final class MediaFake implements MediaContract
         parse_str((string) parse_url($media, PHP_URL_QUERY), $query);
 
         return isset($query['mid']) && is_string($query['mid']) ? $query['mid'] : $media;
-    }
-
-    private function unknown(string $mediaId): GraphException
-    {
-        return GraphException::from([
-            'message' => "Unsupported get request. Object with ID '{$mediaId}' does not exist.",
-            'type' => 'GraphMethodException',
-            'code' => 100,
-            'error_subcode' => 33,
-        ], 400);
     }
 }

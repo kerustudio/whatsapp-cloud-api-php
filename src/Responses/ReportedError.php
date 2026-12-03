@@ -2,17 +2,18 @@
 
 declare(strict_types=1);
 
-namespace KeruStudio\WhatsAppCloudApi\Webhooks;
+namespace KeruStudio\WhatsAppCloudApi\Responses;
 
 use KeruStudio\WhatsAppCloudApi\Exceptions\GraphException;
 use KeruStudio\WhatsAppCloudApi\Exceptions\OutsideCustomerServiceWindow;
 use KeruStudio\WhatsAppCloudApi\Support\Data;
 
 /**
- * An error reported in a webhook: for a failed message, an unsupported incoming message,
- * or a problem with the app or account.
+ * An error Meta reports inside a webhook or a response instead of failing the request: for
+ * a failed message, an unsupported incoming message, one item of a bulk request, or a
+ * problem with the app or account.
  */
-final readonly class WebhookError
+final readonly class ReportedError
 {
     /**
      * @param  array<string, mixed>  $raw

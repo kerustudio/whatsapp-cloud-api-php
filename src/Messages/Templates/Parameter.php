@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace KeruStudio\WhatsAppCloudApi\Messages\Templates;
 
 use KeruStudio\WhatsAppCloudApi\Exceptions\InvalidMessage;
+use KeruStudio\WhatsAppCloudApi\Identity\Group;
 use KeruStudio\WhatsAppCloudApi\Media\Media;
 use KeruStudio\WhatsAppCloudApi\Messages\Support\Assert;
 
@@ -87,6 +88,17 @@ final readonly class Parameter
             'name' => $name,
             'address' => $address,
         ], static fn (?string $value): bool => $value !== null)]);
+    }
+
+    /**
+     * A group, which WhatsApp turns into the group's invite link on delivery. For the group
+     * invite templates of Meta's template library.
+     */
+    public static function group(Group|string $group): self
+    {
+        $group = $group instanceof Group ? $group : Group::id($group);
+
+        return new self('group_id', ['group_id' => $group->id]);
     }
 
     /**

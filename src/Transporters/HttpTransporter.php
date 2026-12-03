@@ -98,7 +98,7 @@ final readonly class HttpTransporter implements TransporterContract
             /** @var array<string, mixed> $error */
             $error = $data['error'];
 
-            throw GraphException::from($error, $status);
+            throw GraphException::from($error, $status, $data);
         }
 
         if ($status >= 400) {

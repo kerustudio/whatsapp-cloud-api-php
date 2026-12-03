@@ -14,6 +14,11 @@ final class InvalidMessage extends InvalidArgumentException implements WhatsAppE
         return new self(sprintf('The %s message has no recipient. Create it with %s::to().', $message->describe(), $message::class));
     }
 
+    public static function groupsOnly(Message $message): self
+    {
+        return new self(sprintf('The %s message can only be sent to a group.', $message->describe()));
+    }
+
     public static function missing(string $field, Message $message): self
     {
         return new self(sprintf('The %s message needs a %s.', $message->describe(), $field));

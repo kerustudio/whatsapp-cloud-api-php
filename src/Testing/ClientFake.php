@@ -29,10 +29,22 @@ final readonly class ClientFake implements ClientContract
 
     private MediaFake $media;
 
+    private GroupsFake $groups;
+
+    private BlockedUsersFake $blockedUsers;
+
+    private BusinessUsernamesFake $username;
+
+    private ContactBookFake $contactBook;
+
     public function __construct(private string $phoneNumberId = '106540352242922')
     {
         $this->messages = new MessagesFake;
         $this->media = new MediaFake;
+        $this->groups = new GroupsFake;
+        $this->blockedUsers = new BlockedUsersFake;
+        $this->username = new BusinessUsernamesFake;
+        $this->contactBook = new ContactBookFake;
     }
 
     public function messages(): MessagesFake
@@ -43,6 +55,26 @@ final readonly class ClientFake implements ClientContract
     public function media(): MediaFake
     {
         return $this->media;
+    }
+
+    public function groups(): GroupsFake
+    {
+        return $this->groups;
+    }
+
+    public function blockedUsers(): BlockedUsersFake
+    {
+        return $this->blockedUsers;
+    }
+
+    public function username(): BusinessUsernamesFake
+    {
+        return $this->username;
+    }
+
+    public function contactBook(): ContactBookFake
+    {
+        return $this->contactBook;
     }
 
     public function phoneNumberId(): string
@@ -154,6 +186,16 @@ final readonly class ClientFake implements ClientContract
         );
 
         Assert::assertNotEmpty($matching, "Message [{$messageId}] was not marked as read".($withTyping === true ? ' with a typing indicator.' : '.'));
+    }
+
+    public function assertBlocked(User|Bsuid|string $user): void
+    {
+        Assert::assertTrue($this->blockedUsers->isBlocked($user), 'The user is not blocked.');
+    }
+
+    public function assertNotBlocked(User|Bsuid|string $user): void
+    {
+        Assert::assertFalse($this->blockedUsers->isBlocked($user), 'The user is blocked.');
     }
 
     /**

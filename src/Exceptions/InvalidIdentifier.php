@@ -27,4 +27,9 @@ final class InvalidIdentifier extends InvalidArgumentException implements WhatsA
     {
         return new self('A WhatsApp user needs a phone number, a business-scoped user ID or a parent business-scoped user ID.');
     }
+
+    public static function parentBsuidNotSupported(string $value, string $feature): self
+    {
+        return new self("{$feature} doesn't accept parent business-scoped user IDs such as [{$value}]. Use the user's own BSUID.");
+    }
 }

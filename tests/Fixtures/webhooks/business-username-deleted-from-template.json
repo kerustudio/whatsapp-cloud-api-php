@@ -1,0 +1,17 @@
+{
+  "object": "whatsapp_business_account",
+  "entry": [
+    {
+      "id": "102290129340398",
+      "changes": [
+        {
+          "value": {
+            "display_phone_number": "15550783881",
+            "status": "deleted"
+          },
+          "field": "business_username_updates"
+        }
+      ]
+    }
+  ]
+}

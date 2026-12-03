@@ -22,4 +22,9 @@ final class InvalidMedia extends InvalidArgumentException implements WhatsAppExc
     {
         return new self("WhatsApp doesn't accept [{$mimeType}] files. See Meta's supported media types.");
     }
+
+    public static function groupPicture(string $mimeType): self
+    {
+        return new self("A group picture must be a JPEG, not [{$mimeType}].");
+    }
 }

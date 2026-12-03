@@ -64,7 +64,7 @@ it('keeps fields it does not model, such as flow alerts', function (): void {
 
     expect($notification->changes())->toHaveCount(1)
         ->and($notification->changes('flows')[0]->value['alert_state'])->toBe('ACTIVATED')
-        ->and($notification->changes('flows')[0]->messages)->toBeNull()
+        ->and($notification->changes('flows')[0]->parsed)->toBeNull()
         ->and($notification->messages())->toBe([]);
 });
 

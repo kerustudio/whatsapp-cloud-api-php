@@ -44,6 +44,7 @@ abstract class GraphException extends RuntimeException implements WhatsAppExcept
         132068 => FlowBlocked::class,
         132069 => FlowThrottled::class,
         133010 => PhoneNumberNotRegistered::class,
+        139101 => BlocklistFull::class,
         147001 => UsernameUnavailable::class,
         147005 => UsernameTransferRequired::class,
         147007 => UsernameAlreadyReserved::class,
@@ -52,6 +53,8 @@ abstract class GraphException extends RuntimeException implements WhatsAppExcept
 
     /**
      * @param  array<string, mixed>  $error  the `error` object as Meta sent it
+     * @param  array<string, mixed>  $response  the whole response, which for bulk requests
+     *                                          also reports the items that succeeded
      */
     final public function __construct(
         string $message,
@@ -62,14 +65,16 @@ abstract class GraphException extends RuntimeException implements WhatsAppExcept
         public readonly ?string $fbtraceId,
         public readonly int $status,
         public readonly array $error,
+        public readonly array $response = [],
     ) {
         parent::__construct($message, $code);
     }
 
     /**
      * @param  array<string, mixed>  $error
+     * @param  array<string, mixed>  $response
      */
-    public static function from(array $error, int $status): self
+    public static function from(array $error, int $status, array $response = []): self
     {
         $code = is_int($error['code'] ?? null) ? $error['code'] : 0;
         $subcode = is_int($error['error_subcode'] ?? null) ? $error['error_subcode'] : null;
@@ -85,6 +90,7 @@ abstract class GraphException extends RuntimeException implements WhatsAppExcept
             is_string($error['fbtrace_id'] ?? null) ? $error['fbtrace_id'] : null,
             $status,
             $error,
+            $response,
         );
     }
 

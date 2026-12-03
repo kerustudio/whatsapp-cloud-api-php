@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use KeruStudio\WhatsAppCloudApi\Exceptions\OutsideCustomerServiceWindow;
+use KeruStudio\WhatsAppCloudApi\Responses\ReportedError;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Messages\AudioMessage;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Messages\ButtonMessage;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Messages\ButtonReply;
@@ -22,7 +23,6 @@ use KeruStudio\WhatsAppCloudApi\Webhooks\Messages\TextMessage;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Messages\UnknownMessage;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Messages\UnsupportedMessage;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Messages\VideoMessage;
-use KeruStudio\WhatsAppCloudApi\Webhooks\WebhookError;
 
 /**
  * The first message object of a fixture, as Meta sent it.
@@ -235,7 +235,7 @@ it('reads unsupported messages with their errors', function (): void {
 });
 
 it('turns webhook errors into the exceptions the API throws', function (): void {
-    $error = WebhookError::from(['code' => 131047, 'title' => 'Re-engagement message', 'error_data' => ['details' => 'More than 24 hours']]);
+    $error = ReportedError::from(['code' => 131047, 'title' => 'Re-engagement message', 'error_data' => ['details' => 'More than 24 hours']]);
 
     expect($error->toException())->toBeInstanceOf(OutsideCustomerServiceWindow::class)
         ->and($error->toException()->details)->toBe('More than 24 hours');

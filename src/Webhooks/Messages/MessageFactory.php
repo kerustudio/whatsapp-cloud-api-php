@@ -8,10 +8,10 @@ use JsonException;
 use KeruStudio\WhatsAppCloudApi\Identity\Bsuid;
 use KeruStudio\WhatsAppCloudApi\Identity\Group;
 use KeruStudio\WhatsAppCloudApi\Identity\User;
+use KeruStudio\WhatsAppCloudApi\Responses\ReportedError;
 use KeruStudio\WhatsAppCloudApi\Support\Data;
+use KeruStudio\WhatsAppCloudApi\Support\Identities;
 use KeruStudio\WhatsAppCloudApi\Webhooks\ContactProfile;
-use KeruStudio\WhatsAppCloudApi\Webhooks\Identities;
-use KeruStudio\WhatsAppCloudApi\Webhooks\WebhookError;
 
 /**
  * Turns one object of a webhook's `messages` array into a typed message. Required fields
@@ -67,7 +67,7 @@ final readonly class MessageFactory
             'edit' => $this->edit($envelope, $content),
             'revoke' => new RevokeMessage($envelope, Data::string($content, 'original_message_id')),
             'system' => $this->system($envelope, $content),
-            'unsupported' => new UnsupportedMessage($envelope, Data::string($content, 'type'), WebhookError::listFrom($message)),
+            'unsupported' => new UnsupportedMessage($envelope, Data::string($content, 'type'), ReportedError::listFrom($message)),
             default => new UnknownMessage($envelope),
         };
     }

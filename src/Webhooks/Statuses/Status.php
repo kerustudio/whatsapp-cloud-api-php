@@ -8,10 +8,10 @@ use DateTimeImmutable;
 use KeruStudio\WhatsAppCloudApi\Identity\Bsuid;
 use KeruStudio\WhatsAppCloudApi\Identity\Group;
 use KeruStudio\WhatsAppCloudApi\Identity\User;
+use KeruStudio\WhatsAppCloudApi\Responses\ReportedError;
 use KeruStudio\WhatsAppCloudApi\Support\Data;
+use KeruStudio\WhatsAppCloudApi\Support\Identities;
 use KeruStudio\WhatsAppCloudApi\Webhooks\ContactProfile;
-use KeruStudio\WhatsAppCloudApi\Webhooks\Identities;
-use KeruStudio\WhatsAppCloudApi\Webhooks\WebhookError;
 
 /**
  * What happened to a message you sent: sent, delivered, read, played or failed. Match it to
@@ -20,7 +20,7 @@ use KeruStudio\WhatsAppCloudApi\Webhooks\WebhookError;
 final readonly class Status
 {
     /**
-     * @param  list<WebhookError>  $errors
+     * @param  list<ReportedError>  $errors
      * @param  array<string, mixed>  $raw
      */
     public function __construct(
@@ -67,7 +67,7 @@ final readonly class Status
             Data::string($data, 'biz_opaque_callback_data'),
             $conversation === [] ? null : Conversation::from($conversation),
             $pricing === [] ? null : Pricing::from($pricing),
-            WebhookError::listFrom($data),
+            ReportedError::listFrom($data),
             $data,
         );
     }

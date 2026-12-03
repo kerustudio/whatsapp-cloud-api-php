@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace KeruStudio\WhatsAppCloudApi\Webhooks\Messages;
 
 use KeruStudio\WhatsAppCloudApi\Support\Data;
-use KeruStudio\WhatsAppCloudApi\Webhooks\Identities;
+use KeruStudio\WhatsAppCloudApi\Support\Identities;
 
 /**
  * A contact card a user shared, including the one sent when they tap a request for their
