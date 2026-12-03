@@ -36,3 +36,11 @@ arch('exceptions share a marker interface')
     ->expect('KeruStudio\WhatsAppCloudApi\Exceptions')
     ->classes()
     ->toImplement(WhatsAppException::class);
+
+arch('production code never relies on the fakes')
+    ->expect('KeruStudio\WhatsAppCloudApi\Testing')
+    ->toOnlyBeUsedIn('KeruStudio\WhatsAppCloudApi\Testing');
+
+arch('only the fakes know about PHPUnit')
+    ->expect('PHPUnit')
+    ->toOnlyBeUsedIn(['KeruStudio\WhatsAppCloudApi\Testing', 'KeruStudio\WhatsAppCloudApi\Tests']);

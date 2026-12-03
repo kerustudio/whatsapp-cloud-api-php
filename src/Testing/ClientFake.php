@@ -1,0 +1,168 @@
+<?php
+
+declare(strict_types=1);
+
+namespace KeruStudio\WhatsAppCloudApi\Testing;
+
+use Closure;
+use KeruStudio\WhatsAppCloudApi\Contracts\ClientContract;
+use KeruStudio\WhatsAppCloudApi\Identity\Bsuid;
+use KeruStudio\WhatsAppCloudApi\Identity\Group;
+use KeruStudio\WhatsAppCloudApi\Identity\Recipient;
+use KeruStudio\WhatsAppCloudApi\Identity\User;
+use KeruStudio\WhatsAppCloudApi\Media\MediaFile;
+use KeruStudio\WhatsAppCloudApi\Messages\Message;
+use PHPUnit\Framework\Assert;
+use Throwable;
+
+/**
+ * A client for tests: nothing leaves the process, and assertions check what was sent.
+ * Type-hint {@see ClientContract} in your code so the fake can stand in for the real client.
+ *
+ *     $whatsapp = new ClientFake;
+ *     (new OrderNotifier($whatsapp))->shipped($order);
+ *     $whatsapp->assertSent(Template::class, fn (Template $message) => ...);
+ */
+final readonly class ClientFake implements ClientContract
+{
+    private MessagesFake $messages;
+
+    private MediaFake $media;
+
+    public function __construct(private string $phoneNumberId = '106540352242922')
+    {
+        $this->messages = new MessagesFake;
+        $this->media = new MediaFake;
+    }
+
+    public function messages(): MessagesFake
+    {
+        return $this->messages;
+    }
+
+    public function media(): MediaFake
+    {
+        return $this->media;
+    }
+
+    public function phoneNumberId(): string
+    {
+        return $this->phoneNumberId;
+    }
+
+    /**
+     * Adds media to look up and download, as if a user had sent it.
+     */
+    public function withMedia(string $mediaId, string $contents, string $mimeType): self
+    {
+        $this->media->add($mediaId, $contents, $mimeType);
+
+        return $this;
+    }
+
+    /**
+     * Makes the next send or mark-as-read throw.
+     */
+    public function failNextWith(Throwable $failure): self
+    {
+        $this->messages->failWith($failure);
+
+        return $this;
+    }
+
+    /**
+     * Messages sent, optionally only those of a class and matching a callback.
+     *
+     * @template T of Message
+     *
+     * @param  class-string<T>|null  $class
+     * @param  (Closure(T): bool)|null  $callback
+     * @return list<T>
+     */
+    public function sent(?string $class = null, ?Closure $callback = null): array
+    {
+        $class ??= Message::class;
+
+        /** @var list<T> $matching */
+        $matching = array_values(array_filter(
+            $this->messages->sent(),
+            static fn (Message $message): bool => $message instanceof $class && (! $callback instanceof Closure || $callback($message)),
+        ));
+
+        return $matching;
+    }
+
+    /**
+     * @template T of Message
+     *
+     * @param  class-string<T>  $class
+     * @param  (Closure(T): bool)|null  $callback
+     */
+    public function assertSent(string $class, ?Closure $callback = null): void
+    {
+        Assert::assertNotEmpty($this->sent($class, $callback), "No matching [{$class}] message was sent.");
+    }
+
+    /**
+     * @param  class-string<Message>  $class
+     */
+    public function assertSentTimes(string $class, int $times): void
+    {
+        $count = count($this->sent($class));
+
+        Assert::assertSame($times, $count, "[{$class}] was sent {$count} times instead of {$times}.");
+    }
+
+    /**
+     * @template T of Message
+     *
+     * @param  class-string<T>  $class
+     * @param  (Closure(T): bool)|null  $callback
+     */
+    public function assertNotSent(string $class, ?Closure $callback = null): void
+    {
+        Assert::assertEmpty($this->sent($class, $callback), "A matching [{$class}] message was sent.");
+    }
+
+    public function assertNothingSent(): void
+    {
+        $count = count($this->messages->sent());
+
+        Assert::assertSame(0, $count, "{$count} messages were sent.");
+    }
+
+    /**
+     * Asserts a message went to the recipient, compared the way the API addresses them.
+     *
+     * @param  class-string<Message>  $class
+     */
+    public function assertSentTo(Recipient|User|Group|Bsuid|string $recipient, string $class = Message::class): void
+    {
+        $expected = Recipient::from($recipient)->toArray();
+
+        Assert::assertNotEmpty(
+            $this->sent($class, static fn (Message $message): bool => $message->recipient()?->toArray() === $expected),
+            sprintf('No [%s] message was sent to [%s].', $class, $expected['to'] ?? $expected['recipient'] ?? '?'),
+        );
+    }
+
+    public function assertMarkedAsRead(string $messageId, ?bool $withTyping = null): void
+    {
+        $matching = array_filter(
+            $this->messages->read(),
+            static fn (array $read): bool => $read['messageId'] === $messageId && ($withTyping === null || $read['showTyping'] === $withTyping),
+        );
+
+        Assert::assertNotEmpty($matching, "Message [{$messageId}] was not marked as read".($withTyping === true ? ' with a typing indicator.' : '.'));
+    }
+
+    /**
+     * @param  (Closure(MediaFile): bool)|null  $callback
+     */
+    public function assertUploaded(?Closure $callback = null): void
+    {
+        $matching = array_filter($this->media->uploads(), static fn (MediaFile $file): bool => ! $callback instanceof Closure || $callback($file));
+
+        Assert::assertNotEmpty($matching, 'No matching media was uploaded.');
+    }
+}
