@@ -13,8 +13,10 @@ use KeruStudio\WhatsAppCloudApi\Webhooks\Statuses\Status;
 /**
  * The value of a `messages` change: incoming messages, statuses of sent messages, or errors.
  */
-final readonly class MessagesValue
+final readonly class MessagesValue implements ChangeValue
 {
+    public const FIELD = 'messages';
+
     /**
      * @param  list<ContactProfile>  $contacts
      * @param  list<IncomingMessage>  $messages

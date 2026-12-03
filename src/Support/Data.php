@@ -42,6 +42,22 @@ final class Data
     }
 
     /**
+     * An ID, which Meta sends as a string in most payloads and as a number in some.
+     *
+     * @param  array<array-key, mixed>  $data
+     */
+    public static function id(array $data, string $key): ?string
+    {
+        $value = $data[$key] ?? null;
+
+        return match (true) {
+            is_string($value) && $value !== '' => $value,
+            is_int($value) => (string) $value,
+            default => null,
+        };
+    }
+
+    /**
      * A date sent as a Unix timestamp in seconds, read as UTC, or as Graph's ISO 8601 form
      * `2023-05-21T11:18:09+0000`.
      *

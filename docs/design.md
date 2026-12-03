@@ -286,22 +286,16 @@ pub fn routes(whatsapp: &mut WhatsAppRouter) {
    for all four group fields), blocking with partial failures returned rather than thrown,
    business username with Meta's format rules checked locally and its webhook, the contact
    book, cursor pagination (`Page`), and fakes for each.
-6. Templates, Flows and phone-number management resources. Done so far: template management
-   (list, retrieve, create, edit, delete by name, ID or in bulk) with typed definitions
-   checked against Meta's rules (name format, text lengths, variable numbering and examples,
-   one parameter format, button counts and grouping, authentication bodies, footers and
-   one-time password buttons, time-to-live by category) and a fake that keeps templates
-   pending until a test approves them. The resources on the WhatsApp Business Account need
-   `Factory::withBusinessAccountId()`.
-   Resumable uploads (start, transfer, resume) give the handles that template media headers
-   and the profile picture take; they need `Factory::withAppId()`.
-   Flows (list, details with health per phone number, create, clone, metadata, Flow JSON
-   upload, preview links, assets, publish, deprecate, delete, migrate) with a fake that
-   follows Meta's lifecycle rules.
-   Phone numbers: the account's list, and for the client's number its details, health,
-   code verification, registration (with local storage regions), deregistration, PIN and
-   conversational components (ice breakers, commands, welcome messages); the business
-   profile with Meta's field limits; fakes that model verification and registration.
+6. Done: template management (list, retrieve, create, edit, delete by name, ID or in bulk)
+   with typed definitions checked against Meta's rules; resumable uploads for the handles
+   template media headers and profile pictures take; Flows (create, clone, Flow JSON upload,
+   preview links, assets, publish, deprecate, delete, migrate, health per phone number);
+   phone numbers (list, details, health, verification, registration, PIN, conversational
+   components) and the business profile; typed webhooks for template status, quality,
+   category and components, phone number quality and display names, and flow status and
+   endpoint alerts, read through `Notification::values()`; fakes for each resource.
+   Resources on the WhatsApp Business Account need `Factory::withBusinessAccountId()`, uploads
+   need `Factory::withAppId()`.
 7. Routing and filters; Flow JSON builder.
 8. Commerce and regional features: catalog and product messages, product templates, payments
    (`order_details`, `order_status`), address messages, call permission requests.
@@ -357,3 +351,8 @@ pub fn routes(whatsapp: &mut WhatsAppRouter) {
   as JSON, like every other Graph POST here.
 - Ice breakers and commands: emojis are not supported, but no rule says what counts as one,
   so they are left to Meta to refuse.
+- Template webhooks send `message_template_id` as a number, unlike every other ID. Read
+  as a string either way.
+- `phone_number_quality_update`: `current_limit` and `old_limit` are being removed in favour
+  of `max_daily_conversations_per_business`, which Meta's sample doesn't include yet. All
+  three are read.

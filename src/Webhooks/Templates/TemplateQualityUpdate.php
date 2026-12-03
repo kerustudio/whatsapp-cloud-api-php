@@ -1,0 +1,46 @@
+<?php
+
+declare(strict_types=1);
+
+namespace KeruStudio\WhatsAppCloudApi\Webhooks\Templates;
+
+use KeruStudio\WhatsAppCloudApi\PhoneNumbers\QualityRating;
+use KeruStudio\WhatsAppCloudApi\Support\Data;
+use KeruStudio\WhatsAppCloudApi\Webhooks\ChangeValue;
+
+/**
+ * A template's quality score changed, from how recipients responded to it.
+ */
+final readonly class TemplateQualityUpdate implements ChangeValue
+{
+    public const FIELD = 'message_template_quality_update';
+
+    public function __construct(
+        public ?string $templateId,
+        public ?string $templateName,
+        public ?string $language,
+        public ?string $previousScore,
+        public ?string $newScore,
+    ) {}
+
+    public static function from(array $value): self
+    {
+        return new self(
+            Data::id($value, 'message_template_id'),
+            Data::string($value, 'message_template_name'),
+            Data::string($value, 'message_template_language'),
+            Data::string($value, 'previous_quality_score'),
+            Data::string($value, 'new_quality_score'),
+        );
+    }
+
+    public function previous(): ?QualityRating
+    {
+        return QualityRating::tryFrom($this->previousScore ?? '');
+    }
+
+    public function new(): ?QualityRating
+    {
+        return QualityRating::tryFrom($this->newScore ?? '');
+    }
+}

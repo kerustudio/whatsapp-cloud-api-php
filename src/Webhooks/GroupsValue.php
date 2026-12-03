@@ -12,7 +12,7 @@ use KeruStudio\WhatsAppCloudApi\Webhooks\Groups\GroupEventFactory;
  * The value of a `group_lifecycle_update`, `group_participants_update`,
  * `group_settings_update` or `group_status_update` change.
  */
-final readonly class GroupsValue
+final readonly class GroupsValue implements ChangeValue
 {
     public const FIELDS = ['group_lifecycle_update', 'group_participants_update', 'group_settings_update', 'group_status_update'];
 

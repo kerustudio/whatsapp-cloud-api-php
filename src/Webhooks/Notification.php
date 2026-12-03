@@ -6,9 +6,16 @@ namespace KeruStudio\WhatsAppCloudApi\Webhooks;
 
 use KeruStudio\WhatsAppCloudApi\Responses\ReportedError;
 use KeruStudio\WhatsAppCloudApi\Support\Data;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Flows\FlowEvent;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Groups\GroupEvent;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Messages\IncomingMessage;
+use KeruStudio\WhatsAppCloudApi\Webhooks\PhoneNumbers\PhoneNumberNameUpdate;
+use KeruStudio\WhatsAppCloudApi\Webhooks\PhoneNumbers\PhoneNumberQualityUpdate;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Statuses\Status;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Templates\TemplateCategoryUpdate;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Templates\TemplateComponentsUpdate;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Templates\TemplateQualityUpdate;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Templates\TemplateStatusUpdate;
 
 /**
  * One webhook request. Meta may batch up to 1000 updates into it, across accounts and
@@ -90,15 +97,35 @@ final readonly class Notification
     {
         $events = [];
 
-        foreach ($this->changes() as $change) {
-            $groups = $change->groups();
-
-            if ($groups instanceof GroupsValue) {
-                array_push($events, ...$groups->events);
-            }
+        foreach ($this->values(GroupsValue::class) as $groups) {
+            array_push($events, ...$groups->events);
         }
 
         return $events;
+    }
+
+    /**
+     * The parsed values of one kind across every change, such as
+     * `$notification->values(FlowEvent::class)`.
+     *
+     * @template T of ChangeValue
+     *
+     * @param  class-string<T>  $class
+     * @return list<T>
+     */
+    public function values(string $class): array
+    {
+        $values = [];
+
+        foreach ($this->changes() as $change) {
+            $value = $change->parsedAs($class);
+
+            if ($value !== null) {
+                $values[] = $value;
+            }
+        }
+
+        return $values;
     }
 
     /**
@@ -106,15 +133,63 @@ final readonly class Notification
      */
     public function usernameUpdates(): array
     {
-        $updates = [];
+        return $this->values(UsernameUpdate::class);
+    }
 
-        foreach ($this->changes(UsernameUpdate::FIELD) as $change) {
-            if ($change->usernameUpdate() instanceof UsernameUpdate) {
-                $updates[] = $change->usernameUpdate();
-            }
-        }
+    /**
+     * @return list<TemplateStatusUpdate>
+     */
+    public function templateStatusUpdates(): array
+    {
+        return $this->values(TemplateStatusUpdate::class);
+    }
 
-        return $updates;
+    /**
+     * @return list<TemplateQualityUpdate>
+     */
+    public function templateQualityUpdates(): array
+    {
+        return $this->values(TemplateQualityUpdate::class);
+    }
+
+    /**
+     * @return list<TemplateCategoryUpdate>
+     */
+    public function templateCategoryUpdates(): array
+    {
+        return $this->values(TemplateCategoryUpdate::class);
+    }
+
+    /**
+     * @return list<TemplateComponentsUpdate>
+     */
+    public function templateComponentsUpdates(): array
+    {
+        return $this->values(TemplateComponentsUpdate::class);
+    }
+
+    /**
+     * @return list<PhoneNumberQualityUpdate>
+     */
+    public function phoneNumberQualityUpdates(): array
+    {
+        return $this->values(PhoneNumberQualityUpdate::class);
+    }
+
+    /**
+     * @return list<PhoneNumberNameUpdate>
+     */
+    public function phoneNumberNameUpdates(): array
+    {
+        return $this->values(PhoneNumberNameUpdate::class);
+    }
+
+    /**
+     * @return list<FlowEvent>
+     */
+    public function flowEvents(): array
+    {
+        return $this->values(FlowEvent::class);
     }
 
     /**
@@ -127,12 +202,8 @@ final readonly class Notification
     {
         $items = [];
 
-        foreach ($this->changes('messages') as $change) {
-            $value = $change->messages();
-
-            if ($value instanceof MessagesValue) {
-                array_push($items, ...$pick($value));
-            }
+        foreach ($this->values(MessagesValue::class) as $value) {
+            array_push($items, ...$pick($value));
         }
 
         return $items;

@@ -1,0 +1,21 @@
+{
+  "entry": [
+    {
+      "id": "644600416743275",
+      "time": 1684969340,
+      "changes": [
+        {
+          "value": {
+            "event": "FLOW_STATUS_CHANGE",
+            "message": "Flow Webhook 3 has been created with DRAFT status",
+            "flow_id": "6627390910605886",
+            "new_status": "DRAFT",
+            "warning": "Your current Flow version will freeze in 21 days. You won't be able to send the Flow after it expires. Please migrate to the recommended version as soon as possible. /documentation/business-messaging/whatsapp/flows/changelogs#currently-supported-versions"
+          },
+          "field": "flows"
+        }
+      ]
+    }
+  ],
+  "object": "whatsapp_business_account"
+}

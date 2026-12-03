@@ -59,12 +59,12 @@ it('reads every one of Meta\'s sample webhooks without losing anything', functio
         ->and($notification->statuses())->toHaveCount(count($value['statuses'] ?? []));
 })->with(fn (): array => glob(__DIR__.'/../../Fixtures/webhooks/*.json'));
 
-it('keeps fields it does not model, such as flow alerts', function (): void {
-    $notification = parsedWebhook('flows-alert');
+it('keeps fields it does not model, such as account updates', function (): void {
+    $notification = parsedWebhook('account-update');
 
     expect($notification->changes())->toHaveCount(1)
-        ->and($notification->changes('flows')[0]->value['alert_state'])->toBe('ACTIVATED')
-        ->and($notification->changes('flows')[0]->parsed)->toBeNull()
+        ->and($notification->changes('account_update')[0]->value['event'])->toBe('ACCOUNT_DELETED')
+        ->and($notification->changes('account_update')[0]->parsed)->toBeNull()
         ->and($notification->messages())->toBe([]);
 });
 

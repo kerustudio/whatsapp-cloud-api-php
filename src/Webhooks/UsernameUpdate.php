@@ -10,7 +10,7 @@ use KeruStudio\WhatsAppCloudApi\Support\Data;
 /**
  * The value of a `business_username_updates` change: the business username's status moved.
  */
-final readonly class UsernameUpdate
+final readonly class UsernameUpdate implements ChangeValue
 {
     public const FIELD = 'business_username_updates';
 
