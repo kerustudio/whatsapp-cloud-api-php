@@ -326,6 +326,10 @@ pub fn routes(whatsapp: &mut WhatsAppRouter) {
    validation errors) and its `AddressReply` webhook; `CallPermissionRequest` messages and
    template component, `CallPermissionReply` webhooks, and `callPermissions()->retrieve()`
    for the permission and the limits on asking and calling.
+   Payments: `OrderDetailsMessage` built from a reusable `Payments\OrderDetails` (India or
+   Brazil, an `Order` of `OrderItem`s with computed totals, and a `PaymentMethod`: payment
+   gateway, UPI intent, payment link, Pix, boleto or one-click card) and
+   `OrderStatusMessage` with `OrderStatus::canBecome()`.
 
 ## Still to confirm against live traffic
 
@@ -400,3 +404,13 @@ pub fn routes(whatsapp: &mut WhatsAppRouter) {
   the pin code limit (6) is the only field limit Meta states. The call permission guide's
   template sample has a header without `format` and with `body_text`; the template guides'
   samples (body plus `call_permission_request`) are followed instead.
+- Payment doc readings: `OrderDetails` works out the subtotal (sale price when set, times
+  quantity) and the total (plus tax and shipping, less discount) rather than taking them,
+  since Meta rejects any other figures; tax defaults to zero, which Brazil documents as
+  hiding the tax line. India's transition table spells `partially-shipped`, but its
+  parameter table and Brazil's use `partially_shipped`, which is sent. `canBecome()` allows
+  resending the current status, which Meta neither allows nor forbids. Order expiry must be
+  at least 300 seconds ahead; that is left to Meta because it depends on the clock at send
+  time. India's beneficiaries are "required for shipped physical goods", which a builder
+  can't tell, so they are not enforced. The item field is sent as `importer_address`, as
+  in every sample, not `importer_adress` from one table.
