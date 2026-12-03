@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace KeruStudio\WhatsAppCloudApi\Messages;
 
 use KeruStudio\WhatsAppCloudApi\Exceptions\InvalidMessage;
+use KeruStudio\WhatsAppCloudApi\Exceptions\UnsupportedInGroups;
 use KeruStudio\WhatsAppCloudApi\Identity\Bsuid;
 use KeruStudio\WhatsAppCloudApi\Identity\Group;
 use KeruStudio\WhatsAppCloudApi\Identity\Recipient;
@@ -84,7 +85,8 @@ abstract class Message
     abstract protected function content(): array;
 
     /**
-     * The request body for the Messages API.
+     * The request body for the Messages API. Fails for messages WhatsApp would refuse, such
+     * as one without a recipient, or an interactive message to a group.
      *
      * @return array<string, mixed>
      */
@@ -92,6 +94,10 @@ abstract class Message
     {
         if (! $this->recipient instanceof Recipient) {
             throw InvalidMessage::withoutRecipient($this);
+        }
+
+        if ($this->recipient->isGroup() && ! $this instanceof SendableToGroup) {
+            throw UnsupportedInGroups::message($this);
         }
 
         $body = ['messaging_product' => 'whatsapp', ...$this->recipient->toArray()];

@@ -6,9 +6,7 @@ namespace KeruStudio\WhatsAppCloudApi\Resources;
 
 use KeruStudio\WhatsAppCloudApi\Contracts\Resources\MessagesContract;
 use KeruStudio\WhatsAppCloudApi\Contracts\TransporterContract;
-use KeruStudio\WhatsAppCloudApi\Exceptions\UnsupportedInGroups;
 use KeruStudio\WhatsAppCloudApi\Messages\Message;
-use KeruStudio\WhatsAppCloudApi\Messages\SendableToGroup;
 use KeruStudio\WhatsAppCloudApi\Responses\Messages\SendResponse;
 use KeruStudio\WhatsAppCloudApi\Transporters\Payload;
 
@@ -21,10 +19,6 @@ final readonly class Messages implements MessagesContract
 
     public function send(Message $message): SendResponse
     {
-        if ($message->recipient()?->isGroup() === true && ! $message instanceof SendableToGroup) {
-            throw UnsupportedInGroups::message($message);
-        }
-
         return SendResponse::from($this->transporter->request(Payload::post($this->path(), $message->toArray())));
     }
 
