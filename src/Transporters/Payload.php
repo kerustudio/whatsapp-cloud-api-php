@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace KeruStudio\WhatsAppCloudApi\Transporters;
 
 /**
- * One Graph API request: a method, a path below the API version, and its query or JSON body.
+ * One Graph API request: a method, a path below the API version, and its query, JSON body
+ * or multipart form.
  */
 final readonly class Payload
 {
@@ -18,6 +19,7 @@ final readonly class Payload
         public string $path,
         public array $query = [],
         public ?array $body = null,
+        public ?Multipart $multipart = null,
     ) {}
 
     /**
@@ -34,6 +36,11 @@ final readonly class Payload
     public static function post(string $path, array $body): self
     {
         return new self('POST', $path, body: $body);
+    }
+
+    public static function upload(string $path, Multipart $multipart): self
+    {
+        return new self('POST', $path, multipart: $multipart);
     }
 
     /**

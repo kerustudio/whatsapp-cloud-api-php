@@ -1,0 +1,25 @@
+<?php
+
+declare(strict_types=1);
+
+namespace KeruStudio\WhatsAppCloudApi\Exceptions;
+
+use InvalidArgumentException;
+
+final class InvalidMedia extends InvalidArgumentException implements WhatsAppException
+{
+    public static function unreadable(string $path): self
+    {
+        return new self("[{$path}] is not a readable file.");
+    }
+
+    public static function unknownType(string $filename): self
+    {
+        return new self("The media type of [{$filename}] can't be told from its extension. Pass its MIME type.");
+    }
+
+    public static function unsupportedType(string $mimeType): self
+    {
+        return new self("WhatsApp doesn't accept [{$mimeType}] files. See Meta's supported media types.");
+    }
+}

@@ -13,7 +13,9 @@ use Psr\Http\Client\ClientExceptionInterface;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestFactoryInterface;
 use Psr\Http\Message\RequestInterface;
+use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\StreamFactoryInterface;
+use RuntimeException;
 use SensitiveParameter;
 
 final readonly class HttpTransporter implements TransporterContract
@@ -33,15 +35,46 @@ final readonly class HttpTransporter implements TransporterContract
 
     public function request(Payload $payload): array
     {
+        $response = $this->send($this->toRequest($payload));
+        $status = $response->getStatusCode();
+        $contents = (string) $response->getBody();
+        $data = $this->decode($status, $contents);
+
+        $this->throwIfFailed($status, $contents, $data);
+
+        return $data;
+    }
+
+    public function stream(string $url): StreamedResponse
+    {
+        $response = $this->send($this->authorised($this->requests->createRequest('GET', $url)));
+        $status = $response->getStatusCode();
+
+        if ($status >= 400) {
+            $contents = (string) $response->getBody();
+
+            $this->throwIfFailed($status, $contents, $this->decode($status, $contents));
+        }
+
+        $contentType = $response->getHeaderLine('Content-Type');
+
+        return new StreamedResponse($response->getBody(), $contentType === '' ? null : $contentType);
+    }
+
+    private function send(RequestInterface $request): ResponseInterface
+    {
         try {
-            $response = $this->client->sendRequest($this->toRequest($payload));
+            return $this->client->sendRequest($request);
         } catch (ClientExceptionInterface $exception) {
             throw new TransporterException($exception);
         }
+    }
 
-        $status = $response->getStatusCode();
-        $contents = (string) $response->getBody();
-
+    /**
+     * @return array<string, mixed>
+     */
+    private function decode(int $status, string $contents): array
+    {
         try {
             $data = json_decode($contents, true, 512, JSON_THROW_ON_ERROR);
         } catch (JsonException $exception) {
@@ -52,6 +85,15 @@ final readonly class HttpTransporter implements TransporterContract
             throw UnexpectedResponse::unreadable($status, $contents);
         }
 
+        /** @var array<string, mixed> $data */
+        return $data;
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private function throwIfFailed(int $status, string $contents, array $data): void
+    {
         if (isset($data['error']) && is_array($data['error'])) {
             /** @var array<string, mixed> $error */
             $error = $data['error'];
@@ -62,20 +104,18 @@ final readonly class HttpTransporter implements TransporterContract
         if ($status >= 400) {
             throw UnexpectedResponse::unreadable($status, $contents);
         }
-
-        /** @var array<string, mixed> $data */
-        return $data;
     }
 
     private function toRequest(Payload $payload): RequestInterface
     {
-        $request = $this->requests
-            ->createRequest($payload->method, $this->baseUri->to($payload->path, $payload->query))
-            ->withHeader('Authorization', 'Bearer '.$this->accessToken)
-            ->withHeader('Accept', 'application/json');
+        $request = $this->authorised(
+            $this->requests->createRequest($payload->method, $this->baseUri->to($payload->path, $payload->query)),
+        )->withHeader('Accept', 'application/json');
 
-        foreach ($this->headers as $name => $value) {
-            $request = $request->withHeader($name, $value);
+        if ($payload->multipart instanceof Multipart) {
+            return $request
+                ->withHeader('Content-Type', $payload->multipart->contentType())
+                ->withBody($this->streams->createStreamFromResource($this->multipartBody($payload->multipart)));
         }
 
         if ($payload->body === null) {
@@ -87,5 +127,32 @@ final readonly class HttpTransporter implements TransporterContract
         return $request
             ->withHeader('Content-Type', 'application/json')
             ->withBody($this->streams->createStream($json));
+    }
+
+    private function authorised(RequestInterface $request): RequestInterface
+    {
+        $request = $request->withHeader('Authorization', 'Bearer '.$this->accessToken);
+
+        foreach ($this->headers as $name => $value) {
+            $request = $request->withHeader($name, $value);
+        }
+
+        return $request;
+    }
+
+    /**
+     * @return resource
+     */
+    private function multipartBody(Multipart $multipart)
+    {
+        $stream = fopen('php://temp', 'r+b');
+
+        if ($stream === false) {
+            throw new RuntimeException('Could not open a temporary stream for the upload.');
+        }
+
+        $multipart->writeTo($stream);
+
+        return $stream;
     }
 }

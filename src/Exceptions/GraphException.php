@@ -18,6 +18,39 @@ abstract class GraphException extends RuntimeException implements WhatsAppExcept
     private const USERNAME_CHANGE_LIMIT_SUBCODE = 2655131;
 
     /**
+     * Exception classes for the error codes worth handling on their own.
+     *
+     * @var array<int, class-string<self>>
+     */
+    private const CLASSES = [
+        190 => AccessTokenExpired::class,
+        80007 => RateLimitExceeded::class,
+        130429 => ThroughputExceeded::class,
+        131026 => RecipientUnreachable::class,
+        131042 => PaymentMethodIssue::class,
+        131047 => OutsideCustomerServiceWindow::class,
+        131048 => SpamRateLimitReached::class,
+        131049 => MarketingMessageNotDelivered::class,
+        131050 => MarketingOptedOut::class,
+        131053 => MediaUploadFailed::class,
+        131056 => PairRateLimitExceeded::class,
+        131062 => BsuidRecipientNotSupported::class,
+        132000 => TemplateParametersMismatch::class,
+        132001 => TemplateNotFound::class,
+        132007 => TemplatePolicyViolation::class,
+        132012 => TemplateParametersMismatch::class,
+        132015 => TemplatePaused::class,
+        132016 => TemplatePaused::class,
+        132068 => FlowBlocked::class,
+        132069 => FlowThrottled::class,
+        133010 => PhoneNumberNotRegistered::class,
+        147001 => UsernameUnavailable::class,
+        147005 => UsernameTransferRequired::class,
+        147007 => UsernameAlreadyReserved::class,
+        1752041 => DuplicateRequest::class,
+    ];
+
+    /**
      * @param  array<string, mixed>  $error  the `error` object as Meta sent it
      */
     final public function __construct(
@@ -60,26 +93,10 @@ abstract class GraphException extends RuntimeException implements WhatsAppExcept
      */
     private static function classFor(int $code, ?int $subcode): string
     {
-        return match (true) {
-            $code === 130429 && $subcode === self::USERNAME_CHANGE_LIMIT_SUBCODE => UsernameChangeLimitReached::class,
-            $code === 190 => AccessTokenExpired::class,
-            $code === 80007 => RateLimitExceeded::class,
-            $code === 130429 => ThroughputExceeded::class,
-            $code === 131056 => PairRateLimitExceeded::class,
-            $code === 131026 => RecipientUnreachable::class,
-            $code === 131047 => OutsideCustomerServiceWindow::class,
-            $code === 131050 => MarketingOptedOut::class,
-            $code === 131062 => BsuidRecipientNotSupported::class,
-            $code === 132000, $code === 132012 => TemplateParametersMismatch::class,
-            $code === 132001 => TemplateNotFound::class,
-            $code === 132015, $code === 132016 => TemplatePaused::class,
-            $code === 132068 => FlowBlocked::class,
-            $code === 132069 => FlowThrottled::class,
-            $code === 147001 => UsernameUnavailable::class,
-            $code === 147005 => UsernameTransferRequired::class,
-            $code === 147007 => UsernameAlreadyReserved::class,
-            $code === 1752041 => DuplicateRequest::class,
-            default => GraphError::class,
-        };
+        if ($code === 130429 && $subcode === self::USERNAME_CHANGE_LIMIT_SUBCODE) {
+            return UsernameChangeLimitReached::class;
+        }
+
+        return self::CLASSES[$code] ?? GraphError::class;
     }
 }

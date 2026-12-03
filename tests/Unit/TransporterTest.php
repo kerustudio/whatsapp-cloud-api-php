@@ -11,6 +11,8 @@ use KeruStudio\WhatsAppCloudApi\Exceptions\GraphError;
 use KeruStudio\WhatsAppCloudApi\Exceptions\GraphException;
 use KeruStudio\WhatsAppCloudApi\Exceptions\OutsideCustomerServiceWindow;
 use KeruStudio\WhatsAppCloudApi\Exceptions\PairRateLimitExceeded;
+use KeruStudio\WhatsAppCloudApi\Exceptions\PhoneNumberNotRegistered;
+use KeruStudio\WhatsAppCloudApi\Exceptions\SpamRateLimitReached;
 use KeruStudio\WhatsAppCloudApi\Exceptions\TemplatePaused;
 use KeruStudio\WhatsAppCloudApi\Exceptions\ThroughputExceeded;
 use KeruStudio\WhatsAppCloudApi\Exceptions\TransporterException;
@@ -30,6 +32,8 @@ it('throws a named exception for errors worth handling', function (int $code, ?i
     'pair rate limit' => [131056, null, PairRateLimitExceeded::class],
     'bsuid not supported' => [131062, null, BsuidRecipientNotSupported::class],
     'template paused' => [132016, null, TemplatePaused::class],
+    'spam rate limit' => [131048, null, SpamRateLimitReached::class],
+    'number not registered' => [133010, null, PhoneNumberNotRegistered::class],
 ]);
 
 it('keeps every detail Meta sent with the error', function (): void {
