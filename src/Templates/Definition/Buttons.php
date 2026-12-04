@@ -15,10 +15,12 @@ final readonly class Buttons implements Component
 {
     public const MAX_BUTTONS = 10;
 
+    public const MAX_WITH_PAYMENT_REQUESTS = 3;
+
     /**
      * Per-type limits Meta documents.
      */
-    private const LIMITS = ['URL' => 2, 'PHONE_NUMBER' => 1, 'COPY_CODE' => 1, 'OTP' => 1, 'CATALOG' => 1, 'MPM' => 1, 'SPM' => 1];
+    private const LIMITS = ['URL' => 2, 'PHONE_NUMBER' => 1, 'COPY_CODE' => 1, 'OTP' => 1, 'CATALOG' => 1, 'MPM' => 1, 'SPM' => 1, 'ORDER_DETAILS' => 1];
 
     /**
      * @param  list<Button>  $buttons
@@ -39,6 +41,10 @@ final readonly class Buttons implements Component
             if (($counts[$type] ?? 0) > $limit) {
                 throw InvalidRequest::invalid('template buttons', 'can include at most '.$limit.' '.strtolower(str_replace('_', ' ', $type)).' button'.($limit === 1 ? '' : 's'));
             }
+        }
+
+        if (isset($counts['PAYMENT_REQUEST']) && count($buttons) > self::MAX_WITH_PAYMENT_REQUESTS) {
+            throw InvalidRequest::invalid('template buttons', 'can number at most '.self::MAX_WITH_PAYMENT_REQUESTS.' with a payment request button');
         }
 
         if (isset($counts['OTP']) && count($buttons) > 1) {

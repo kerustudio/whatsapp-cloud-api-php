@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KeruStudio\WhatsAppCloudApi\Payments;
 
+use KeruStudio\WhatsAppCloudApi\Commerce\DeliveryAddress;
 use KeruStudio\WhatsAppCloudApi\Exceptions\InvalidMessage;
 use KeruStudio\WhatsAppCloudApi\Messages\Support\Assert;
 use KeruStudio\WhatsAppCloudApi\Payments\Methods\PaymentMethod;
@@ -28,6 +29,7 @@ final readonly class OrderDetails
 
     /**
      * @param  list<Beneficiary>  $beneficiaries
+     * @param  list<DeliveryAddress>|null  $shippingAddresses
      */
     private function __construct(
         public PaymentRegion $region,
@@ -37,6 +39,7 @@ final readonly class OrderDetails
         public ?Order $order = null,
         public ?Amount $amount = null,
         public array $beneficiaries = [],
+        public ?array $shippingAddresses = null,
     ) {
         $this->assertReference();
 
@@ -68,7 +71,7 @@ final readonly class OrderDetails
             throw InvalidMessage::invalid('order', "can't be added to an order details given only a total");
         }
 
-        return new self($this->region, $this->referenceId, $this->goods, $this->payment, $order, null, $this->beneficiaries);
+        return new self($this->region, $this->referenceId, $this->goods, $this->payment, $order, null, $this->beneficiaries, $this->shippingAddresses);
     }
 
     /**
@@ -85,7 +88,7 @@ final readonly class OrderDetails
             throw InvalidMessage::invalid('total', 'comes from the order');
         }
 
-        return new self($this->region, $this->referenceId, $this->goods, $this->payment, null, $amount, $this->beneficiaries);
+        return new self($this->region, $this->referenceId, $this->goods, $this->payment, null, $amount, $this->beneficiaries, $this->shippingAddresses);
     }
 
     /**
@@ -97,7 +100,20 @@ final readonly class OrderDetails
             throw InvalidMessage::invalid('beneficiary', 'is only for orders in India');
         }
 
-        return new self($this->region, $this->referenceId, $this->goods, $this->payment, $this->order, $this->amount, [...$this->beneficiaries, $beneficiary]);
+        return new self($this->region, $this->referenceId, $this->goods, $this->payment, $this->order, $this->amount, [...$this->beneficiaries, $beneficiary], $this->shippingAddresses);
+    }
+
+    /**
+     * Where a checkout button order of physical goods may ship, in India: the addresses you
+     * know for the user, or none to let them enter one.
+     */
+    public function shipping(DeliveryAddress ...$knownAddresses): self
+    {
+        if ($this->region !== PaymentRegion::India) {
+            throw InvalidMessage::invalid('shipping info', 'is only for orders in India');
+        }
+
+        return new self($this->region, $this->referenceId, $this->goods, $this->payment, $this->order, $this->amount, $this->beneficiaries, array_values($knownAddresses));
     }
 
     public function hasOrder(): bool
@@ -136,6 +152,10 @@ final readonly class OrderDetails
         $parameters = [
             ...$parameters,
             ...($this->payment?->parameters($this->region) ?? []),
+            ...($this->shippingAddresses === null ? [] : ['shipping_info' => [
+                'country' => 'IN',
+                'addresses' => array_map(static fn (DeliveryAddress $address): array => $address->toArray(), $this->shippingAddresses),
+            ]]),
             'currency' => $this->region->currency(),
             'total_amount' => $total->toArray(),
         ];

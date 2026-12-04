@@ -121,6 +121,10 @@ final class TemplateDefinition
             'category' => $this->category->value,
         ];
 
+        if ($components->opensOrder()) {
+            $body['display_format'] = 'ORDER_DETAILS';
+        }
+
         if ($components->parameterFormat instanceof ParameterFormat) {
             $body['parameter_format'] = $components->parameterFormat->value;
         }

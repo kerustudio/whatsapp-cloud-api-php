@@ -333,6 +333,10 @@ pub fn routes(whatsapp: &mut WhatsAppRouter) {
    `payments()` looks up and refunds gateway payments in India; payment statuses arrive
    as `PaymentUpdate`s (`Notification::payments()`, `Filter::payment()`), kept apart from
    message statuses, and Brazil's one-click confirmations as `PaymentMethodReply`.
+   Payment templates: `Button::orderDetails()` (order details and checkout templates, which
+   get `display_format: ORDER_DETAILS`) sent with `TemplateButton::orderDetails()` and
+   `OrderDetails::shipping()`; Brazil's `Button::paymentRequest()` with fixed labels, sent
+   with `TemplateButton::paymentRequest()` and a `PaymentRequest`; `PixFlow::AppSwitch`.
 
 ## Still to confirm against live traffic
 
@@ -422,3 +426,11 @@ pub fn routes(whatsapp: &mut WhatsAppRouter) {
 - Payment lookup doc readings: the webhook sample puts `refunds` on the payment while the
   lookup puts them on each transaction, so both are read (`allRefunds()`). The refund
   request's amount fields are sent as strings, as its table and sample show.
+- Payment template doc readings: `display_format: ORDER_DETAILS` (the reference's only
+  enum value) is written for every template with an order details button, as Brazil's
+  sample does for both categories; India's utility sample leaves it out and mentions it
+  only for marketing, so its effect on Indian utility templates is still to confirm. A
+  template holds one order details button, as every sample does, and at most 3 buttons
+  with a payment request button. Checkout buttons on carousel cards are not built: the
+  media card carousel doc they point to isn't in the reference. An order's expiry keeps
+  its description, which checkout samples leave out but the order details docs require.

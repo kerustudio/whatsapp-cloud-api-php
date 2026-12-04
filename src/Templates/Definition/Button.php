@@ -6,6 +6,7 @@ namespace KeruStudio\WhatsAppCloudApi\Templates\Definition;
 
 use JsonException;
 use KeruStudio\WhatsAppCloudApi\Exceptions\InvalidRequest;
+use KeruStudio\WhatsAppCloudApi\Payments\PaymentRequestType;
 use KeruStudio\WhatsAppCloudApi\Support\Guard;
 
 /**
@@ -160,6 +161,36 @@ final readonly class Button
     public static function singleProduct(): self
     {
         return new self('SPM', ['text' => 'View']);
+    }
+
+    /**
+     * Opens the order chosen at send time, for order details and checkout templates. India's
+     * order details templates use the fixed "Review and Pay"; checkout buttons are "Buy now";
+     * Brazil's may name the payment, such as "Copy Pix code".
+     */
+    public static function orderDetails(string $text = 'Review and Pay'): self
+    {
+        return new self('ORDER_DETAILS', ['text' => self::label($text)]);
+    }
+
+    /**
+     * Collects a payment in Brazil, under the type's fixed label. Give an example code, line
+     * or link for review, except for cards.
+     */
+    public static function paymentRequest(PaymentRequestType $type, ?string $example = null): self
+    {
+        $setting = ['type' => $type->value];
+        $field = $type->valueField();
+
+        if ($field !== null) {
+            if ($example === null) {
+                throw InvalidRequest::invalid('payment request button', 'needs an example '.str_replace('_', ' ', $field));
+            }
+
+            $setting[$type->value] = [$field => Guard::filled($example, 'payment request example')];
+        }
+
+        return new self('PAYMENT_REQUEST', ['text' => $type->label(), 'payment_setting' => $setting]);
     }
 
     public function isQuickReply(): bool

@@ -83,6 +83,16 @@ final readonly class ComponentSet
         return isset($this->components['CAROUSEL']) || ($buttons instanceof Buttons && $buttons->has('MPM'));
     }
 
+    /**
+     * Whether the template opens an order: order details and checkout templates.
+     */
+    public function opensOrder(): bool
+    {
+        $buttons = $this->components['BUTTONS'] ?? null;
+
+        return $buttons instanceof Buttons && $buttons->has('ORDER_DETAILS');
+    }
+
     public function headerFormat(): ?string
     {
         $header = $this->components['HEADER'] ?? null;

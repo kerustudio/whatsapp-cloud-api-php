@@ -7,6 +7,8 @@ namespace KeruStudio\WhatsAppCloudApi\Messages\Templates;
 use KeruStudio\WhatsAppCloudApi\Exceptions\InvalidMessage;
 use KeruStudio\WhatsAppCloudApi\Messages\Interactive\ProductSection;
 use KeruStudio\WhatsAppCloudApi\Messages\Support\Assert;
+use KeruStudio\WhatsAppCloudApi\Payments\OrderDetails;
+use KeruStudio\WhatsAppCloudApi\Payments\PaymentRequest;
 
 /**
  * The value for one of a template's buttons, addressed by its position (0 to 9) in the
@@ -111,6 +113,23 @@ final readonly class TemplateButton
         return new self('CATALOG', $index, ['type' => 'action', 'action' => [
             'thumbnail_product_retailer_id' => Assert::filled($thumbnailProductRetailerId, 'thumbnail product retailer ID'),
         ]]);
+    }
+
+    /**
+     * The order an order details or checkout button opens. Each checkout button of a
+     * carousel needs its own reference ID.
+     */
+    public static function orderDetails(OrderDetails $details, int $index = 0): self
+    {
+        return new self('order_details', $index, ['type' => 'action', 'action' => ['order_details' => $details->toArray()]]);
+    }
+
+    /**
+     * The payment a payment request button collects, in Brazil.
+     */
+    public static function paymentRequest(int $index, PaymentRequest $request): self
+    {
+        return new self('payment_request', $index, ['type' => 'action', 'action' => ['payment_request' => $request->toArray()]]);
     }
 
     /**
