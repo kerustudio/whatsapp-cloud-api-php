@@ -17,6 +17,7 @@ use KeruStudio\WhatsAppCloudApi\Resources\Flows;
 use KeruStudio\WhatsAppCloudApi\Resources\Groups;
 use KeruStudio\WhatsAppCloudApi\Resources\Media;
 use KeruStudio\WhatsAppCloudApi\Resources\Messages;
+use KeruStudio\WhatsAppCloudApi\Resources\PaymentConfigurations;
 use KeruStudio\WhatsAppCloudApi\Resources\Payments;
 use KeruStudio\WhatsAppCloudApi\Resources\PhoneNumber;
 use KeruStudio\WhatsAppCloudApi\Resources\PhoneNumbers;
@@ -104,6 +105,11 @@ final readonly class Client implements ClientContract
     public function payments(): Payments
     {
         return new Payments($this->transporter, $this->phoneNumberId);
+    }
+
+    public function paymentConfigurations(): PaymentConfigurations
+    {
+        return new PaymentConfigurations($this->transporter, $this->businessAccountId ?? throw InvalidConfiguration::businessAccountRequired('Payment configurations'));
     }
 
     /**

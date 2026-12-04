@@ -10,6 +10,7 @@ use KeruStudio\WhatsAppCloudApi\Payments\Amount;
 use KeruStudio\WhatsAppCloudApi\Payments\Beneficiary;
 use KeruStudio\WhatsAppCloudApi\Payments\Charge;
 use KeruStudio\WhatsAppCloudApi\Payments\Discount;
+use KeruStudio\WhatsAppCloudApi\Payments\GatewayProvider;
 use KeruStudio\WhatsAppCloudApi\Payments\GoodsType;
 use KeruStudio\WhatsAppCloudApi\Payments\ImporterAddress;
 use KeruStudio\WhatsAppCloudApi\Payments\Methods\Boleto;
@@ -28,11 +29,14 @@ use KeruStudio\WhatsAppCloudApi\Payments\OrderItem;
 use KeruStudio\WhatsAppCloudApi\Payments\OrderStatus;
 use KeruStudio\WhatsAppCloudApi\Payments\PaymentStatus;
 use KeruStudio\WhatsAppCloudApi\Payments\RefundSpeed;
+use KeruStudio\WhatsAppCloudApi\Responses\Payments\PaymentConfiguration;
 use KeruStudio\WhatsAppCloudApi\Responses\Payments\PaymentInfo;
 use KeruStudio\WhatsAppCloudApi\Responses\Payments\RefundInfo;
 use KeruStudio\WhatsAppCloudApi\Routing\Filter;
+use KeruStudio\WhatsAppCloudApi\Testing\PaymentConfigurationsFake;
 use KeruStudio\WhatsAppCloudApi\Testing\PaymentsFake;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Messages\PaymentMethodReply;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Payments\PaymentConfigurationUpdate;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Statuses\PaymentUpdate;
 
 function breadOrder(): Order
@@ -362,4 +366,78 @@ it('fakes payments', function (): void {
         ->and($fake->retrieve('main', 'other')->status())->toBe(PaymentStatus::Pending)
         ->and($refund->speed)->toBe('normal')
         ->and($fake->refunds()[0]['amount']->value)->toBe(100);
+});
+
+it('manages payment configurations as Meta documents', function (): void {
+    $configuration = [
+        'configuration_name' => 'test-payment-configuration',
+        'merchant_category_code' => ['code' => '0000', 'description' => 'Test MCC Code'],
+        'purpose_code' => ['code' => '00', 'description' => 'Test Purpose Code'],
+        'status' => 'Active',
+        'provider_mid' => 'test-payment-gateway-mid',
+        'provider_name' => 'RazorPay',
+        'created_timestamp' => 1720203204,
+        'updated_timestamp' => 1721088316,
+    ];
+    [$client, $graph] = fakeGraph([
+        graphJson(['data' => [['payment_configurations' => [$configuration]]]]),
+        graphJson(['data' => [$configuration]]),
+        graphJson(['oauth_url' => 'https://www.facebook.com/payment/onboarding/init/', 'expiration' => 1721687287, 'success' => true]),
+        graphJson(['success' => true]),
+        graphJson(['success' => true]),
+        graphJson(['oauth_url' => 'https://www.facebook.com/payment/onboarding/init/', 'expiration' => 1721687287]),
+        graphJson(['success' => true]),
+    ]);
+    $configurations = $client->paymentConfigurations();
+
+    $listed = $configurations->list();
+    $retrieved = $configurations->retrieve('test-payment-configuration');
+    $link = $configurations->createForGateway('test-payment-configuration', GatewayProvider::Razorpay, '0000', '00', 'https://test-redirect-url.com');
+    $configurations->createForUpiVpa('test-payment-configuration', 'test-upi-merchant-vpa@test', '0000', '00');
+    $configurations->setDataEndpoint('test-payment-configuration', 'https://test-data-endpoint-url.com');
+    $configurations->regenerateLink('test-payment-configuration', 'https://test-redirect-url.com');
+    $configurations->delete('test-payment-configuration');
+
+    expect($listed[0]->isActive())->toBeTrue()
+        ->and($listed[0]->merchantCategoryDescription)->toBe('Test MCC Code')
+        ->and($listed[0]->providerMerchantId)->toBe('test-payment-gateway-mid')
+        ->and($retrieved?->purposeCode)->toBe('00')
+        ->and($link->url)->toBe('https://www.facebook.com/payment/onboarding/init/')
+        ->and($link->expiresAt?->getTimestamp())->toBe(1721687287)
+        ->and($graph->request(0)->getUri()->getPath())->toEndWith('/102290129340398/payment_configurations')
+        ->and($graph->request(1)->getUri()->getPath())->toEndWith('/102290129340398/payment_configuration/test-payment-configuration')
+        ->and($graph->body(2))->toBe(['configuration_name' => 'test-payment-configuration', 'purpose_code' => '00', 'merchant_category_code' => '0000', 'provider_name' => 'razorpay', 'redirect_url' => 'https://test-redirect-url.com'])
+        ->and($graph->body(3))->toBe(['configuration_name' => 'test-payment-configuration', 'purpose_code' => '00', 'merchant_category_code' => '0000', 'provider_name' => 'upi_vpa', 'merchant_vpa' => 'test-upi-merchant-vpa@test'])
+        ->and($graph->request(4)->getUri()->getPath())->toEndWith('/102290129340398/payment_configuration/test-payment-configuration')
+        ->and($graph->body(4))->toBe(['data_endpoint_url' => 'https://test-data-endpoint-url.com'])
+        ->and($graph->request(5)->getUri()->getPath())->toEndWith('/102290129340398/generate_payment_configuration_oauth_link')
+        ->and($graph->body(5))->toBe(['configuration_name' => 'test-payment-configuration', 'redirect_url' => 'https://test-redirect-url.com'])
+        ->and($graph->request(6)->getMethod())->toBe('DELETE')
+        ->and($graph->body(6))->toBe(['configuration_name' => 'test-payment-configuration']);
+});
+
+it('reads payment configuration webhooks, whichever way Meta writes the status', function (): void {
+    $update = parsedWebhook('payment-configuration-update')->updates()[0];
+
+    expect($update)->toBeInstanceOf(PaymentConfigurationUpdate::class)
+        ->and($update->configuration->name)->toBe('test-payment-configuration')
+        ->and($update->configuration->is(PaymentConfiguration::NEEDS_TESTING))->toBeTrue()
+        ->and($update->configuration->isActive())->toBeFalse()
+        ->and((new PaymentConfiguration('c', 'Needs_Connecting', null, null, null, null, null, null, null, null, null))->is(PaymentConfiguration::NEEDS_CONNECTING))->toBeTrue();
+});
+
+it('fakes payment configurations', function (): void {
+    $fake = new PaymentConfigurationsFake;
+    $link = $fake->createForGateway('main', GatewayProvider::PayU);
+    $fake->createForUpiVpa('upi', 'shop@okbank');
+    $before = $fake->retrieve('main')?->is(PaymentConfiguration::NEEDS_CONNECTING);
+    $fake->activate('main');
+    $fake->setDataEndpoint('main', 'https://example.com/checkout');
+    $fake->delete('upi');
+
+    expect($link->url)->toContain('main')
+        ->and($before)->toBeTrue()
+        ->and($fake->retrieve('main')?->isActive())->toBeTrue()
+        ->and($fake->dataEndpoint('main'))->toBe('https://example.com/checkout')
+        ->and($fake->list())->toHaveCount(1);
 });

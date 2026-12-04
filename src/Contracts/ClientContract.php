@@ -14,6 +14,7 @@ use KeruStudio\WhatsAppCloudApi\Contracts\Resources\FlowsContract;
 use KeruStudio\WhatsAppCloudApi\Contracts\Resources\GroupsContract;
 use KeruStudio\WhatsAppCloudApi\Contracts\Resources\MediaContract;
 use KeruStudio\WhatsAppCloudApi\Contracts\Resources\MessagesContract;
+use KeruStudio\WhatsAppCloudApi\Contracts\Resources\PaymentConfigurationsContract;
 use KeruStudio\WhatsAppCloudApi\Contracts\Resources\PaymentsContract;
 use KeruStudio\WhatsAppCloudApi\Contracts\Resources\PhoneNumberContract;
 use KeruStudio\WhatsAppCloudApi\Contracts\Resources\PhoneNumbersContract;
@@ -49,6 +50,8 @@ interface ClientContract
     public function callPermissions(): CallPermissionsContract;
 
     public function payments(): PaymentsContract;
+
+    public function paymentConfigurations(): PaymentConfigurationsContract;
 
     public function phoneNumbers(): PhoneNumbersContract;
 

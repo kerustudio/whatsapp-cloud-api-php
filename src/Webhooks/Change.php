@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace KeruStudio\WhatsAppCloudApi\Webhooks;
 
 use KeruStudio\WhatsAppCloudApi\Webhooks\Flows\FlowEvent;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Payments\PaymentConfigurationUpdate;
 use KeruStudio\WhatsAppCloudApi\Webhooks\PhoneNumbers\PhoneNumberNameUpdate;
 use KeruStudio\WhatsAppCloudApi\Webhooks\PhoneNumbers\PhoneNumberQualityUpdate;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Templates\TemplateCategoryUpdate;
@@ -33,6 +34,7 @@ final readonly class Change
         PhoneNumberQualityUpdate::class,
         PhoneNumberNameUpdate::class,
         FlowEvent::class,
+        PaymentConfigurationUpdate::class,
     ];
 
     /**

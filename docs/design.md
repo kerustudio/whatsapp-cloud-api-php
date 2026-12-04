@@ -337,6 +337,9 @@ pub fn routes(whatsapp: &mut WhatsAppRouter) {
    get `display_format: ORDER_DETAILS`) sent with `TemplateButton::orderDetails()` and
    `OrderDetails::shipping()`; Brazil's `Button::paymentRequest()` with fixed labels, sent
    with `TemplateButton::paymentRequest()` and a `PaymentRequest`; `PixFlow::AppSwitch`.
+   `paymentConfigurations()` lists, creates (gateway, with its OAuth link, or UPI handle),
+   links data endpoints to and removes India's payment configurations, with
+   `PaymentConfigurationUpdate` webhooks.
 
 ## Still to confirm against live traffic
 
@@ -434,3 +437,8 @@ pub fn routes(whatsapp: &mut WhatsAppRouter) {
   with a payment request button. Checkout buttons on carousel cards are not built: the
   media card carousel doc they point to isn't in the reference. An order's expiry keeps
   its description, which checkout samples leave out but the order details docs require.
+- Payment configuration doc readings: statuses are `Needs_Testing` in the tables but
+  `Needs Testing` in the webhook sample, and provider names `razorpay` in the tables but
+  `RazorPay` in a sample, so `PaymentConfiguration::is()` matches statuses either way and
+  provider names are kept as sent. The data endpoint field is sent as `data_endpoint_url`,
+  as in the sample, not `data-endpoint-url` from the table.
