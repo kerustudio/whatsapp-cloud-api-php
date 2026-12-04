@@ -24,7 +24,7 @@ final readonly class OrderItem
         public ?string $imageUrl = null,
         public ?string $countryOfOrigin = null,
         public ?string $importerName = null,
-        public ?string $importerAddress = null,
+        public ?ImporterAddress $importerAddress = null,
     ) {
         Assert::text($name, self::MAX_NAME_LENGTH, 'item name');
 
@@ -56,7 +56,7 @@ final readonly class OrderItem
 
     public function namesImporter(): bool
     {
-        return $this->countryOfOrigin !== null && $this->importerName !== null && $this->importerAddress !== null;
+        return $this->countryOfOrigin !== null && $this->importerName !== null && $this->importerAddress instanceof ImporterAddress;
     }
 
     /**
@@ -78,10 +78,18 @@ final readonly class OrderItem
             $item['sale_amount'] = $this->saleAmount->toArray();
         }
 
-        return [...$item, ...array_filter([
-            'country_of_origin' => $this->countryOfOrigin,
-            'importer_name' => $this->importerName,
-            'importer_address' => $this->importerAddress,
-        ], static fn (?string $value): bool => $value !== null)];
+        if ($this->countryOfOrigin !== null) {
+            $item['country_of_origin'] = $this->countryOfOrigin;
+        }
+
+        if ($this->importerName !== null) {
+            $item['importer_name'] = $this->importerName;
+        }
+
+        if ($this->importerAddress instanceof ImporterAddress) {
+            $item['importer_address'] = $this->importerAddress->toArray();
+        }
+
+        return $item;
     }
 }

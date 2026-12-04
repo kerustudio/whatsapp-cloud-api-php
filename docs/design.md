@@ -328,7 +328,7 @@ pub fn routes(whatsapp: &mut WhatsAppRouter) {
    for the permission and the limits on asking and calling.
    Payments: `OrderDetailsMessage` built from a reusable `Payments\OrderDetails` (India or
    Brazil, an `Order` of `OrderItem`s with computed totals, and a `PaymentMethod`: payment
-   gateway, UPI intent, payment link, Pix, boleto or one-click card) and
+   gateway, UPI intent link or configuration, payment link, Pix, boleto or one-click card) and
    `OrderStatusMessage` with `OrderStatus::canBecome()`.
    `payments()` looks up and refunds gateway payments in India; payment statuses arrive
    as `PaymentUpdate`s (`Notification::payments()`, `Filter::payment()`), kept apart from
@@ -416,7 +416,9 @@ pub fn routes(whatsapp: &mut WhatsAppRouter) {
   at least 300 seconds ahead; that is left to Meta because it depends on the clock at send
   time. India's beneficiaries are "required for shipped physical goods", which a builder
   can't tell, so they are not enforced. The item field is sent as `importer_address`, as
-  in every sample, not `importer_adress` from one table.
+  in every sample, not `importer_adress` from one table, and as the object every sample
+  shows (address lines, city, zone code, postal code, country code), though the tables
+  call it a string.
 - Payment lookup doc readings: the webhook sample puts `refunds` on the payment while the
   lookup puts them on each transaction, so both are read (`allRefunds()`). The refund
   request's amount fields are sent as strings, as its table and sample show.

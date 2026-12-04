@@ -11,6 +11,7 @@ use KeruStudio\WhatsAppCloudApi\Payments\Beneficiary;
 use KeruStudio\WhatsAppCloudApi\Payments\Charge;
 use KeruStudio\WhatsAppCloudApi\Payments\Discount;
 use KeruStudio\WhatsAppCloudApi\Payments\GoodsType;
+use KeruStudio\WhatsAppCloudApi\Payments\ImporterAddress;
 use KeruStudio\WhatsAppCloudApi\Payments\Methods\Boleto;
 use KeruStudio\WhatsAppCloudApi\Payments\Methods\OffsiteCardPay;
 use KeruStudio\WhatsAppCloudApi\Payments\Methods\PaymentGateway;
@@ -20,6 +21,7 @@ use KeruStudio\WhatsAppCloudApi\Payments\Methods\PixDynamicCode;
 use KeruStudio\WhatsAppCloudApi\Payments\Methods\PixKeyType;
 use KeruStudio\WhatsAppCloudApi\Payments\Methods\UpiApp;
 use KeruStudio\WhatsAppCloudApi\Payments\Methods\UpiIntent;
+use KeruStudio\WhatsAppCloudApi\Payments\Methods\UpiIntentLink;
 use KeruStudio\WhatsAppCloudApi\Payments\Order;
 use KeruStudio\WhatsAppCloudApi\Payments\OrderDetails;
 use KeruStudio\WhatsAppCloudApi\Payments\OrderItem;
@@ -124,6 +126,9 @@ it('writes each Indian payment method where Meta expects it', function (): void 
             'payment_configuration' => 'unique-payment-config-id',
             'preferred_payment_methods' => [['method' => 'phonepe']],
         ])
+        ->and($parameters(OrderDetails::india('r6', GoodsType::Digital, new UpiIntentLink('upi://pay?pa=merchant_vpa&pn=merchant%20Name&mc=mc_code&purpose=purpose_code&tr=transaction_record'))->order($order)))->toBe([
+            'payment_settings' => [['type' => 'upi_intent_link', 'upi_intent_link' => ['link' => 'upi://pay?pa=merchant_vpa&pn=merchant%20Name&mc=mc_code&purpose=purpose_code&tr=transaction_record']]],
+        ])
         ->and($parameters(OrderDetails::india('r5', GoodsType::Digital, new PaymentLink('https://the-payment-link.example'))->order($order)))->toBe([
             'payment_type' => 'upi',
             'payment_settings' => [['type' => 'payment_link', 'payment_link' => ['uri' => 'https://the-payment-link.example']]],
@@ -131,7 +136,7 @@ it('writes each Indian payment method where Meta expects it', function (): void 
 });
 
 it('lists beneficiaries and imported items for physical goods in India', function (): void {
-    $item = new OrderItem('Saree', Amount::of(250000), imageUrl: 'https://example.com/saree.jpg', countryOfOrigin: 'India', importerName: 'Acme', importerAddress: '1 Road, Mumbai');
+    $item = new OrderItem('Saree', Amount::of(250000), imageUrl: 'https://example.com/saree.jpg', countryOfOrigin: 'India', importerName: 'Acme', importerAddress: new ImporterAddress('B8/733 nand nagri', 'East Delhi', 'DL', '110093', addressLine2: 'police station'));
     $details = OrderDetails::india('SAR-1', GoodsType::Physical, new UpiIntent('cfg'))
         ->beneficiary(new Beneficiary('Asha', 'Wing A, Cello Triumph', 'Mumbai', 'Maharashtra', '400063', 'Goregaon'))
         ->order(Order::of($item)->quickPay())
@@ -154,7 +159,14 @@ it('lists beneficiaries and imported items for physical goods in India', functio
             'quantity' => 1,
             'country_of_origin' => 'India',
             'importer_name' => 'Acme',
-            'importer_address' => '1 Road, Mumbai',
+            'importer_address' => [
+                'address_line1' => 'B8/733 nand nagri',
+                'address_line2' => 'police station',
+                'city' => 'East Delhi',
+                'zone_code' => 'DL',
+                'postal_code' => '110093',
+                'country_code' => 'IN',
+            ],
         ])
         ->and($details['order']['tax'])->toBe(['value' => 0, 'offset' => 100]);
 });
@@ -215,11 +227,13 @@ it('enforces order details rules', function (Closure $build, string $message): v
     'pin code' => [fn (): Beneficiary => new Beneficiary('A', 'B', 'C', 'D', '40006'), '6-digit'],
     'Razorpay notes' => [fn (): PaymentGateway => PaymentGateway::razorpay('c', array_fill_keys(range('a', 'p'), 'v')), 'between 0 and 15'],
     'PayU fields' => [fn (): PaymentGateway => PaymentGateway::payu('c', 'a', 'b', 'c', 'd', 'e'), 'between 0 and 4'],
+    'UPI intent link' => [fn (): UpiIntentLink => new UpiIntentLink('https://pay.example.com'), 'upi://pay'],
+    'importer country' => [fn (): ImporterAddress => new ImporterAddress('B', 'C', 'DL', '110093', 'India'), 'two-letter'],
     'card digits' => [fn (): OffsiteCardPay => new OffsiteCardPay('523', 'c'), 'four digits'],
 ]);
 
 it('limits items with their own images to 10', function (): void {
-    $item = new OrderItem('Bread', Amount::of(1), imageUrl: 'https://example.com/b.png', countryOfOrigin: 'India', importerName: 'A', importerAddress: 'B');
+    $item = new OrderItem('Bread', Amount::of(1), imageUrl: 'https://example.com/b.png', countryOfOrigin: 'India', importerName: 'A', importerAddress: new ImporterAddress('B', 'C', 'DL', '110093'));
     $order = Order::of($item, ...array_fill(0, 10, $item));
 
     expect(fn (): array => OrderDetails::india('r', GoodsType::Digital, new UpiIntent('c'))->order($order)->toArray())->toThrow(InvalidMessage::class, 'between 0 and 10');

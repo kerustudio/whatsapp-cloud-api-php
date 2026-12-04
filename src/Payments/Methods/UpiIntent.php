@@ -9,7 +9,7 @@ use KeruStudio\WhatsAppCloudApi\Payments\PaymentRegion;
 
 /**
  * Payment by UPI app to the VPA of a payment configuration set up in WhatsApp Manager, in
- * India.
+ * India. Meta asks businesses to move to {@see UpiIntentLink}.
  *
  * @see https://developers.facebook.com/documentation/business-messaging/whatsapp/payments/payments-in/upi-intent
  */
