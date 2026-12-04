@@ -17,6 +17,7 @@ use KeruStudio\WhatsAppCloudApi\Resources\Flows;
 use KeruStudio\WhatsAppCloudApi\Resources\Groups;
 use KeruStudio\WhatsAppCloudApi\Resources\Media;
 use KeruStudio\WhatsAppCloudApi\Resources\Messages;
+use KeruStudio\WhatsAppCloudApi\Resources\Payments;
 use KeruStudio\WhatsAppCloudApi\Resources\PhoneNumber;
 use KeruStudio\WhatsAppCloudApi\Resources\PhoneNumbers;
 use KeruStudio\WhatsAppCloudApi\Resources\Templates;
@@ -98,6 +99,11 @@ final readonly class Client implements ClientContract
     public function callPermissions(): CallPermissions
     {
         return new CallPermissions($this->transporter, $this->phoneNumberId);
+    }
+
+    public function payments(): Payments
+    {
+        return new Payments($this->transporter, $this->phoneNumberId);
     }
 
     /**

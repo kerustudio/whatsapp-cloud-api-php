@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use KeruStudio\WhatsAppCloudApi\Exceptions\InvalidMessage;
+use KeruStudio\WhatsAppCloudApi\Exceptions\UnexpectedResponse;
 use KeruStudio\WhatsAppCloudApi\Messages\Interactive\OrderDetailsMessage;
 use KeruStudio\WhatsAppCloudApi\Messages\Interactive\OrderStatusMessage;
 use KeruStudio\WhatsAppCloudApi\Payments\Amount;
@@ -24,6 +25,13 @@ use KeruStudio\WhatsAppCloudApi\Payments\OrderDetails;
 use KeruStudio\WhatsAppCloudApi\Payments\OrderItem;
 use KeruStudio\WhatsAppCloudApi\Payments\OrderStatus;
 use KeruStudio\WhatsAppCloudApi\Payments\PaymentStatus;
+use KeruStudio\WhatsAppCloudApi\Payments\RefundSpeed;
+use KeruStudio\WhatsAppCloudApi\Responses\Payments\PaymentInfo;
+use KeruStudio\WhatsAppCloudApi\Responses\Payments\RefundInfo;
+use KeruStudio\WhatsAppCloudApi\Routing\Filter;
+use KeruStudio\WhatsAppCloudApi\Testing\PaymentsFake;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Messages\PaymentMethodReply;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Statuses\PaymentUpdate;
 
 function breadOrder(): Order
 {
@@ -254,3 +262,90 @@ it('knows which order status moves Meta allows', function (OrderStatus $from, Or
     [OrderStatus::Completed, OrderStatus::Shipped, false],
     [OrderStatus::Canceled, OrderStatus::Processing, false],
 ]);
+
+it('reads payment webhooks apart from message statuses', function (): void {
+    $notification = parsedWebhook('payment-status');
+    $update = $notification->payments()[0];
+    $transaction = $update->payment->successfulTransaction();
+
+    expect($notification->statuses())->toBe([])
+        ->and($notification->updates())->toBe([$update])
+        ->and($update)->toBeInstanceOf(PaymentUpdate::class)
+        ->and($update->id)->toBe('gBGGFlB5YjhvAgnhuF1qIUvCo7A')
+        ->and($update->user?->phone)->toBe('16505551234')
+        ->and($update->at?->getTimestamp())->toBe(1767171660)
+        ->and($update->payment->isCaptured())->toBeTrue()
+        ->and($update->payment->referenceId)->toBe('BM345A-12')
+        ->and($update->payment->amount?->value)->toBe(21000)
+        ->and($update->payment->gatewayFields)->toBe(['receipt' => 'receipt-value', 'notes' => ['key1' => 'value1', 'key2' => 'value2']])
+        ->and($transaction?->gateway)->toBe('razorpay')
+        ->and($transaction?->gatewayPaymentId)->toBe('pay_P1x2')
+        ->and($transaction?->method)->toBe('upi')
+        ->and($update->payment->allRefunds()[0]->isSuccessful())->toBeTrue()
+        ->and($update->payment->allRefunds()[0]->speed)->toBe('instant')
+        ->and(Filter::payment('BM345A-12')->match($update))->toBe([])
+        ->and(Filter::payment('other')->match($update))->toBeNull()
+        ->and(Filter::status()->match($update))->toBeNull();
+});
+
+it('reads one-click card payment confirmations', function (): void {
+    $reply = firstMessage('interactive-payment-method');
+
+    expect($reply)->toBeInstanceOf(PaymentMethodReply::class)
+        ->and($reply->paymentMethod)->toBe(PaymentMethodReply::OFFSITE_CARD_PAY)
+        ->and($reply->referenceId)->toBe('pix_test_webhook')
+        ->and($reply->credentialId)->toBe('1234567')
+        ->and($reply->lastFourDigits)->toBe('5235')
+        ->and($reply->confirmedAt?->getTimestamp())->toBe(1726170122);
+});
+
+it('looks up and refunds payments', function (): void {
+    [$client, $graph] = fakeGraph([
+        graphJson(['payments' => [[
+            'reference_id' => 'BM345A-12',
+            'status' => 'captured',
+            'currency' => 'INR',
+            'amount' => ['value' => 21000, 'offset' => 100],
+            'transactions' => [
+                ['id' => 'order_1', 'pg_transaction_id' => 'pay_0', 'type' => 'payu', 'status' => 'failed', 'error' => ['code' => 'E1', 'reason' => 'Declined']],
+                ['id' => 'order_1', 'pg_transaction_id' => 'pay_1', 'type' => 'payu', 'status' => 'success', 'method' => ['type' => 'card'],
+                    'refunds' => [['id' => 'rfnd_1', 'amount' => ['value' => 100, 'offset' => 100], 'speed_processed' => 'normal', 'status' => 'pending']]],
+            ],
+            'udf1' => 'udf1-value',
+        ]]]),
+        graphJson(['id' => 'refund-id', 'status' => 'pending', 'speed_processed' => 'normal']),
+        graphJson(['payments' => []]),
+    ]);
+
+    $payment = $client->payments()->retrieve('main config', 'BM345A-12');
+    $refund = $client->payments()->refund('main config', 'BM345A-12', Amount::of(100), RefundSpeed::Instant);
+
+    expect($payment->status())->toBe(PaymentStatus::Captured)
+        ->and($payment->transactions[0]->isFailed())->toBeTrue()
+        ->and($payment->transactions[0]->errorReason)->toBe('Declined')
+        ->and($payment->successfulTransaction()?->gatewayPaymentId)->toBe('pay_1')
+        ->and($payment->allRefunds()[0]->id)->toBe('rfnd_1')
+        ->and($payment->gatewayFields)->toBe(['udf1' => 'udf1-value'])
+        ->and($graph->request(0)->getUri()->getPath())->toEndWith('/106540352242922/payments/main%20config/BM345A-12')
+        ->and($refund->id)->toBe('refund-id')
+        ->and($refund->status)->toBe(RefundInfo::PENDING)
+        ->and($graph->request(1)->getUri()->getPath())->toEndWith('/106540352242922/payments_refund')
+        ->and($graph->body(1))->toBe([
+            'reference_id' => 'BM345A-12',
+            'speed' => 'instant',
+            'payment_config_id' => 'main config',
+            'amount' => ['currency' => 'INR', 'value' => '100', 'offset' => '100'],
+        ])
+        ->and(fn (): PaymentInfo => $client->payments()->retrieve('main', 'missing'))->toThrow(UnexpectedResponse::class);
+});
+
+it('fakes payments', function (): void {
+    $fake = new PaymentsFake;
+    $fake->setPayment('main', new PaymentInfo('BM345A-12', 'captured', 'INR', Amount::of(21000), [], [], [], []));
+    $refund = $fake->refund('main', 'BM345A-12', Amount::of(100));
+
+    expect($fake->retrieve('main', 'BM345A-12')->isCaptured())->toBeTrue()
+        ->and($fake->retrieve('main', 'other')->status())->toBe(PaymentStatus::Pending)
+        ->and($refund->speed)->toBe('normal')
+        ->and($fake->refunds()[0]['amount']->value)->toBe(100);
+});

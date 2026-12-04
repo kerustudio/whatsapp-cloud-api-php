@@ -96,6 +96,14 @@ final readonly class MessageFactory
             $type === 'button_reply' && $id !== null => new ButtonReply($envelope, $id, Data::string($reply, 'title')),
             $type === 'list_reply' && $id !== null => new ListReply($envelope, $id, Data::string($reply, 'title'), Data::string($reply, 'description')),
             $type === 'nfm_reply' => $this->nativeFlowReply($envelope, $reply),
+            $type === 'payment_method' => new PaymentMethodReply(
+                $envelope,
+                Data::string($reply, 'payment_method'),
+                Data::string($reply, 'reference_id'),
+                Data::string($reply, 'credential_id'),
+                Data::string($reply, 'last_four_digits'),
+                Data::time($reply, 'payment_timestamp'),
+            ),
             $type === 'call_permission_reply' => new CallPermissionReply(
                 $envelope,
                 Data::string($reply, 'response'),

@@ -330,6 +330,9 @@ pub fn routes(whatsapp: &mut WhatsAppRouter) {
    Brazil, an `Order` of `OrderItem`s with computed totals, and a `PaymentMethod`: payment
    gateway, UPI intent, payment link, Pix, boleto or one-click card) and
    `OrderStatusMessage` with `OrderStatus::canBecome()`.
+   `payments()` looks up and refunds gateway payments in India; payment statuses arrive
+   as `PaymentUpdate`s (`Notification::payments()`, `Filter::payment()`), kept apart from
+   message statuses, and Brazil's one-click confirmations as `PaymentMethodReply`.
 
 ## Still to confirm against live traffic
 
@@ -414,3 +417,6 @@ pub fn routes(whatsapp: &mut WhatsAppRouter) {
   time. India's beneficiaries are "required for shipped physical goods", which a builder
   can't tell, so they are not enforced. The item field is sent as `importer_address`, as
   in every sample, not `importer_adress` from one table.
+- Payment lookup doc readings: the webhook sample puts `refunds` on the payment while the
+  lookup puts them on each transaction, so both are read (`allRefunds()`). The refund
+  request's amount fields are sent as strings, as its table and sample show.

@@ -23,6 +23,7 @@ use KeruStudio\WhatsAppCloudApi\Webhooks\Messages\StickerMessage;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Messages\TextMessage;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Messages\VideoMessage;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Statuses\MessageStatus;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Statuses\PaymentUpdate;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Statuses\Status;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Templates\TemplateStatusUpdate;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Update;
@@ -194,6 +195,15 @@ final readonly class Filter
     {
         return self::when(static fn (Update $update): bool => $update instanceof Status
             && ($statuses === [] || in_array($update->status(), $statuses, true)));
+    }
+
+    /**
+     * Payment updates, optionally only for the given order reference IDs.
+     */
+    public static function payment(string ...$referenceIds): self
+    {
+        return self::when(static fn (Update $update): bool => $update instanceof PaymentUpdate
+            && ($referenceIds === [] || in_array($update->payment->referenceId, $referenceIds, true)));
     }
 
     /**

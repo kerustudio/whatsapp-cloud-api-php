@@ -11,6 +11,7 @@ use KeruStudio\WhatsAppCloudApi\Webhooks\Groups\GroupEvent;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Messages\IncomingMessage;
 use KeruStudio\WhatsAppCloudApi\Webhooks\PhoneNumbers\PhoneNumberNameUpdate;
 use KeruStudio\WhatsAppCloudApi\Webhooks\PhoneNumbers\PhoneNumberQualityUpdate;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Statuses\PaymentUpdate;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Statuses\Status;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Templates\TemplateCategoryUpdate;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Templates\TemplateComponentsUpdate;
@@ -78,6 +79,16 @@ final readonly class Notification
     }
 
     /**
+     * Payment updates for orders paid through a gateway in India.
+     *
+     * @return list<PaymentUpdate>
+     */
+    public function payments(): array
+    {
+        return $this->collect(static fn (MessagesValue $value): array => $value->payments);
+    }
+
+    /**
      * App and account errors from `messages` changes. Errors for single messages are on the
      * message or status they belong to.
      *
@@ -105,7 +116,8 @@ final readonly class Notification
     }
 
     /**
-     * Everything that happened, in the order Meta sent it: messages and their statuses, group
+     * Everything that happened, in the order Meta sent it: messages, their statuses and payment
+     * updates, group
      * events, and account events. Changes this package doesn't parse are left out; read them
      * with {@see changes()}.
      *
@@ -119,7 +131,7 @@ final readonly class Notification
             $value = $change->parsed;
 
             if ($value instanceof MessagesValue) {
-                array_push($updates, ...$value->messages, ...$value->statuses);
+                array_push($updates, ...$value->messages, ...$value->statuses, ...$value->payments);
             } elseif ($value instanceof GroupsValue) {
                 array_push($updates, ...$value->events);
             } elseif ($value instanceof Update) {

@@ -1,0 +1,67 @@
+{
+  "object": "whatsapp_business_account",
+  "entry": [
+    {
+      "id": "102290129340398",
+      "changes": [
+        {
+          "value": {
+            "messaging_product": "whatsapp",
+            "metadata": {
+              "display_phone_number": "15550783881",
+              "phone_number_id": "106540352242922"
+            },
+            "statuses": [
+              {
+                "id": "gBGGFlB5YjhvAgnhuF1qIUvCo7A",
+                "recipient_id": "16505551234",
+                "recipient_user_id": "US.13491208655302741918",
+                "type": "payment",
+                "status": "captured",
+                "payment": {
+                  "reference_id": "BM345A-12",
+                  "amount": {
+                    "value": 21000,
+                    "offset": 100
+                  },
+                  "transaction": {
+                    "id": "order_P1x2",
+                    "pg_transaction_id": "pay_P1x2",
+                    "type": "razorpay",
+                    "status": "success",
+                    "created_timestamp": 1767168000,
+                    "updated_timestamp": 1767168060,
+                    "method": {
+                      "type": "upi"
+                    }
+                  },
+                  "currency": "INR",
+                  "receipt": "receipt-value",
+                  "notes": {
+                    "key1": "value1",
+                    "key2": "value2"
+                  },
+                  "refunds": [
+                    {
+                      "id": "rfnd_1",
+                      "amount": {
+                        "value": 100,
+                        "offset": 100
+                      },
+                      "speed_processed": "instant",
+                      "status": "success",
+                      "created_timestamp": 1767171600,
+                      "updated_timestamp": 1767171660
+                    }
+                  ]
+                },
+                "timestamp": "1767171660"
+              }
+            ]
+          },
+          "field": "messages"
+        }
+      ]
+    }
+  ]
+}

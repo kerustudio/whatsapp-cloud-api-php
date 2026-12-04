@@ -8,10 +8,12 @@ use KeruStudio\WhatsAppCloudApi\Responses\ReportedError;
 use KeruStudio\WhatsAppCloudApi\Support\Data;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Messages\IncomingMessage;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Messages\MessageFactory;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Statuses\PaymentUpdate;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Statuses\Status;
 
 /**
- * The value of a `messages` change: incoming messages, statuses of sent messages, or errors.
+ * The value of a `messages` change: incoming messages, statuses of sent messages, payment
+ * updates, or errors.
  */
 final readonly class MessagesValue implements ChangeValue
 {
@@ -21,6 +23,7 @@ final readonly class MessagesValue implements ChangeValue
      * @param  list<ContactProfile>  $contacts
      * @param  list<IncomingMessage>  $messages
      * @param  list<Status>  $statuses
+     * @param  list<PaymentUpdate>  $payments
      * @param  list<ReportedError>  $errors
      */
     public function __construct(
@@ -28,6 +31,7 @@ final readonly class MessagesValue implements ChangeValue
         public array $contacts,
         public array $messages,
         public array $statuses,
+        public array $payments,
         public array $errors,
     ) {}
 
@@ -38,6 +42,8 @@ final readonly class MessagesValue implements ChangeValue
     {
         $contacts = array_map(ContactProfile::from(...), Data::objects($value, 'contacts'));
         $factory = new MessageFactory($contacts);
+        $statuses = Data::objects($value, 'statuses');
+        $isPayment = static fn (array $status): bool => Data::string($status, 'type') === PaymentUpdate::TYPE;
 
         return new self(
             Metadata::from(Data::object($value, 'metadata')),
@@ -47,8 +53,12 @@ final readonly class MessagesValue implements ChangeValue
                 static fn (?IncomingMessage $message): bool => $message instanceof IncomingMessage,
             )),
             array_values(array_filter(
-                array_map(static fn (array $status): ?Status => Status::from($status, $contacts), Data::objects($value, 'statuses')),
+                array_map(static fn (array $status): ?Status => Status::from($status, $contacts), array_filter($statuses, static fn (array $status): bool => ! $isPayment($status))),
                 static fn (?Status $status): bool => $status instanceof Status,
+            )),
+            array_values(array_filter(
+                array_map(PaymentUpdate::from(...), array_filter($statuses, $isPayment)),
+                static fn (?PaymentUpdate $payment): bool => $payment instanceof PaymentUpdate,
             )),
             ReportedError::listFrom($value),
         );

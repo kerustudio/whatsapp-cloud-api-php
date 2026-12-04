@@ -56,7 +56,7 @@ it('reads every one of Meta\'s sample webhooks without losing anything', functio
 
     expect($notification->object)->toBe('whatsapp_business_account')
         ->and($notification->messages())->toHaveCount(count($value['messages'] ?? []))
-        ->and($notification->statuses())->toHaveCount(count($value['statuses'] ?? []));
+        ->and([...$notification->statuses(), ...$notification->payments()])->toHaveCount(count($value['statuses'] ?? []));
 })->with(fn (): array => glob(__DIR__.'/../../Fixtures/webhooks/*.json'));
 
 it('keeps fields it does not model, such as account updates', function (): void {
