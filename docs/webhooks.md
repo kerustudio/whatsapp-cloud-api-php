@@ -70,6 +70,19 @@ foreach ($notification->statuses() as $status) {
 | `updates()` | All of the above, in the order Meta sent them. |
 | `changes()` | Every change as Meta sent it, including fields this package doesn't parse. |
 
+One webhook can hold updates for several of your phone numbers. To reply from the number a
+message came to, read the updates change by change:
+
+```php
+foreach ($notification->changes() as $change) {
+    foreach ($change->updates() as $update) {
+        // $change->phoneNumberId() is the business number this update came to.
+    }
+}
+```
+
+`phoneNumberId()` is null for account events, which belong to the business account.
+
 ## Routing updates
 
 The router tries its routes in the order you add them and gives each update to the first

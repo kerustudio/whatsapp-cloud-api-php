@@ -128,15 +128,7 @@ final readonly class Notification
         $updates = [];
 
         foreach ($this->changes() as $change) {
-            $value = $change->parsed;
-
-            if ($value instanceof MessagesValue) {
-                array_push($updates, ...$value->messages, ...$value->statuses, ...$value->payments);
-            } elseif ($value instanceof GroupsValue) {
-                array_push($updates, ...$value->events);
-            } elseif ($value instanceof Update) {
-                $updates[] = $value;
-            }
+            array_push($updates, ...$change->updates());
         }
 
         return $updates;

@@ -91,3 +91,15 @@ it('tolerates malformed parts without failing the whole payload', function (): v
         ->and($notification->statuses()[0]->status())->toBeNull()
         ->and($notification->statuses()[0]->value)->toBe('teleported');
 });
+
+it('tells which business phone number each change came to', function (string $fixture, ?string $phoneNumberId, int $updates): void {
+    $change = parsedWebhook($fixture)->changes()[0];
+
+    expect($change->phoneNumberId())->toBe($phoneNumberId)
+        ->and($change->updates())->toHaveCount($updates);
+})->with([
+    'a message' => ['text', '106540352242922', 1],
+    'a status' => ['status-delivered', '106540352242922', 1],
+    'a group event' => ['group-participants-joined-from-template', '106540352242922', 1],
+    'an account event' => ['message-template-status-update', null, 1],
+]);

@@ -70,6 +70,38 @@ final readonly class Change
         return $this->parsed instanceof $class ? $this->parsed : null;
     }
 
+    /**
+     * The updates the change carries: its messages, statuses and payments, its group events,
+     * or the account event it is.
+     *
+     * @return list<Update>
+     */
+    public function updates(): array
+    {
+        if ($this->parsed instanceof MessagesValue) {
+            return [...$this->parsed->messages, ...$this->parsed->statuses, ...$this->parsed->payments];
+        }
+
+        if ($this->parsed instanceof GroupsValue) {
+            return $this->parsed->events;
+        }
+
+        return $this->parsed instanceof Update ? [$this->parsed] : [];
+    }
+
+    /**
+     * The business phone number a message or group change came to, so replies can go out from
+     * the same number. Account events belong to the business account and have none.
+     */
+    public function phoneNumberId(): ?string
+    {
+        if ($this->parsed instanceof MessagesValue || $this->parsed instanceof GroupsValue) {
+            return $this->parsed->metadata->phoneNumberId;
+        }
+
+        return null;
+    }
+
     public function messages(): ?MessagesValue
     {
         return $this->parsedAs(MessagesValue::class);
