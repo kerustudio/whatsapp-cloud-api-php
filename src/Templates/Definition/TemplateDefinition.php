@@ -18,7 +18,7 @@ use KeruStudio\WhatsAppCloudApi\Templates\TemplateCategory;
  *             'first_name' => 'Pablo',
  *             'order_id' => '860198-230332',
  *         ]))
- *         ->buttons(Button::url('Track order', 'https://example.com/orders/{{order_id}}', 'https://example.com/orders/860198'));
+ *         ->buttons(Button::url('Track order', 'https://example.com/orders/{{1}}', 'https://example.com/orders/860198'));
  *
  * @see https://developers.facebook.com/documentation/business-messaging/whatsapp/templates/overview
  */
