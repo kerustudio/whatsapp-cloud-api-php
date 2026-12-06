@@ -450,3 +450,6 @@ pub fn routes(whatsapp: &mut WhatsAppRouter) {
   flows are refused by the fake; whether throttled or blocked flows can be edited isn't
   documented, so that is left to Meta. Older flows that don't support editing are rejected
   by Meta, not checked here.
+- `Reaction::remove()` sends `"emoji": ""`, which the API has accepted for removing a
+  business's reaction; Meta's current reaction pages describe only users removing theirs
+  (a webhook without `emoji`, read as `ReactionMessage::isRemoval()`).

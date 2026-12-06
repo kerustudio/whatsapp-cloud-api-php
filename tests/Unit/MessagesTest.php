@@ -36,8 +36,13 @@ it('builds the request body for each message type', function (Message $message, 
     'audio' => [Audio::to('16505551234')->media('42'), 'audio', ['id' => '42']],
     'sticker' => [Sticker::to('16505551234')->media('42'), 'sticker', ['id' => '42']],
     'reaction' => [Reaction::to('16505551234')->react('wamid.X', '😀'), 'reaction', ['message_id' => 'wamid.X', 'emoji' => '😀']],
+    'reaction removal' => [Reaction::to('16505551234')->remove('wamid.X'), 'reaction', ['message_id' => 'wamid.X', 'emoji' => '']],
     'location' => [Location::to('16505551234')->at(0.3476, 32.5825)->name('Kampala'), 'location', ['latitude' => 0.3476, 'longitude' => 32.5825, 'name' => 'Kampala']],
 ]);
+
+it('removes a reaction only when asked to, not on an empty emoji', function (): void {
+    expect(fn (): Reaction => Reaction::to('16505551234')->react('wamid.X', ''))->toThrow(InvalidMessage::class, 'emoji');
+});
 
 it('replies in context', function (): void {
     expect(Text::to('16505551234')->body('Yes')->replyTo('wamid.X')->toArray())->toMatchArray(['context' => ['message_id' => 'wamid.X']]);

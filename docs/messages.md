@@ -115,11 +115,12 @@ $whatsapp->messages()->send(
 );
 
 $whatsapp->messages()->send(Reaction::to('+16505551234')->react($messageId, '👍'));
+$whatsapp->messages()->send(Reaction::to('+16505551234')->remove($messageId));
 $whatsapp->messages()->send(Sticker::to('+16505551234')->media($stickerId));
 ```
 
 A contact phone with a WhatsApp ID shows Message and Save buttons; without one, WhatsApp
-offers to invite the contact.
+offers to invite the contact. `remove()` takes your reaction back by sending an empty emoji.
 
 ## Interactive messages
 

@@ -13,7 +13,8 @@ final class Reaction extends Message
     private ?string $emoji = null;
 
     /**
-     * Reacts to a message the user sent, up to 30 days old.
+     * Reacts to a message the user sent, up to 30 days old. Use {@see remove()} to take a
+     * reaction back.
      */
     public function react(string $messageId, string $emoji): self
     {
@@ -21,6 +22,19 @@ final class Reaction extends Message
             throw InvalidMessage::missing('emoji', $this);
         }
 
+        return $this->on($messageId, $emoji);
+    }
+
+    /**
+     * Removes your reaction from the message, by reacting with an empty emoji.
+     */
+    public function remove(string $messageId): self
+    {
+        return $this->on($messageId, '');
+    }
+
+    private function on(string $messageId, string $emoji): self
+    {
         $message = clone $this;
         $message->messageId = $messageId;
         $message->emoji = $emoji;
