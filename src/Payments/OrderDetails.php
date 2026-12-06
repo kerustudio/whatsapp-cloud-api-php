@@ -14,7 +14,7 @@ use KeruStudio\WhatsAppCloudApi\Payments\Methods\PaymentMethod;
  * order details message or a template's order details button.
  *
  *     OrderDetails::india('BM345A-12', GoodsType::Digital, PaymentGateway::razorpay('main'))
- *         ->order(Order::of(new OrderItem('Course', Amount::of(49900), retailerId: 'C-1')));
+ *         ->order(Order::of(new OrderItem('Course', Amount::of(49900), retailerId: 'C-1'))->catalog('1537035643838784'));
  *
  *     OrderDetails::brazil('PED-981', GoodsType::Digital, new PaymentLink('https://pay.example.com/981'))
  *         ->total(Amount::of(50000));

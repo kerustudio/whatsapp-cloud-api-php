@@ -425,7 +425,9 @@ pub fn routes(whatsapp: &mut WhatsAppRouter) {
   can't tell, so they are not enforced. The item field is sent as `importer_address`, as
   in every sample, not `importer_adress` from one table, and as the object every sample
   shows (address lines, city, zone code, postal code, country code), though the tables
-  call it a string.
+  call it a string. Without a catalog, India's items need their country of origin, importer name
+  and importer address: the gateway and dynamic VPA pages say required, the UPI intent page
+  says optional, and the stricter reading is enforced.
 - Payment lookup doc readings: the webhook sample puts `refunds` on the payment while the
   lookup puts them on each transaction, so both are read (`allRefunds()`). The refund
   request's amount fields are sent as strings, as its table and sample show.
