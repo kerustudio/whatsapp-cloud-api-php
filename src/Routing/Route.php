@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace KeruStudio\WhatsAppCloudApi\Routing;
 
 use Closure;
-use KeruStudio\WhatsAppCloudApi\Webhooks\Update;
 
 /**
  * @internal
@@ -13,7 +12,7 @@ use KeruStudio\WhatsAppCloudApi\Webhooks\Update;
 final readonly class Route
 {
     /**
-     * @param  Closure(Update, array<string, string>): mixed  $handler
+     * @param  Closure  $handler  called with the update and the filter's captures
      */
     public function __construct(
         public Filter $filter,

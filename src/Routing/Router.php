@@ -26,7 +26,7 @@ final readonly class Router
 {
     /**
      * @param  list<Route>  $routes
-     * @param  (Closure(IncomingMessage, array<string, string>): mixed)|null  $fallback
+     * @param  Closure|null  $fallback  called with the message and no captures
      */
     private function __construct(
         private array $routes = [],
@@ -41,7 +41,8 @@ final readonly class Router
     /**
      * Adds a route, tried after those already added.
      *
-     * @param  callable(Update, array<string, string>): mixed  $handler  typed with the update class it expects
+     * The handler receives the update and the filter's captures, and may type the update as
+     * the class the filter lets through, such as `TextMessage`.
      */
     public function on(Filter $filter, callable $handler): self
     {
@@ -51,7 +52,7 @@ final readonly class Router
     /**
      * Handles incoming messages that no route matched, such as with a help message.
      *
-     * @param  callable(IncomingMessage, array<string, string>): mixed  $handler
+     * The handler receives the message and may type it as `IncomingMessage` or a subclass.
      */
     public function fallback(callable $handler): self
     {
