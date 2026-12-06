@@ -1,0 +1,27 @@
+# Changelog
+
+All notable changes to `kerustudio/whatsapp-cloud-api-php` will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+
+- `WhatsApp::client()` and a `Factory` for the access token, phone number ID, business account ID, app ID, Graph API version (v27.0 by default), any PSR-18 client and extra headers.
+- Immutable message builders that check Meta's rules before sending: text, image, video, audio, document, sticker, location, contacts, reactions (and their removal), pins and templates.
+- Interactive messages: reply buttons, lists, call-to-action links, media carousels, flows, location and contact info requests, catalog, product, product list and product carousel messages, address messages, call permission requests, and order details and order status messages.
+- Recipients by phone number, business-scoped user ID (BSUID) or parent BSUID, and groups, with messages groups don't accept refused before sending.
+- Media upload, lookup, deletion and download with hash checking, including media straight from a webhook message; resumable uploads for template media and profile pictures.
+- Template sending with named and positional parameters, currency, date-time, media, location and product values, buttons, one-time passwords, limited-time offers, carousels, order details and Brazil's payment requests.
+- Template definitions checked against Meta's component rules, and template management: list, retrieve, create, edit and delete by name, ID or in bulk.
+- Webhook verification, signature checking and parsing into typed messages, statuses, payment updates, group events and account events (templates, phone numbers, usernames, flows and payment configurations).
+- A `Router` with composable `Filter`s for text, patterns with named captures, buttons, list replies, flows by token, media, orders, reactions, statuses, payments and update classes, narrowed by chat and sender.
+- A Flow JSON builder for versions 6.0 to 7.3 with typed screens, components, actions and expressions, and flow management: create, clone, update, preview, publish, deprecate, delete, migrate and health; the business public key for flow endpoints.
+- Groups: create, retrieve, update, picture, invite links, participants, join requests and deletion.
+- Blocking users, the business username, the contact book, the phone number's registration, verification, health and conversational components, and the business profile.
+- Commerce settings and call permission lookups.
+- Payments in India and Brazil: orders with computed totals, every payment method Meta documents, payment lookups and refunds in India, and payment configurations.
+- Typed exceptions for the Graph API errors worth handling on their own, and webhook errors convertible to the same exceptions.
+- `Testing\ClientFake` with assertions, and a fake for every resource that follows Meta's rules.
+- Guides for every part of the package in `docs/`.
