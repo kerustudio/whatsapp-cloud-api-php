@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace KeruStudio\WhatsAppCloudApi\Webhooks\Messages;
 
 use DateTimeImmutable;
+use KeruStudio\WhatsAppCloudApi\Exceptions\UnexpectedResponse;
 use KeruStudio\WhatsAppCloudApi\Identity\Group;
 use KeruStudio\WhatsAppCloudApi\Identity\User;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Update;
@@ -67,6 +68,17 @@ abstract class IncomingMessage implements Update
     public function isInGroup(): bool
     {
         return $this->group instanceof Group;
+    }
+
+    /**
+     * Where a reply goes: the group the message was sent in, or else its sender, as in
+     * `Text::to($message->chat())`.
+     *
+     * @throws UnexpectedResponse when the webhook named neither, which Meta doesn't send
+     */
+    public function chat(): User|Group
+    {
+        return $this->group ?? $this->from ?? throw UnexpectedResponse::missing('message sender', $this->raw);
     }
 
     /**

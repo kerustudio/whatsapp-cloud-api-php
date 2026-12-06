@@ -92,6 +92,14 @@ it('knows group messages', function (): void {
         ->and($message->group?->id)->toBe(rawMessage('text')['group_id']);
 });
 
+it('says where a reply goes: the group, or else the sender', function (): void {
+    $inGroup = firstMessage('text');
+    $direct = firstMessage('interactive-list-reply');
+
+    expect($inGroup->chat())->toBe($inGroup->group)
+        ->and($direct->chat())->toBe($direct->from);
+});
+
 it('reads replies, forwards and ad referrals', function (): void {
     $reply = firstMessage('interactive-button-reply');
     $referred = firstMessage('text-5');
