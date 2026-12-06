@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use KeruStudio\WhatsAppCloudApi\Identity\User;
 use KeruStudio\WhatsAppCloudApi\Responses\Payments\PaymentInfo;
 use KeruStudio\WhatsAppCloudApi\Support\Data;
+use KeruStudio\WhatsAppCloudApi\Support\Fingerprint;
 use KeruStudio\WhatsAppCloudApi\Support\Identities;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Update;
 
@@ -55,5 +56,10 @@ final readonly class PaymentUpdate implements Update
             Data::time($data, 'timestamp'),
             $data,
         );
+    }
+
+    public function dedupeKey(): string
+    {
+        return "payment:{$this->id}:".Fingerprint::of($this->raw);
     }
 }

@@ -453,3 +453,8 @@ pub fn routes(whatsapp: &mut WhatsAppRouter) {
 - `Reaction::remove()` sends `"emoji": ""`, which the API has accepted for removing a
   business's reaction; Meta's current reaction pages describe only users removing theirs
   (a webhook without `emoji`, read as `ReactionMessage::isRemoval()`).
+- Webhook dedupe keys assume Meta resends an update with the same content, as its retry docs
+  describe. Message keys add the message type to Meta's ID, because Meta's edit, revoke and
+  unsupported-edit samples share one ID; whether two edits of one message ever share an ID
+  isn't documented. Account events are keyed with the entry `time`, so the same event sent
+  again on another day gets a new key, and two identical events without a `time` share one.

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KeruStudio\WhatsAppCloudApi\Webhooks;
 
+use DateTimeImmutable;
 use KeruStudio\WhatsAppCloudApi\Support\Data;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Groups\GroupEvent;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Groups\GroupEventFactory;
@@ -27,7 +28,7 @@ final readonly class GroupsValue implements ChangeValue
     /**
      * @param  array<string, mixed>  $value
      */
-    public static function from(array $value): self
+    public static function from(array $value, ?DateTimeImmutable $at = null): self
     {
         return new self(
             Metadata::from(Data::object($value, 'metadata')),

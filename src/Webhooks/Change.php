@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KeruStudio\WhatsAppCloudApi\Webhooks;
 
+use DateTimeImmutable;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Flows\FlowEvent;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Payments\PaymentConfigurationUpdate;
 use KeruStudio\WhatsAppCloudApi\Webhooks\PhoneNumbers\PhoneNumberNameUpdate;
@@ -49,11 +50,11 @@ final readonly class Change
     /**
      * @param  array<string, mixed>  $value
      */
-    public static function from(string $field, array $value): self
+    public static function from(string $field, array $value, ?DateTimeImmutable $at = null): self
     {
         $class = self::valueClass($field);
 
-        return new self($field, $value, $class === null ? null : $class::from($value));
+        return new self($field, $value, $class === null ? null : $class::from($value, $at));
     }
 
     /**

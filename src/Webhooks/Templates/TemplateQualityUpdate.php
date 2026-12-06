@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace KeruStudio\WhatsAppCloudApi\Webhooks\Templates;
 
+use DateTimeImmutable;
 use KeruStudio\WhatsAppCloudApi\PhoneNumbers\QualityRating;
 use KeruStudio\WhatsAppCloudApi\Support\Data;
 use KeruStudio\WhatsAppCloudApi\Webhooks\ChangeValue;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Concerns\DedupesByContent;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Update;
 
 /**
@@ -14,6 +16,8 @@ use KeruStudio\WhatsAppCloudApi\Webhooks\Update;
  */
 final readonly class TemplateQualityUpdate implements ChangeValue, Update
 {
+    use DedupesByContent;
+
     public const FIELD = 'message_template_quality_update';
 
     public function __construct(
@@ -22,9 +26,10 @@ final readonly class TemplateQualityUpdate implements ChangeValue, Update
         public ?string $language,
         public ?string $previousScore,
         public ?string $newScore,
+        public ?DateTimeImmutable $at = null,
     ) {}
 
-    public static function from(array $value): self
+    public static function from(array $value, ?DateTimeImmutable $at = null): self
     {
         return new self(
             Data::id($value, 'message_template_id'),
@@ -32,6 +37,7 @@ final readonly class TemplateQualityUpdate implements ChangeValue, Update
             Data::string($value, 'message_template_language'),
             Data::string($value, 'previous_quality_score'),
             Data::string($value, 'new_quality_score'),
+            $at,
         );
     }
 

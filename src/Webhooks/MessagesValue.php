@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KeruStudio\WhatsAppCloudApi\Webhooks;
 
+use DateTimeImmutable;
 use KeruStudio\WhatsAppCloudApi\Responses\ReportedError;
 use KeruStudio\WhatsAppCloudApi\Support\Data;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Messages\IncomingMessage;
@@ -38,7 +39,7 @@ final readonly class MessagesValue implements ChangeValue
     /**
      * @param  array<string, mixed>  $value
      */
-    public static function from(array $value): self
+    public static function from(array $value, ?DateTimeImmutable $at = null): self
     {
         $contacts = array_map(ContactProfile::from(...), Data::objects($value, 'contacts'));
         $factory = new MessageFactory($contacts);

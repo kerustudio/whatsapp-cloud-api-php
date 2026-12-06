@@ -7,6 +7,7 @@ namespace KeruStudio\WhatsAppCloudApi\Webhooks\Groups;
 use DateTimeImmutable;
 use KeruStudio\WhatsAppCloudApi\Identity\Group;
 use KeruStudio\WhatsAppCloudApi\Responses\ReportedError;
+use KeruStudio\WhatsAppCloudApi\Support\Fingerprint;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Update;
 
 /**
@@ -55,5 +56,10 @@ abstract class GroupEvent implements Update
     public function failed(): bool
     {
         return $this->errors !== [];
+    }
+
+    public function dedupeKey(): string
+    {
+        return 'group:'.Fingerprint::of($this->raw);
     }
 }

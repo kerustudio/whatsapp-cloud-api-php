@@ -10,6 +10,7 @@ use KeruStudio\WhatsAppCloudApi\Identity\Group;
 use KeruStudio\WhatsAppCloudApi\Identity\User;
 use KeruStudio\WhatsAppCloudApi\Responses\ReportedError;
 use KeruStudio\WhatsAppCloudApi\Support\Data;
+use KeruStudio\WhatsAppCloudApi\Support\Fingerprint;
 use KeruStudio\WhatsAppCloudApi\Support\Identities;
 use KeruStudio\WhatsAppCloudApi\Webhooks\ContactProfile;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Update;
@@ -116,5 +117,10 @@ final readonly class Status implements Update
             $profile?->username,
             $profile?->name,
         );
+    }
+
+    public function dedupeKey(): string
+    {
+        return "status:{$this->messageId}:{$this->value}:".Fingerprint::of($this->raw);
     }
 }

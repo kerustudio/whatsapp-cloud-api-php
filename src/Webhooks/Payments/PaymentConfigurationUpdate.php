@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace KeruStudio\WhatsAppCloudApi\Webhooks\Payments;
 
+use DateTimeImmutable;
 use KeruStudio\WhatsAppCloudApi\Responses\Payments\PaymentConfiguration;
 use KeruStudio\WhatsAppCloudApi\Webhooks\ChangeValue;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Concerns\DedupesByContent;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Update;
 
 /**
@@ -14,12 +16,17 @@ use KeruStudio\WhatsAppCloudApi\Webhooks\Update;
  */
 final readonly class PaymentConfigurationUpdate implements ChangeValue, Update
 {
+    use DedupesByContent;
+
     public const FIELD = 'payment_configuration_update';
 
-    public function __construct(public PaymentConfiguration $configuration) {}
+    public function __construct(
+        public PaymentConfiguration $configuration,
+        public ?DateTimeImmutable $at = null,
+    ) {}
 
-    public static function from(array $value): self
+    public static function from(array $value, ?DateTimeImmutable $at = null): self
     {
-        return new self(PaymentConfiguration::from($value));
+        return new self(PaymentConfiguration::from($value), $at);
     }
 }

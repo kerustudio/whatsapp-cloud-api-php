@@ -9,6 +9,7 @@ use KeruStudio\WhatsAppCloudApi\Support\Data;
 use KeruStudio\WhatsAppCloudApi\Templates\TemplateCategory;
 use KeruStudio\WhatsAppCloudApi\Templates\TemplateStatus;
 use KeruStudio\WhatsAppCloudApi\Webhooks\ChangeValue;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Concerns\DedupesByContent;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Update;
 
 /**
@@ -20,6 +21,8 @@ use KeruStudio\WhatsAppCloudApi\Webhooks\Update;
  */
 final readonly class TemplateStatusUpdate implements ChangeValue, Update
 {
+    use DedupesByContent;
+
     public const FIELD = 'message_template_status_update';
 
     public function __construct(
@@ -34,9 +37,10 @@ final readonly class TemplateStatusUpdate implements ChangeValue, Update
         public ?string $pauseDescription,
         public ?string $rejectionDetail,
         public ?string $recommendation,
+        public ?DateTimeImmutable $at = null,
     ) {}
 
-    public static function from(array $value): self
+    public static function from(array $value, ?DateTimeImmutable $at = null): self
     {
         $reason = Data::string($value, 'reason');
         $other = Data::object($value, 'other_info');
@@ -54,6 +58,7 @@ final readonly class TemplateStatusUpdate implements ChangeValue, Update
             Data::string($other, 'description'),
             Data::string($rejection, 'reason'),
             Data::string($rejection, 'recommendation'),
+            $at,
         );
     }
 

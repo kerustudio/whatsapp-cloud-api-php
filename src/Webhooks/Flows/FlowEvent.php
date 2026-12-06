@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace KeruStudio\WhatsAppCloudApi\Webhooks\Flows;
 
+use DateTimeImmutable;
 use KeruStudio\WhatsAppCloudApi\Flows\FlowStatus;
 use KeruStudio\WhatsAppCloudApi\Support\Data;
 use KeruStudio\WhatsAppCloudApi\Webhooks\ChangeValue;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Concerns\DedupesByContent;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Update;
 
 /**
@@ -18,6 +20,8 @@ use KeruStudio\WhatsAppCloudApi\Webhooks\Update;
  */
 final readonly class FlowEvent implements ChangeValue, Update
 {
+    use DedupesByContent;
+
     public const FIELD = 'flows';
 
     public const STATUS_CHANGE = 'FLOW_STATUS_CHANGE';
@@ -48,9 +52,10 @@ final readonly class FlowEvent implements ChangeValue, Update
         public ?int $p90Latency,
         public ?int $requestsCount,
         public ?float $availability,
+        public ?DateTimeImmutable $at = null,
     ) {}
 
-    public static function from(array $value): self
+    public static function from(array $value, ?DateTimeImmutable $at = null): self
     {
         return new self(
             Data::string($value, 'event'),
@@ -67,6 +72,7 @@ final readonly class FlowEvent implements ChangeValue, Update
             Data::int($value, 'p90_latency'),
             Data::int($value, 'requests_count'),
             Data::float($value, 'availability'),
+            $at,
         );
     }
 

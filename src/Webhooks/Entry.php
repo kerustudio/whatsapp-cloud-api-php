@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KeruStudio\WhatsAppCloudApi\Webhooks;
 
+use DateTimeImmutable;
 use KeruStudio\WhatsAppCloudApi\Support\Data;
 
 /**
@@ -17,6 +18,7 @@ final readonly class Entry
     public function __construct(
         public ?string $businessAccountId,
         public array $changes,
+        public ?DateTimeImmutable $at = null,
     ) {}
 
     /**
@@ -24,16 +26,17 @@ final readonly class Entry
      */
     public static function from(array $data): self
     {
+        $at = Data::time($data, 'time');
         $changes = [];
 
         foreach (Data::objects($data, 'changes') as $change) {
             $field = Data::string($change, 'field');
 
             if ($field !== null) {
-                $changes[] = Change::from($field, Data::object($change, 'value'));
+                $changes[] = Change::from($field, Data::object($change, 'value'), $at);
             }
         }
 
-        return new self(Data::string($data, 'id'), $changes);
+        return new self(Data::string($data, 'id'), $changes, $at);
     }
 }

@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace KeruStudio\WhatsAppCloudApi\Webhooks\Templates;
 
+use DateTimeImmutable;
 use KeruStudio\WhatsAppCloudApi\Support\Data;
 use KeruStudio\WhatsAppCloudApi\Webhooks\ChangeValue;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Concerns\DedupesByContent;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Update;
 
 /**
@@ -14,6 +16,8 @@ use KeruStudio\WhatsAppCloudApi\Webhooks\Update;
  */
 final readonly class TemplateComponentsUpdate implements ChangeValue, Update
 {
+    use DedupesByContent;
+
     public const FIELD = 'message_template_components_update';
 
     /**
@@ -27,9 +31,10 @@ final readonly class TemplateComponentsUpdate implements ChangeValue, Update
         public ?string $body,
         public ?string $footer,
         public array $buttons,
+        public ?DateTimeImmutable $at = null,
     ) {}
 
-    public static function from(array $value): self
+    public static function from(array $value, ?DateTimeImmutable $at = null): self
     {
         return new self(
             Data::id($value, 'message_template_id'),
@@ -39,6 +44,7 @@ final readonly class TemplateComponentsUpdate implements ChangeValue, Update
             Data::string($value, 'message_template_element'),
             Data::string($value, 'message_template_footer'),
             Data::objects($value, 'message_template_buttons'),
+            $at,
         );
     }
 }

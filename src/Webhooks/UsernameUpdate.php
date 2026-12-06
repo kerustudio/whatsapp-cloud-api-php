@@ -4,14 +4,18 @@ declare(strict_types=1);
 
 namespace KeruStudio\WhatsAppCloudApi\Webhooks;
 
+use DateTimeImmutable;
 use KeruStudio\WhatsAppCloudApi\Responses\Username\UsernameStatus;
 use KeruStudio\WhatsAppCloudApi\Support\Data;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Concerns\DedupesByContent;
 
 /**
  * The value of a `business_username_updates` change: the business username's status moved.
  */
 final readonly class UsernameUpdate implements ChangeValue, Update
 {
+    use DedupesByContent;
+
     public const FIELD = 'business_username_updates';
 
     public function __construct(
@@ -19,18 +23,20 @@ final readonly class UsernameUpdate implements ChangeValue, Update
         public ?string $username,
         public ?string $value,
         public ?string $context,
+        public ?DateTimeImmutable $at = null,
     ) {}
 
     /**
      * @param  array<string, mixed>  $value
      */
-    public static function from(array $value): self
+    public static function from(array $value, ?DateTimeImmutable $at = null): self
     {
         return new self(
             Data::string($value, 'display_phone_number'),
             Data::string($value, 'username'),
             Data::string($value, 'status'),
             Data::string($value, 'context'),
+            $at,
         );
     }
 

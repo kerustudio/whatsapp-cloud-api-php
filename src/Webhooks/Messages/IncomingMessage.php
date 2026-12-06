@@ -88,4 +88,9 @@ abstract class IncomingMessage implements Update
     {
         return $this->context?->messageId;
     }
+
+    public function dedupeKey(): string
+    {
+        return "message:{$this->id}:{$this->type()}";
+    }
 }

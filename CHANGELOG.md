@@ -16,6 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Template sending with named and positional parameters, currency, date-time, media, location and product values, buttons, one-time passwords, limited-time offers, carousels, order details and Brazil's payment requests.
 - Template definitions checked against Meta's component rules, and template management: list, retrieve, create, edit and delete by name, ID or in bulk.
 - Webhook verification, signature checking and parsing into typed messages, statuses, payment updates, group events and account events (templates, phone numbers, usernames, flows and payment configurations).
+- A `dedupeKey()` on every webhook update for skipping Meta's duplicates, and the time on account events.
 - A `Router` with composable `Filter`s for text, patterns with named captures, buttons, list replies, flows by token, media, orders, reactions, statuses, payments and update classes, narrowed by chat and sender.
 - A Flow JSON builder for versions 6.0 to 7.3 with typed screens, components, actions and expressions, and flow management: create, clone, update, preview, publish, deprecate, delete, migrate and health; the business public key for flow endpoints.
 - Groups: create, retrieve, update, picture, invite links, participants, join requests and deletion.

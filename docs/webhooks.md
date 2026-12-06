@@ -13,6 +13,7 @@ the `Router` sends each one to the handler you choose.
 - [Message statuses](#message-statuses)
 - [Downloading media](#downloading-media)
 - [Account events](#account-events)
+- [Skipping duplicates](#skipping-duplicates)
 
 ## Verifying requests
 
@@ -263,5 +264,31 @@ Subscribe your app to the fields you need in the Meta developer dashboard. Besid
 | `group_lifecycle_update`, `group_participants_update`, `group_settings_update`, `group_status_update` | `GroupEvent` subclasses. See [Groups](groups.md). |
 | `payment_configuration_update` | `PaymentConfigurationUpdate`. See [Payments](payments.md). |
 
+Account events carry no time of their own, so each has `at`: the time on the webhook entry
+Meta sent it in.
+
 Each can be routed with `Filter::of()`. For any other field, read
 `$notification->changes('field_name')`, whose `value` is the change as Meta sent it.
+
+## Skipping duplicates
+
+Meta retries a webhook until it gets a 200, for up to 7 days, and may send an update more
+than once. Every update has a `dedupeKey()` that stays the same each time Meta sends it, so
+you can skip the ones you have handled:
+
+```php
+foreach (Webhook::parse($rawBody)->updates() as $update) {
+    if ($handled->has($update->dedupeKey())) {
+        continue;
+    }
+
+    $router->handle($update);
+    $handled->add($update->dedupeKey());
+}
+```
+
+`$handled` stands for your own store, such as a cache entry that expires after 7 days. Keys
+use Meta's message ID where there is one, such as `message:wamid.…:text`; statuses also
+include their status and recipient, so `sent`, `delivered` and each group member's `read`
+are kept apart. Other updates are keyed by their content, including `at` for account
+events.
