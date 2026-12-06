@@ -88,7 +88,7 @@ A string starting with `http://` or `https://` is treated as a URL and anything 
 media ID. Uploading once and sending by ID is faster when you send the same file often.
 `MediaFile` also reads from a string (`fromContents()`) or a PSR-7 stream (`fromStream()`).
 
-To fetch media a user sent you, see [`media()->download()`](webhooks.md).
+To fetch media a user sent you, see [Downloading media](webhooks.md#downloading-media).
 
 ## Location, contacts, reactions and stickers
 
