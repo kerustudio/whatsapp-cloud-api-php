@@ -16,9 +16,6 @@ final readonly class DeliveryAddress
 {
     public const MAX_PIN_CODE_LENGTH = 6;
 
-    /**
-     * Meta's field name for each property.
-     */
     private const FIELDS = [
         'name' => 'name',
         'phoneNumber' => 'phone_number',

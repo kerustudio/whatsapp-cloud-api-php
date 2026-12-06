@@ -12,12 +12,8 @@ use KeruStudio\WhatsAppCloudApi\Webhooks\Messages\AddressReply;
 
 /**
  * Asks the user for a shipping address in a form, optionally prefilled or offering saved
- * addresses. Available to businesses in India and their Indian customers; the address comes
- * back as an {@see AddressReply}.
- *
- *     AddressMessage::to($customer)
- *         ->body("Thanks for your order! Where should we deliver it?")
- *         ->prefill(new DeliveryAddress(name: 'Asha', phoneNumber: '+919876543210'));
+ * addresses. Only businesses in India can send it, to their Indian customers. The address
+ * comes back as an {@see AddressReply}.
  *
  * @see https://developers.facebook.com/documentation/business-messaging/whatsapp/messages/address-messages
  */
@@ -72,7 +68,7 @@ final class AddressMessage extends InteractiveMessage
     }
 
     /**
-     * An address the user can pick instead of filling the form; its ID comes back if they do.
+     * An address the user can pick instead of filling the form. Its ID comes back if they do.
      */
     public function savedAddress(string $id, DeliveryAddress $address): self
     {
@@ -84,7 +80,7 @@ final class AddressMessage extends InteractiveMessage
 
     /**
      * Marks a field wrong, such as `invalid('in_pin_code', 'We could not locate this pin
-     * code.')`; the user can't submit until it is fixed.
+     * code.')`. The user can't submit until it is fixed.
      */
     public function invalid(string $field, string $error): self
     {

@@ -10,14 +10,8 @@ use KeruStudio\WhatsAppCloudApi\Messages\Support\Assert;
 use KeruStudio\WhatsAppCloudApi\Payments\Methods\PaymentMethod;
 
 /**
- * What the user is asked to pay: the order, its total and how to pay it. Sent in an
- * order details message or a template's order details button.
- *
- *     OrderDetails::india('BM345A-12', GoodsType::Digital, PaymentGateway::razorpay('main'))
- *         ->order(Order::of(new OrderItem('Course', Amount::of(49900), retailerId: 'C-1'))->catalog('1537035643838784'));
- *
- *     OrderDetails::brazil('PED-981', GoodsType::Digital, new PaymentLink('https://pay.example.com/981'))
- *         ->total(Amount::of(50000));
+ * What the user is asked to pay: the order, its total and how to pay it, in India or
+ * Brazil. It is sent in an order details message or a template's order details button.
  *
  * @see https://developers.facebook.com/documentation/business-messaging/whatsapp/payments/payments-in/pg#step-1
  * @see https://developers.facebook.com/documentation/business-messaging/whatsapp/payments/payments-br/orders

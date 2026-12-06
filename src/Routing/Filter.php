@@ -30,13 +30,9 @@ use KeruStudio\WhatsAppCloudApi\Webhooks\Templates\TemplateStatusUpdate;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Update;
 
 /**
- * Decides whether a route handles an update. Filters are immutable and combine fluently:
- *
- *     Filter::text('menu')->direct()
- *     Filter::matches('/^order\s+(?<number>A\d+)$/i')->from($rider)
- *     Filter::button('confirm_*')->or(Filter::text('yes'))
- *
- * A match may capture values, such as a pattern's named groups, which reach the handler.
+ * Decides whether a route handles an update. Filters are immutable and combine with
+ * {@see and()}, {@see or()} and {@see not()}. A match may capture values, such as a
+ * pattern's named groups, which reach the handler.
  */
 final readonly class Filter
 {

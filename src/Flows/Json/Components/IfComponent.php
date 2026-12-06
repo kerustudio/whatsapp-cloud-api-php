@@ -55,7 +55,7 @@ final readonly class IfComponent implements Component
     }
 
     /**
-     * Footers directly in the branch; one inside a nested `If` is refused.
+     * Footers directly in the branch. A footer inside a nested `If` is refused.
      *
      * @param  array<array-key, mixed>  $branch
      */

@@ -11,7 +11,7 @@ use KeruStudio\WhatsAppCloudApi\Messages\Support\Assert;
 
 /**
  * A value for a template variable. Templates created with named parameters take each value
- * with its `{{name}}`; positional templates take them in the order of `{{1}}`, `{{2}}`…
+ * with its `{{name}}`. Positional templates take them in the order of `{{1}}`, `{{2}}`…
  *
  * @see https://developers.facebook.com/documentation/business-messaging/whatsapp/templates/overview#parameter-formats
  */

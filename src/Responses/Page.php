@@ -7,8 +7,8 @@ namespace KeruStudio\WhatsAppCloudApi\Responses;
 use KeruStudio\WhatsAppCloudApi\Support\Data;
 
 /**
- * One page of a list. Pass {@see $after} back to the same method for the next page, while
- * {@see $hasMore} is true.
+ * One page of a list. {@see $after} is the cursor for the next page, and {@see $hasMore} tells
+ * whether there is one.
  *
  * @template T
  *

@@ -11,17 +11,9 @@ use KeruStudio\WhatsAppCloudApi\Flows\Json\Components\RichText;
 use KeruStudio\WhatsAppCloudApi\Flows\Json\Components\TextInput;
 
 /**
- * A flow's Flow JSON, ready for `$whatsapp->flows()->create(...)` or `updateJson(...)`:
- *
- *     FlowDefinition::make($welcome, $booking)                  // screens navigate by actions
- *
- *     FlowDefinition::make($pickTime, $confirm)
- *         ->withEndpoint()                                       // or with your flow endpoint
- *         ->route('PICK_TIME', 'CONFIRM')
- *         ->route('CONFIRM');
- *
- * It checks what Meta's docs state before Meta does: screen limits, navigation targets,
- * routing and features newer than the chosen version.
+ * A flow's Flow JSON. Screens navigate by actions, or through a flow endpoint with a routing
+ * model. It checks what Meta's docs state before Meta does: screen limits, navigation
+ * targets, routing and features newer than the chosen version.
  *
  * @see https://developers.facebook.com/documentation/business-messaging/whatsapp/flows/guides/flowjson
  */
@@ -41,7 +33,7 @@ final readonly class FlowDefinition implements JsonSerializable
     ) {}
 
     /**
-     * The screens in order; the first one the user sees is the one nothing navigates to.
+     * The screens in order. The user first sees the one nothing navigates to.
      */
     public static function make(Screen ...$screens): self
     {
@@ -70,8 +62,8 @@ final readonly class FlowDefinition implements JsonSerializable
     }
 
     /**
-     * The screens your endpoint may open next from a screen; none for a last screen. Only
-     * list forward moves: going back is allowed along every route.
+     * The screens your endpoint may open next from a screen, none for a last screen. Routes
+     * list forward moves only, since going back is allowed along every route.
      */
     public function route(string $from, string ...$to): self
     {

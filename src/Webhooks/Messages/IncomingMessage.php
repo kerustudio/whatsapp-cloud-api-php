@@ -11,37 +11,26 @@ use KeruStudio\WhatsAppCloudApi\Identity\User;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Update;
 
 /**
- * A message a WhatsApp user sent. Meta retries webhooks for up to 7 days, so the same
- * message can arrive more than once: use {@see $id} to skip duplicates.
+ * A message a WhatsApp user sent, with when WhatsApp received it, the sender, and the group
+ * it was sent in, if any. The sender has a BSUID, and a phone number when they share it. Meta
+ * retries webhooks for up to 7 days, so the same message can arrive more than once with the
+ * same {@see $id}.
  */
 abstract class IncomingMessage implements Update
 {
     public readonly string $id;
 
-    /**
-     * When WhatsApp received the message.
-     */
     public readonly ?DateTimeImmutable $sentAt;
 
-    /**
-     * The sender, with their BSUID and, when they share it, their phone number.
-     */
     public readonly ?User $from;
 
-    /**
-     * The group the message was sent in, if any.
-     */
     public readonly ?Group $group;
 
     public readonly ?Context $context;
 
     public readonly ?Referral $referral;
 
-    /**
-     * The message object exactly as Meta sent it.
-     *
-     * @var array<string, mixed>
-     */
+    /** @var array<string, mixed> */
     public readonly array $raw;
 
     public function __construct(Envelope $envelope)

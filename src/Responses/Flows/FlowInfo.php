@@ -75,7 +75,7 @@ final readonly class FlowInfo
     }
 
     /**
-     * The categories this package knows; see {@see $categoryValues} for all of them.
+     * The categories this package knows. {@see $categoryValues} holds all of them.
      *
      * @return list<FlowCategory>
      */

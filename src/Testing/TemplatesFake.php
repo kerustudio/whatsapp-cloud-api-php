@@ -30,21 +30,13 @@ use KeruStudio\WhatsAppCloudApi\Templates\TemplateStatus;
  */
 final class TemplatesFake implements TemplatesContract
 {
-    /**
-     * Templates by ID. PHP turns the numeric IDs into integer keys.
-     *
-     * @var array<array-key, array<string, mixed>>
-     */
+    /** @var array<array-key, array<string, mixed>> */
     private array $templates = [];
 
     private int $sequence = 0;
 
-    /**
-     * The status each archived template had before, by ID.
-     *
-     * @var array<array-key, string>
-     */
-    private array $archivedFrom = [];
+    /** @var array<array-key, string> */
+    private array $statusBeforeArchiving = [];
 
     /** @var list<LibraryTemplateInfo> */
     private array $library = [];
@@ -214,7 +206,7 @@ final class TemplatesFake implements TemplatesContract
                 return 'Only approved or rejected templates can be archived';
             }
 
-            $this->archivedFrom[$templateId] = $status->value;
+            $this->statusBeforeArchiving[$templateId] = $status->value;
             $this->templates[$templateId]['status'] = TemplateStatus::Archived->value;
 
             return null;
@@ -232,8 +224,8 @@ final class TemplatesFake implements TemplatesContract
                 return 'Template is not archived';
             }
 
-            $this->templates[$templateId]['status'] = $this->archivedFrom[$templateId] ?? TemplateStatus::Approved->value;
-            unset($this->archivedFrom[$templateId]);
+            $this->templates[$templateId]['status'] = $this->statusBeforeArchiving[$templateId] ?? TemplateStatus::Approved->value;
+            unset($this->statusBeforeArchiving[$templateId]);
 
             return null;
         });

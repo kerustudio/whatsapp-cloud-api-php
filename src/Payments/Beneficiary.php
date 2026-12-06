@@ -8,7 +8,7 @@ use KeruStudio\WhatsAppCloudApi\Exceptions\InvalidMessage;
 use KeruStudio\WhatsAppCloudApi\Messages\Support\Assert;
 
 /**
- * Who receives shipped physical goods in India. Not shown to the user; Meta needs it for
+ * Who receives shipped physical goods in India. It isn't shown to the user. Meta needs it for
  * compliance.
  */
 final readonly class Beneficiary

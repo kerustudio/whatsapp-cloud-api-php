@@ -117,7 +117,7 @@ final readonly class PhoneNumber implements PhoneNumberContract
     }
 
     /**
-     * Sets the parts of the configuration given; the rest stay as they are.
+     * Sets the parts of the configuration given. The rest stay as they are.
      */
     public function configureAutomation(ConversationalAutomation $automation): void
     {

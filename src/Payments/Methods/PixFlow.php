@@ -9,7 +9,7 @@ namespace KeruStudio\WhatsAppCloudApi\Payments\Methods;
  */
 enum PixFlow: string
 {
-    /** The user copies the code into their bank app; the default. */
+    /** The default, where the user copies the code into their bank app. */
     case CopyPaste = 'COPYPASTE';
 
     /**

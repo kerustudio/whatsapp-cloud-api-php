@@ -24,8 +24,8 @@ final readonly class Body implements Component
     ) {}
 
     /**
-     * Text of up to 1024 characters. Give an example for each variable: a list for
-     * `{{1}}`, `{{2}}`…, or values keyed by name for `{{first_name}}`.
+     * Text of up to 1024 characters, with an example for each variable: a list for `{{1}}`,
+     * `{{2}}`…, or values keyed by name for `{{first_name}}`.
      *
      * @param  array<array-key, string>  $examples
      */

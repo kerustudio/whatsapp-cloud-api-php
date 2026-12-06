@@ -12,7 +12,7 @@ use KeruStudio\WhatsAppCloudApi\Flows\Json\Value;
 use KeruStudio\WhatsAppCloudApi\Support\Guard;
 
 /**
- * A JPEG or PNG image, base64-encoded. Up to 3 per screen; Meta recommends 300 KB at most.
+ * A JPEG or PNG image, base64-encoded, up to 3 per screen. Meta recommends 300 KB at most.
  */
 final readonly class Image implements Component
 {
@@ -46,7 +46,7 @@ final readonly class Image implements Component
     }
 
     /**
-     * Width over height; Meta's default is 1.
+     * Width over height. Meta's default is 1.
      */
     public function aspectRatio(float|Expression $ratio): self
     {

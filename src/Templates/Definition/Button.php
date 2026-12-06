@@ -10,7 +10,7 @@ use KeruStudio\WhatsAppCloudApi\Payments\PaymentRequestType;
 use KeruStudio\WhatsAppCloudApi\Support\Guard;
 
 /**
- * One button of a template definition. Combine them with {@see Buttons}.
+ * One button of a template definition, part of {@see Buttons}.
  */
 final readonly class Button
 {
@@ -131,8 +131,8 @@ final readonly class Button
     }
 
     /**
-     * Sends the code straight to your Android app with no tap. Meta requires you to accept
-     * its zero-tap terms: you must ensure users expect the code to be filled in for them.
+     * Sends the code straight to your Android app with no tap. It needs Meta's zero-tap terms
+     * accepted, which require users to expect the code to be filled in for them.
      *
      * @param  non-empty-list<SupportedApp>  $apps
      */
@@ -187,7 +187,7 @@ final readonly class Button
 
     /**
      * Opens the order chosen at send time, for order details and checkout templates. India's
-     * order details templates use the fixed "Review and Pay"; checkout buttons are "Buy now";
+     * order details templates use the fixed "Review and Pay". Checkout buttons are "Buy now".
      * Brazil's may name the payment, such as "Copy Pix code".
      */
     public static function orderDetails(string $text = 'Review and Pay'): self
@@ -196,8 +196,8 @@ final readonly class Button
     }
 
     /**
-     * Collects a payment in Brazil, under the type's fixed label. Give an example code, line
-     * or link for review, except for cards.
+     * Collects a payment in Brazil, under the type's fixed label. Review needs an example
+     * code, line or link, except for cards.
      */
     public static function paymentRequest(PaymentRequestType $type, ?string $example = null): self
     {

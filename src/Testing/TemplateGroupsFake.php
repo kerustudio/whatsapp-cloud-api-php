@@ -18,11 +18,7 @@ use KeruStudio\WhatsAppCloudApi\Support\Guard;
  */
 final class TemplateGroupsFake implements TemplateGroupsContract
 {
-    /**
-     * Groups by ID. PHP turns the numeric IDs into integer keys.
-     *
-     * @var array<array-key, array{name: string, description: ?string, templateIds: list<string>, createdAt: DateTimeImmutable, updatedAt: DateTimeImmutable}>
-     */
+    /** @var array<array-key, array{name: string, description: ?string, templateIds: list<string>, createdAt: DateTimeImmutable, updatedAt: DateTimeImmutable}> */
     private array $groups = [];
 
     private int $sequence = 0;

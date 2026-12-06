@@ -48,7 +48,7 @@ final readonly class Header implements Component
     }
 
     /**
-     * An image header. The handle is a sample uploaded with the Resumable Upload API; the
+     * An image header. The handle is a sample uploaded with the Resumable Upload API. The
      * image itself is chosen when sending.
      */
     public static function image(string $handle): self

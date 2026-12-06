@@ -56,7 +56,8 @@ final class Flow extends InteractiveMessage
     }
 
     /**
-     * Messages that name the flow break when the flow is renamed. Prefer {@see flowId()}.
+     * Messages that name the flow break when the flow is renamed, unlike those sent with {@see
+     * flowId()}.
      */
     public function flowName(string $name): self
     {

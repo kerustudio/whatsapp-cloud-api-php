@@ -25,7 +25,7 @@ enum PaymentRequestType: string
     }
 
     /**
-     * The field holding the method's code, line or link; cards have none.
+     * The field holding the method's code, line or link. Cards have none.
      */
     public function valueField(): ?string
     {

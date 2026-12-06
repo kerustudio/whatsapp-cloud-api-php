@@ -42,8 +42,8 @@ final class Webhook
     }
 
     /**
-     * Whether the X-Hub-Signature-256 header is Meta's HMAC of the raw request body.
-     * Check the body exactly as received, before any JSON decoding.
+     * Whether the X-Hub-Signature-256 header is Meta's HMAC of the raw request body, exactly
+     * as received, before any JSON decoding.
      */
     public static function hasValidSignature(string $payload, ?string $signature, #[SensitiveParameter] string $appSecret): bool
     {

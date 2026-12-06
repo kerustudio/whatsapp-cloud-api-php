@@ -13,15 +13,9 @@ use KeruStudio\WhatsAppCloudApi\Payments\PaymentStatus;
 
 /**
  * Updates an order sent in an {@see OrderDetailsMessage}. The order details page shows the
- * latest status sent this way, so send updates as these rather than as text.
- *
- *     OrderStatusMessage::to($customer)
- *         ->body('Your order is on its way.')
- *         ->reference('BM345A-12')
- *         ->status(OrderStatus::Shipped);
- *
- * Meta answers a move {@see OrderStatus::canBecome()} refuses with error 2046, and
- * cancelling a paid order with error 2047.
+ * latest status sent this way, and none sent as text. Meta answers a move
+ * {@see OrderStatus::canBecome()} refuses with error 2046, and cancelling a paid order with
+ * error 2047.
  *
  * @see https://developers.facebook.com/documentation/business-messaging/whatsapp/payments/payments-in/pg#step-6
  * @see https://developers.facebook.com/documentation/business-messaging/whatsapp/payments/payments-br/orders#order-status

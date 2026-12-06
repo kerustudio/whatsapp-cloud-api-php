@@ -17,9 +17,6 @@ final readonly class Buttons implements Component
 
     public const MAX_WITH_PAYMENT_REQUESTS = 3;
 
-    /**
-     * Per-type limits Meta documents.
-     */
     private const LIMITS = ['URL' => 2, 'PHONE_NUMBER' => 1, 'COPY_CODE' => 1, 'OTP' => 1, 'CATALOG' => 1, 'MPM' => 1, 'SPM' => 1, 'ORDER_DETAILS' => 1];
 
     /**

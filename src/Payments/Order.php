@@ -9,12 +9,8 @@ use KeruStudio\WhatsAppCloudApi\Exceptions\InvalidMessage;
 use KeruStudio\WhatsAppCloudApi\Messages\Support\Assert;
 
 /**
- * The items of an order and the charges on them. The subtotal and total are worked out
- * from the items, so they always add up the way Meta checks.
- *
- *     Order::of(new OrderItem('Bread', Amount::of(10000), retailerId: 'SKU-1'))
- *         ->tax(new Charge(Amount::of(1000), 'GST'))
- *         ->shipping(new Charge(Amount::of(1000)));
+ * The items of an order and the charges on them, such as tax and shipping. The subtotal and
+ * total are worked out from the items, so they always add up the way Meta checks.
  */
 final readonly class Order
 {
@@ -45,7 +41,7 @@ final readonly class Order
     }
 
     /**
-     * The order's tax; zero, which hides the tax line, until set.
+     * The order's tax. Until set, it is zero, which hides the tax line.
      */
     public function tax(Charge $tax): self
     {

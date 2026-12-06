@@ -9,11 +9,8 @@ use KeruStudio\WhatsAppCloudApi\Identity\Recipient;
 
 /**
  * Pins or unpins a message in a group your business administers. A group holds up to 3
- * pinned messages; pinning a fourth unpins the oldest. Meta confirms it with a `sent`
+ * pinned messages. Pinning a fourth unpins the oldest. Meta confirms it with a `sent`
  * status only.
- *
- *     Pin::to($group)->pin($messageId, days: 7);
- *     Pin::to($group)->unpin($messageId);
  *
  * @see https://developers.facebook.com/documentation/business-messaging/whatsapp/groups/groups-messaging#pin-and-unpin-group-message
  */

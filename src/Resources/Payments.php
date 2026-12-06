@@ -30,8 +30,7 @@ final readonly class Payments implements PaymentsContract
     ) {}
 
     /**
-     * The payment's status and attempts. Look it up after a payment webhook, before
-     * fulfilling the order.
+     * The payment's status and attempts.
      *
      * @throws UnexpectedResponse when Meta's answer holds no payment
      */

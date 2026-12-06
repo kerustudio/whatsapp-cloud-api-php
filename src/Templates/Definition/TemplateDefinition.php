@@ -13,14 +13,8 @@ use KeruStudio\WhatsAppCloudApi\Templates\ParameterFormat;
 use KeruStudio\WhatsAppCloudApi\Templates\TemplateCategory;
 
 /**
- * A template to submit for review. Builders are immutable.
- *
- *     TemplateDefinition::utility('order_confirmation', 'en_US')
- *         ->body(Body::text('Thanks, {{first_name}}! Order {{order_id}} is confirmed.', [
- *             'first_name' => 'Pablo',
- *             'order_id' => '860198-230332',
- *         ]))
- *         ->buttons(Button::url('Track order', 'https://example.com/orders/{{1}}', 'https://example.com/orders/860198'));
+ * A template to submit for review, with its components checked against Meta's rules for
+ * its category. Builders are immutable.
  *
  * @see https://developers.facebook.com/documentation/business-messaging/whatsapp/templates/overview
  */

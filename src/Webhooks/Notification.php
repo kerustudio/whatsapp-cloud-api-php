@@ -209,9 +209,10 @@ final readonly class Notification
     }
 
     /**
-     * Everything that happened, in the order Meta sent it: messages, their statuses and payment
-     * updates, call and group events, WhatsApp Business app updates and account events. Changes this package doesn't
-     * parse are left out. Read them with {@see changes()}.
+     * Everything that happened, in the order Meta sent it: messages, their statuses and
+     * payment updates, call and group events, WhatsApp Business app updates and account
+     * events. Changes this package doesn't parse are left out, and {@see changes()} holds
+     * them.
      *
      * @return list<Update>
      */

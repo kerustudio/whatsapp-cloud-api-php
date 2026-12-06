@@ -17,11 +17,7 @@ abstract class GraphException extends RuntimeException implements WhatsAppExcept
 {
     private const USERNAME_CHANGE_LIMIT_SUBCODE = 2655131;
 
-    /**
-     * Exception classes for the error codes worth handling on their own.
-     *
-     * @var array<int, class-string<self>>
-     */
+    /** @var array<int, class-string<self>> */
     private const CLASSES = [
         2 => ServiceUnavailable::class,
         4 => AppRateLimitExceeded::class,

@@ -9,11 +9,8 @@ use KeruStudio\WhatsAppCloudApi\Exceptions\InvalidRequest;
 use Stringable;
 
 /**
- * A dynamic value in Flow JSON: a reference to screen data or form input, or a nested
- * expression joining them with text.
- *
- *     Expression::form('first_name')                        // ${form.first_name}
- *     Expression::concat('Hello ', Expression::form('name')) // `'Hello ' ${form.name}`
+ * A dynamic value in Flow JSON: a reference to screen data or form input, such as
+ * `${form.first_name}`, or a nested expression joining them with text in backticks.
  *
  * @see https://developers.facebook.com/documentation/business-messaging/whatsapp/flows/guides/flowjson#dynamic-properties
  */

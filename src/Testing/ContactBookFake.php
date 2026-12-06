@@ -9,7 +9,7 @@ use KeruStudio\WhatsAppCloudApi\Exceptions\InvalidIdentifier;
 use KeruStudio\WhatsAppCloudApi\Identity\Bsuid;
 
 /**
- * A contact book in memory. Add entries with {@see add()}, as Meta would after a user
+ * A contact book in memory. Its entries come from {@see add()}, as Meta adds them after a user
  * messages you from their phone number.
  */
 final class ContactBookFake implements ContactBookContract

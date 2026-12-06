@@ -54,8 +54,8 @@ final readonly class Flows implements FlowsContract
     }
 
     /**
-     * A flow with its versions, endpoint and health. Give a phone number ID to check that the
-     * flow can be sent from that number.
+     * A flow with its versions, endpoint and health. With a phone number ID, the health check
+     * covers sending the flow from that number.
      */
     public function retrieve(string $flowId, ?string $healthForPhoneNumberId = null): FlowInfo
     {
@@ -140,8 +140,8 @@ final readonly class Flows implements FlowsContract
 
     /**
      * Replaces a flow's Flow JSON and returns the problems Meta found in it, if any. A
-     * published flow goes back to draft until published again; messages already sent keep
-     * the version they were sent with. Some older flows can't be edited: clone them instead.
+     * published flow goes back to draft until published again. Messages already sent keep the
+     * version they were sent with. Some older flows can't be edited, only cloned.
      *
      * @param  string|array<string, mixed>|JsonSerializable  $flowJson
      * @return list<FlowValidationError>

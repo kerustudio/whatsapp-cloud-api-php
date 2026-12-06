@@ -12,15 +12,7 @@ use KeruStudio\WhatsAppCloudApi\Webhooks\Update;
 /**
  * Sends each update to the first route whose filter matches it, in the order the routes
  * were added. Incoming messages no route matches go to the fallback. Handlers receive the
- * update and the filter's captured values; their exceptions are not caught.
- *
- *     $router = Router::make()
- *         ->on(Filter::text('menu')->direct(), fn (TextMessage $message) => …)
- *         ->on(Filter::matches('/^order\s+(?<number>A\d+)$/i'), fn (TextMessage $message, array $captures) => …)
- *         ->on(Filter::of(TemplateStatusUpdate::class), fn (TemplateStatusUpdate $update) => …)
- *         ->fallback(fn (IncomingMessage $message) => …);
- *
- *     $router->dispatch(Webhook::verifyAndParse($body, $signature, $appSecret));
+ * update and the filter's captured values. Their exceptions are not caught.
  */
 final readonly class Router
 {

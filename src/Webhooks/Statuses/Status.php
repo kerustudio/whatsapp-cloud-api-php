@@ -16,8 +16,8 @@ use KeruStudio\WhatsAppCloudApi\Webhooks\ContactProfile;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Update;
 
 /**
- * What happened to a message you sent: sent, delivered, read, played or failed. Match it to
- * the send by {@see $messageId}.
+ * What happened to a message you sent: sent, delivered, read, played or failed. {@see
+ * $messageId} is the ID the send returned.
  */
 final readonly class Status implements Update
 {

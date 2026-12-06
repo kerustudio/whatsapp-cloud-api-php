@@ -9,8 +9,8 @@ use KeruStudio\WhatsAppCloudApi\Media\Media;
 
 /**
  * The values for one card of a carousel template: its image, video or product, its body
- * variables and its buttons. Media carousels send as many cards as they were created with;
- * product carousels send up to 10.
+ * variables and its buttons. Media carousels send as many cards as they were created with.
+ * Product carousels send up to 10.
  */
 final class TemplateCard
 {

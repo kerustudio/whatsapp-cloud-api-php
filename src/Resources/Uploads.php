@@ -42,8 +42,8 @@ final readonly class Uploads implements UploadsContract
     }
 
     /**
-     * Opens an upload session for the file and returns its ID, `upload:<id>`. Keep it to
-     * resume an interrupted transfer.
+     * Opens an upload session for the file and returns its ID, `upload:<id>`, which also
+     * resumes an interrupted transfer.
      */
     public function start(MediaFile $file): string
     {

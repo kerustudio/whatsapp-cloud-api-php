@@ -15,7 +15,7 @@ use KeruStudio\WhatsAppCloudApi\Support\Guard;
 final class Value
 {
     /**
-     * Static text must be filled and within the limit; expressions are checked by Meta.
+     * Static text must be filled and within the limit. Meta checks expressions.
      */
     public static function text(string|Expression $value, int $limit, string $field): string|Expression
     {
@@ -23,7 +23,7 @@ final class Value
     }
 
     /**
-     * Static text must be filled; Meta documents no limit for it.
+     * Static text must be filled. Meta documents no limit for it.
      */
     public static function filled(string|Expression $value, string $field): string|Expression
     {

@@ -82,7 +82,7 @@ final readonly class FlowEvent implements ChangeValue, Update
     }
 
     /**
-     * The status before the change; null when the flow was just created.
+     * The status before the change, or null when the flow was just created.
      */
     public function oldStatus(): ?FlowStatus
     {

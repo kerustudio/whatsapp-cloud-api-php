@@ -66,7 +66,7 @@ final readonly class DatePicker implements Component
     }
 
     /**
-     * Asks your endpoint when the user picks a date; only data_exchange is supported.
+     * Asks your endpoint when the user picks a date. Only `data_exchange` is supported.
      */
     public function onSelect(Action $action): self
     {

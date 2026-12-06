@@ -9,8 +9,7 @@ use KeruStudio\WhatsAppCloudApi\Resources\Media;
 use KeruStudio\WhatsAppCloudApi\Support\Data;
 
 /**
- * Media a user sent. Pass it to {@see Media::download()} within 7 days; the hash is
- * checked on download.
+ * Media a user sent. {@see Media::download()} fetches it for 7 days and checks its hash.
  */
 final readonly class ReceivedMedia
 {

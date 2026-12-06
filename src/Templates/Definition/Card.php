@@ -9,8 +9,8 @@ use KeruStudio\WhatsAppCloudApi\Support\Guard;
 use KeruStudio\WhatsAppCloudApi\Templates\ParameterFormat;
 
 /**
- * One card of a carousel template: an image, video or product header, with optional body
- * text and buttons. Combine cards with {@see Carousel}.
+ * One card of a carousel template: an image, video or product header, with optional body text
+ * and buttons. Cards make up a {@see Carousel}.
  *
  * @see https://developers.facebook.com/documentation/business-messaging/whatsapp/templates/marketing-templates/media-card-carousel-templates
  * @see https://developers.facebook.com/documentation/business-messaging/whatsapp/catalogs/product-card-carousel-template-messages
@@ -56,7 +56,8 @@ final readonly class Card
     }
 
     /**
-     * Text of up to 160 characters under the header; give it on every card or none.
+     * Text of up to 160 characters under the header. Every card of a carousel has it, or none
+     * does.
      *
      * @param  array<array-key, string>  $examples
      */
@@ -68,7 +69,7 @@ final readonly class Card
     }
 
     /**
-     * Media cards take up to 2 quick reply, URL or phone number buttons; product cards take
+     * Media cards take up to 2 quick reply, URL or phone number buttons. Product cards take
      * one "View" ({@see Button::singleProduct()}) or URL button.
      */
     public function buttons(Button ...$buttons): self

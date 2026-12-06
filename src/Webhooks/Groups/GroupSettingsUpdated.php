@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace KeruStudio\WhatsAppCloudApi\Webhooks\Groups;
 
 /**
- * The answer to updating a group. Each setting succeeds or fails on its own; settings you
+ * The answer to updating a group. Each setting succeeds or fails on its own. Settings you
  * didn't change are null.
  */
 final class GroupSettingsUpdated extends GroupEvent

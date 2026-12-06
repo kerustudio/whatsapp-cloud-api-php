@@ -8,8 +8,8 @@ use KeruStudio\WhatsAppCloudApi\Exceptions\InvalidMessage;
 use KeruStudio\WhatsAppCloudApi\Messages\Support\Assert;
 
 /**
- * One-click payment with a card the business holds, in Brazil. The user confirms the last
- * four digits; the credential ID comes back in the confirmation webhook.
+ * One-click payment with a card the business holds, in Brazil. The user confirms the last four
+ * digits. The credential ID comes back in the confirmation webhook.
  *
  * @see https://developers.facebook.com/documentation/business-messaging/whatsapp/payments/payments-br/one-click-payments
  */

@@ -18,7 +18,9 @@ use KeruStudio\WhatsAppCloudApi\Transporters\Payload;
 
 /**
  * Blocks users from contacting the business phone number. Only users who messaged you in
- * the last 24 hours can be blocked, and the blocklist holds up to 64,000 users.
+ * the last 24 hours can be blocked, and the blocklist holds up to 64,000 users. When some
+ * users of a request fail (139100), Meta still reports the ones that succeeded, so the
+ * result is returned rather than thrown.
  *
  * @see https://developers.facebook.com/documentation/business-messaging/whatsapp/block-users
  */
@@ -26,10 +28,6 @@ final readonly class BlockedUsers implements BlockedUsersContract
 {
     public const MAX_USERS_PER_REQUEST = 1000;
 
-    /**
-     * Meta's code for a bulk request in which some users failed. The response still says
-     * which ones succeeded, so it is returned rather than thrown.
-     */
     private const PARTIAL_FAILURE = 139100;
 
     public function __construct(

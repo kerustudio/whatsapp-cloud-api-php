@@ -8,7 +8,7 @@ use KeruStudio\WhatsAppCloudApi\Exceptions\UnexpectedResponse;
 use KeruStudio\WhatsAppCloudApi\Support\Data;
 
 /**
- * A refund Meta passed to the gateway. Follow its progress in payment webhooks.
+ * A refund Meta passed to the gateway. Payment webhooks report its progress.
  */
 final readonly class RefundInfo
 {

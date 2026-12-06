@@ -11,13 +11,8 @@ use KeruStudio\WhatsAppCloudApi\Payments\OrderDetails;
 
 /**
  * Asks the user to pay an order, in India or Brazil. Without a header image, WhatsApp shows
- * the first product's image; an order given only as a total shows the amount instead.
- *
- *     OrderDetailsMessage::to($customer)
- *         ->body('Your order is ready to pay.')
- *         ->details(OrderDetails::india('BM345A-12', GoodsType::Physical, new UpiIntent('main'))->order($order));
- *
- * Follow up with an {@see OrderStatusMessage} as the order progresses.
+ * the first product's image. An order given only as a total shows the amount instead. An
+ * {@see OrderStatusMessage} updates the order as it progresses.
  *
  * @see https://developers.facebook.com/documentation/business-messaging/whatsapp/payments/payments-in/pg#step-1
  * @see https://developers.facebook.com/documentation/business-messaging/whatsapp/payments/payments-br/orders

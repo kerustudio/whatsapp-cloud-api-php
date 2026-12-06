@@ -13,7 +13,7 @@ use KeruStudio\WhatsAppCloudApi\Webhooks\Update;
 
 /**
  * Meta recategorised a template, or will in 24 hours. An impending change names the correct
- * category and when it applies; a completed one names the previous category.
+ * category and when it applies. A completed one names the previous category.
  */
 final readonly class TemplateCategoryUpdate implements ChangeValue, Update
 {

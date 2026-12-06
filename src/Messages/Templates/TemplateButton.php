@@ -51,7 +51,7 @@ final readonly class TemplateButton
 
     /**
      * Fills the variable at the end of a URL button. The value is percent-encoded, as Meta
-     * requires. Use {@see encodedUrl()} for a value that is encoded already.
+     * requires. {@see encodedUrl()} takes a value that is encoded already.
      */
     public static function url(int $index, string $value, ?string $name = null): self
     {
@@ -128,8 +128,8 @@ final readonly class TemplateButton
     }
 
     /**
-     * The "View catalog" button of a catalog template, optionally headed by a product's
-     * image; Meta uses the catalog's first product otherwise.
+     * The "View catalog" button of a catalog template, optionally headed by a product's image.
+     * Without one, Meta uses the catalog's first product.
      */
     public static function catalog(int $index = 0, ?string $thumbnailProductRetailerId = null): self
     {

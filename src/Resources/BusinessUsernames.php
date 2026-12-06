@@ -83,8 +83,9 @@ final readonly class BusinessUsernames implements BusinessUsernamesContract
     }
 
     /**
-     * Meta's rules: 3 to 35 of a-z, 0-9, period and underscore, with at least one letter;
-     * no period first, last or doubled; not starting with www. or ending with a domain.
+     * Meta's rules: 3 to 35 of a-z, 0-9, period and underscore, with at least one letter. No
+     * period may come first, last or twice in a row. It may not start with `www.` or end with
+     * a domain.
      */
     private function assertFormat(string $username): void
     {

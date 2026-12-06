@@ -11,8 +11,8 @@ use KeruStudio\WhatsAppCloudApi\Webhooks\Concerns\DedupesByContent;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Update;
 
 /**
- * A template's text or buttons were edited. Meta reports the header text, body, footer and
- * URL or phone number buttons; buttons stay as sent.
+ * A template's text or buttons were edited. Meta reports the header text, body, footer and URL
+ * or phone number buttons. Buttons stay as sent.
  */
 final readonly class TemplateComponentsUpdate implements ChangeValue, Update
 {

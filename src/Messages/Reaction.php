@@ -13,8 +13,8 @@ final class Reaction extends Message
     private ?string $emoji = null;
 
     /**
-     * Reacts to a message the user sent, up to 30 days old. Use {@see remove()} to take a
-     * reaction back.
+     * Reacts to a message the user sent, up to 30 days old. {@see remove()} takes a reaction
+     * back.
      */
     public function react(string $messageId, string $emoji): self
     {

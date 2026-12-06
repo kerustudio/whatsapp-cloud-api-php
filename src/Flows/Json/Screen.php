@@ -14,16 +14,8 @@ use KeruStudio\WhatsAppCloudApi\Flows\Json\Components\OptIn;
 use KeruStudio\WhatsAppCloudApi\Support\Guard;
 
 /**
- * One page of a flow:
- *
- *     Screen::make('BOOKING')
- *         ->title('Book a massage')
- *         ->data('services', [['id' => 'swedish', 'title' => 'Swedish']])
- *         ->add(
- *             Dropdown::make('service', 'Service', Expression::data('services')),
- *             Footer::make('Book', Action::complete(['service' => Expression::form('service')])),
- *         )
- *         ->terminal();
+ * One page of a flow, with its title, data, components and whether it ends the flow. A
+ * screen shows at most 1 footer, 2 embedded links, 5 opt-ins and 3 images.
  *
  * @see https://developers.facebook.com/documentation/business-messaging/whatsapp/flows/guides/flowjson#screens
  */
@@ -31,9 +23,6 @@ final readonly class Screen implements JsonSerializable
 {
     public const MAX_COMPONENTS = 50;
 
-    /**
-     * How many of each component one screen shows at most.
-     */
     public const MAX_PER_SCREEN = [Footer::TYPE => 1, EmbeddedLink::TYPE => 2, OptIn::TYPE => 5, Image::TYPE => 3];
 
     /**
@@ -81,8 +70,8 @@ final readonly class Screen implements JsonSerializable
     }
 
     /**
-     * Makes the flow end here. Pass `success: false` when ending here is not a good
-     * outcome, such as a booking that couldn't be made. A terminal screen needs a footer.
+     * Makes the flow end here. `success: false` marks ending here as not a good outcome, such
+     * as a booking that couldn't be made. A terminal screen needs a footer.
      */
     public function terminal(bool $success = true): self
     {

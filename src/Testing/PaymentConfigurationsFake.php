@@ -10,8 +10,8 @@ use KeruStudio\WhatsAppCloudApi\Responses\Payments\OAuthLink;
 use KeruStudio\WhatsAppCloudApi\Responses\Payments\PaymentConfiguration;
 
 /**
- * Keeps configurations in memory. Gateway configurations start as needing connection,
- * UPI handles as active; {@see activate()} stands in for the merchant finishing the link.
+ * Keeps configurations in memory. Gateway configurations start as needing connection, and UPI
+ * handles as active. {@see activate()} stands in for the merchant finishing the link.
  */
 final class PaymentConfigurationsFake implements PaymentConfigurationsContract
 {

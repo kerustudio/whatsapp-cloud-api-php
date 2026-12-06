@@ -8,15 +8,13 @@ use InvalidArgumentException;
 
 /**
  * One Graph API request: a method, a path below the API version, and its query, JSON body,
- * multipart form or raw bytes.
+ * multipart form or raw bytes. Resumable Upload API requests use Meta's `OAuth`
+ * authorization scheme.
  */
 final readonly class Payload
 {
     public const BEARER = 'Bearer';
 
-    /**
-     * The scheme Meta's Resumable Upload API documents for its `upload:` endpoints.
-     */
     public const OAUTH = 'OAuth';
 
     /**

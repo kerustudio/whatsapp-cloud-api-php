@@ -21,8 +21,8 @@ use KeruStudio\WhatsAppCloudApi\Webhooks\Templates\TemplateQualityUpdate;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Templates\TemplateStatusUpdate;
 
 /**
- * One change in a webhook, named by the field you subscribed to. Fields this package knows
- * are parsed into a {@see ChangeValue}; every change keeps its value as Meta sent it.
+ * One change in a webhook, named by the field you subscribed to. Fields this package knows are
+ * parsed into a {@see ChangeValue}. Every change keeps its value as Meta sent it.
  */
 final readonly class Change
 {

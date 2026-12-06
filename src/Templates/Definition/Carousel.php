@@ -8,8 +8,8 @@ use KeruStudio\WhatsAppCloudApi\Exceptions\InvalidRequest;
 use KeruStudio\WhatsAppCloudApi\Templates\ParameterFormat;
 
 /**
- * The cards of a carousel template, all built alike. Media carousels define exactly the
- * cards they send, 2 to 10; product carousels define two cards and send up to 10.
+ * The cards of a carousel template, all built alike. Media carousels define exactly the cards
+ * they send, 2 to 10. Product carousels define two cards and send up to 10.
  */
 final readonly class Carousel implements Component
 {

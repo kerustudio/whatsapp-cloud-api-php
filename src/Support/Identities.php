@@ -15,7 +15,8 @@ use KeruStudio\WhatsAppCloudApi\Identity\User;
 final class Identities
 {
     /**
-     * A user from webhook fields, ignoring any that are malformed; null when none is usable.
+     * A user from webhook fields, ignoring any that are malformed, or null when none is
+     * usable.
      */
     public static function user(
         ?string $phone,

@@ -57,7 +57,7 @@ final readonly class PaymentConfiguration
 
     /**
      * Whether the configuration has the status, such as {@see NEEDS_TESTING}. Meta writes
-     * statuses as `Needs_Testing` and as `Needs Testing`; both match.
+     * statuses as `Needs_Testing` and as `Needs Testing`, and both match.
      */
     public function is(string $status): bool
     {

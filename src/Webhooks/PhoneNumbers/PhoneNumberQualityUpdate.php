@@ -11,9 +11,9 @@ use KeruStudio\WhatsAppCloudApi\Webhooks\Concerns\DedupesByContent;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Update;
 
 /**
- * A phone number's messaging limit or throughput changed. Read the business portfolio's
- * limit from {@see $maxDailyConversations}: Meta is removing `current_limit` and
- * `old_limit`, kept here while they are sent.
+ * A phone number's messaging limit or throughput changed. {@see $maxDailyConversations} holds
+ * the business portfolio's limit. Meta is removing `current_limit` and `old_limit`, which are
+ * kept while they are sent.
  */
 final readonly class PhoneNumberQualityUpdate implements ChangeValue, Update
 {

@@ -14,9 +14,9 @@ use KeruStudio\WhatsAppCloudApi\Messages\Templates\TemplateCard;
 
 /**
  * An approved message template, the only message you can send outside the 24-hour customer
- * service window. Give values only for the template's variables.
+ * service window. It holds values only for the template's variables.
  *
- * Groups accept text and media templates; Meta rejects other templates sent to a group.
+ * Groups accept text and media templates. Meta rejects other templates sent to a group.
  *
  * @see https://developers.facebook.com/documentation/business-messaging/whatsapp/templates/overview
  */
@@ -79,7 +79,8 @@ final class Template extends Message implements SendableToGroup
 
     /**
      * Values for the body's variables: a list for `{{1}}`, `{{2}}`…, or names as keys for
-     * named parameters. Strings and numbers become text; pass a {@see Parameter} for others.
+     * named parameters. Strings and numbers become text, and a {@see Parameter} gives any
+     * other type.
      *
      * @param  array<array-key, Parameter|string|int|float>  $values
      */

@@ -10,14 +10,7 @@ use KeruStudio\WhatsAppCloudApi\Messages\Support\Assert;
 
 /**
  * Up to 30 products from your catalog in sections, which the user can browse, add to a
- * cart and order. Only within a conversation the user started.
- *
- *     ProductList::to($customer)
- *         ->header('Massage oils')
- *         ->body('Our best sellers')
- *         ->catalog('1537035643838784')
- *         ->section('Relaxing', 'lavender-100', 'chamomile-100')
- *         ->section('Warming', 'ginger-100');
+ * cart and order. It can only be sent within a conversation the user started.
  *
  * @see https://developers.facebook.com/documentation/business-messaging/whatsapp/catalogs/multi-product-messages
  */

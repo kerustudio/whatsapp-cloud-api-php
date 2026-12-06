@@ -14,7 +14,7 @@ use KeruStudio\WhatsAppCloudApi\Transporters\Payload;
 /**
  * Meta's contact book, which keeps the phone number of every user your business portfolio
  * talks to, so webhooks carry it even for users with a username. Entries are keyed by the
- * BSUID; parent BSUIDs are not accepted.
+ * BSUID. Parent BSUIDs are not accepted.
  *
  * @see https://developers.facebook.com/documentation/business-messaging/whatsapp/business-scoped-user-ids#contact-book
  */

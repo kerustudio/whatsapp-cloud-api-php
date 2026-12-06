@@ -14,7 +14,7 @@ use KeruStudio\WhatsAppCloudApi\Support\Identities;
 
 /**
  * A group's details. Participants are identified by BSUID, and by phone number and username
- * when Meta has them; your business is not among them.
+ * when Meta has them. Your business is not among them.
  */
 final readonly class GroupInfo
 {

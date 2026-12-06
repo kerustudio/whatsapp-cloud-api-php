@@ -18,11 +18,15 @@ use KeruStudio\WhatsAppCloudApi\Transporters\Multipart;
 use KeruStudio\WhatsAppCloudApi\Transporters\Payload;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Messages\ReceivedMedia;
 
+/**
+ * Media uploaded to or received by the phone number: upload, lookup, deletion and download.
+ * Downloads come only from the hosts Meta serves media from, so the access token is never
+ * sent anywhere else.
+ *
+ * @see https://developers.facebook.com/documentation/business-messaging/whatsapp/business-phone-numbers/media
+ */
 final readonly class Media implements MediaContract
 {
-    /**
-     * Hosts Meta serves media from. The access token is never sent anywhere else.
-     */
     private const VOICEMAIL_ANNOUNCEMENT = 'call_voicemail_announcement';
 
     private const TRUSTED_HOSTS = ['fbsbx.com', 'facebook.com', 'fbcdn.net', 'whatsapp.net'];

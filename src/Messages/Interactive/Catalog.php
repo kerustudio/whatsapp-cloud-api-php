@@ -19,8 +19,8 @@ final class Catalog extends InteractiveMessage
     private ?string $thumbnailProductId = null;
 
     /**
-     * The product whose image heads the message; Meta uses the catalog's first product
-     * otherwise.
+     * The product whose image heads the message. Without one, Meta uses the catalog's first
+     * product.
      *
      * @param  string  $productRetailerId  the product's SKU, "Content ID" in Commerce Manager
      */

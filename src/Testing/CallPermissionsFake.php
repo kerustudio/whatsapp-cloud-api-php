@@ -14,8 +14,8 @@ use KeruStudio\WhatsAppCloudApi\Responses\Calling\CallAction;
 use KeruStudio\WhatsAppCloudApi\Responses\Calling\CallPermissionInfo;
 
 /**
- * Holds the permissions a test grants. Users start without permission; the business may
- * then ask, and may call once permission is granted.
+ * Holds the permissions a test grants. Users start without permission. The business may then
+ * ask, and may call once permission is granted.
  */
 final class CallPermissionsFake implements CallPermissionsContract
 {

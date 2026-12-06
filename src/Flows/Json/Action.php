@@ -44,8 +44,8 @@ final readonly class Action implements JsonSerializable
     }
 
     /**
-     * Ends the flow and sends the payload, with the flow token, to your webhook. Keep it to
-     * what the user entered.
+     * Ends the flow and sends the payload, with the flow token, to your webhook as the reply's
+     * `response_json`.
      *
      * @param  array<string, mixed>  $payload
      */

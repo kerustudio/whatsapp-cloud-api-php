@@ -27,11 +27,7 @@ use KeruStudio\WhatsAppCloudApi\Support\Guard;
  */
 final class FlowsFake implements FlowsContract
 {
-    /**
-     * Flows by ID. PHP turns the numeric IDs into integer keys.
-     *
-     * @var array<array-key, array{name: string, status: FlowStatus, categories: list<string>, json: ?string, endpoint: ?string}>
-     */
+    /** @var array<array-key, array{name: string, status: FlowStatus, categories: list<string>, json: ?string, endpoint: ?string}> */
     private array $flows = [];
 
     private int $sequence = 0;

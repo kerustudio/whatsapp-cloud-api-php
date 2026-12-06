@@ -9,8 +9,8 @@ use KeruStudio\WhatsAppCloudApi\Messages\Interactive\Concerns\HasFooter;
 use KeruStudio\WhatsAppCloudApi\Messages\Support\Assert;
 
 /**
- * One product from your catalog, which the user can view and add to a cart. Only within a
- * conversation the user started; body text is optional.
+ * One product from your catalog, which the user can view and add to a cart. It can only be
+ * sent within a conversation the user started. Body text is optional.
  *
  * @see https://developers.facebook.com/documentation/business-messaging/whatsapp/catalogs/single-product-messages
  */

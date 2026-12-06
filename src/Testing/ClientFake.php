@@ -16,12 +16,8 @@ use PHPUnit\Framework\Assert;
 use Throwable;
 
 /**
- * A client for tests: nothing leaves the process, and assertions check what was sent.
- * Type-hint {@see ClientContract} in your code so the fake can stand in for the real client.
- *
- *     $whatsapp = new ClientFake;
- *     (new OrderNotifier($whatsapp))->shipped($order);
- *     $whatsapp->assertSent(Template::class, fn (Template $message) => ...);
+ * A client for tests: nothing leaves the process, and assertions check what was sent. It
+ * implements {@see ClientContract}, so it stands in for the real client.
  */
 final readonly class ClientFake implements ClientContract
 {

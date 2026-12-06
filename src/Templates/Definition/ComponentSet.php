@@ -109,9 +109,9 @@ final readonly class ComponentSet
     }
 
     /**
-     * Single-product templates pair a product header with a "View" button and keep their
-     * body to 160 characters; multi-product templates need a text header; carousels sit
-     * alone with the body; call permission requests take no other interactive component.
+     * Single-product templates pair a product header with a "View" button and keep their body
+     * to 160 characters. Multi-product templates need a text header. Carousels sit alone with
+     * the body. Call permission requests take no other interactive component.
      *
      * @param  array<string, Component>  $components  by type
      */

@@ -10,7 +10,7 @@ use KeruStudio\WhatsAppCloudApi\Messages\Support\Assert;
 
 /**
  * A contact card. Only the formatted name is required. A phone with a WhatsApp ID shows
- * Message and Save buttons; without one, WhatsApp offers to invite the contact.
+ * Message and Save buttons. Without one, WhatsApp offers to invite the contact.
  */
 final class Contact
 {
