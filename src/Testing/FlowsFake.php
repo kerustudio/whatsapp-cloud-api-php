@@ -108,19 +108,21 @@ final class FlowsFake implements FlowsContract
             throw InvalidRequest::invalid('flow update', 'changes nothing');
         }
 
-        $this->edit($flowId);
+        $flow = $this->editable($flowId);
 
         if ($name !== null) {
-            $this->flows[$flowId]['name'] = Guard::filled($name, 'flow name');
+            $flow['name'] = Guard::filled($name, 'flow name');
         }
 
         if ($categories !== null) {
-            $this->flows[$flowId]['categories'] = $this->categoryValues($categories);
+            $flow['categories'] = $this->categoryValues($categories);
         }
 
         if ($endpointUri !== null) {
-            $this->flows[$flowId]['endpoint'] = $endpointUri;
+            $flow['endpoint'] = $endpointUri;
         }
+
+        $this->flows[$flowId] = $flow;
     }
 
     /**
@@ -128,8 +130,7 @@ final class FlowsFake implements FlowsContract
      */
     public function updateJson(string $flowId, string|array|JsonSerializable $flowJson): array
     {
-        $this->edit($flowId);
-        $this->flows[$flowId]['json'] = FlowJson::encode($flowJson);
+        $this->flows[$flowId] = ['json' => FlowJson::encode($flowJson)] + $this->editable($flowId);
 
         return [];
     }
@@ -227,13 +228,20 @@ final class FlowsFake implements FlowsContract
     /**
      * Editing a published flow returns it to draft, as Meta does.
      */
-    private function edit(string $flowId): void
+    /**
+     * The flow as an edit leaves it: back in draft. Deprecated flows can't be edited.
+     *
+     * @return array{name: string, status: FlowStatus, categories: list<string>, json: ?string, endpoint: ?string}
+     */
+    private function editable(string $flowId): array
     {
-        if ($this->find($flowId)['status'] === FlowStatus::Deprecated) {
+        $flow = $this->find($flowId);
+
+        if ($flow['status'] === FlowStatus::Deprecated) {
             throw FakeErrors::invalidParameter("Deprecated flows can't be edited: cannot update flow {$flowId}.");
         }
 
-        $this->flows[$flowId]['status'] = FlowStatus::Draft;
+        return ['status' => FlowStatus::Draft] + $flow;
     }
 
     private function draft(string $flowId, string $action): void
