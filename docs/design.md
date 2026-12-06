@@ -444,3 +444,9 @@ pub fn routes(whatsapp: &mut WhatsAppRouter) {
   `RazorPay` in a sample, so `PaymentConfiguration::is()` matches statuses either way and
   provider names are kept as sent. The data endpoint field is sent as `data_endpoint_url`,
   as in the sample, not `data-endpoint-url` from the table.
+- Flow lifecycle readings: published flows can be edited (metadata or Flow JSON), which
+  returns them to draft, as the lifecycle guide and the changelog say; the older "once
+  published, flows can no longer be updated" line elsewhere is outdated. Only deprecated
+  flows are refused by the fake; whether throttled or blocked flows can be edited isn't
+  documented, so that is left to Meta. Older flows that don't support editing are rejected
+  by Meta, not checked here.

@@ -106,7 +106,8 @@ final readonly class Flows implements FlowsContract
 
     /**
      * Changes a flow's name, categories, endpoint or connected Meta app. Flows with an
-     * endpoint need an app connected.
+     * endpoint need an app connected. A published flow goes back to draft until published
+     * again.
      *
      * @param  list<FlowCategory>|null  $categories  at least one when given
      */
@@ -138,7 +139,9 @@ final readonly class Flows implements FlowsContract
     }
 
     /**
-     * Replaces a draft flow's Flow JSON and returns the problems Meta found in it, if any.
+     * Replaces a flow's Flow JSON and returns the problems Meta found in it, if any. A
+     * published flow goes back to draft until published again; messages already sent keep
+     * the version they were sent with. Some older flows can't be edited: clone them instead.
      *
      * @param  string|array<string, mixed>|JsonSerializable  $flowJson
      * @return list<FlowValidationError>
@@ -178,8 +181,8 @@ final readonly class Flows implements FlowsContract
     }
 
     /**
-     * Publishes a flow once its validation errors and Meta's publishing checks pass. A
-     * published flow can no longer be changed or deleted.
+     * Publishes a draft flow once its validation errors and Meta's publishing checks pass. A
+     * published flow can't be deleted, only edited or deprecated.
      */
     public function publish(string $flowId): void
     {

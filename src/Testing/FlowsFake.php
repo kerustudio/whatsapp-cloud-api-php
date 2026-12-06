@@ -20,7 +20,8 @@ use KeruStudio\WhatsAppCloudApi\Responses\Page;
 use KeruStudio\WhatsAppCloudApi\Support\Guard;
 
 /**
- * Keeps flows in memory and follows Meta's lifecycle: only drafts change or get deleted,
+ * Keeps flows in memory and follows Meta's lifecycle: editing a published flow returns it
+ * to draft, deprecated flows can't be edited, only drafts are published or deleted,
  * publishing needs a Flow JSON, and only published flows can be deprecated. Flow JSON is
  * checked to be a JSON object but never validated as Meta would, so it reports no errors.
  */
@@ -103,11 +104,11 @@ final class FlowsFake implements FlowsContract
      */
     public function update(string $flowId, ?string $name = null, ?array $categories = null, ?string $endpointUri = null, ?string $applicationId = null): void
     {
-        $this->draft($flowId, 'update');
-
         if ($name === null && $categories === null && $endpointUri === null && $applicationId === null) {
             throw InvalidRequest::invalid('flow update', 'changes nothing');
         }
+
+        $this->edit($flowId);
 
         if ($name !== null) {
             $this->flows[$flowId]['name'] = Guard::filled($name, 'flow name');
@@ -127,7 +128,7 @@ final class FlowsFake implements FlowsContract
      */
     public function updateJson(string $flowId, string|array|JsonSerializable $flowJson): array
     {
-        $this->draft($flowId, 'update the Flow JSON of');
+        $this->edit($flowId);
         $this->flows[$flowId]['json'] = FlowJson::encode($flowJson);
 
         return [];
@@ -221,6 +222,18 @@ final class FlowsFake implements FlowsContract
         }
 
         return array_map(static fn (FlowCategory $category): string => $category->value, $categories);
+    }
+
+    /**
+     * Editing a published flow returns it to draft, as Meta does.
+     */
+    private function edit(string $flowId): void
+    {
+        if ($this->find($flowId)['status'] === FlowStatus::Deprecated) {
+            throw FakeErrors::invalidParameter("Deprecated flows can't be edited: cannot update flow {$flowId}.");
+        }
+
+        $this->flows[$flowId]['status'] = FlowStatus::Draft;
     }
 
     private function draft(string $flowId, string $action): void

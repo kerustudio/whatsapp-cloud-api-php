@@ -214,10 +214,18 @@ it('fakes the flow lifecycle with Meta\'s rules', function (): void {
 
     expect($flows->retrieve($id)->status())->toBe(FlowStatus::Published)
         ->and($flows->retrieve($id)->name)->toBe('Join us')
-        ->and(fn () => $flows->delete($id))->toThrow(GraphException::class, 'Only draft')
-        ->and(fn (): array => $flows->updateJson($id, FLOW_JSON))->toThrow(GraphException::class, 'Only draft');
+        ->and(fn () => $flows->delete($id))->toThrow(GraphException::class, 'Only draft');
 
+    $flows->updateJson($id, FLOW_JSON);
+
+    expect($flows->retrieve($id)->status())->toBe(FlowStatus::Draft);
+
+    $flows->publish($id);
     $flows->deprecate($id);
+
+    expect(fn (): array => $flows->updateJson($id, FLOW_JSON))->toThrow(GraphException::class, "Deprecated flows can't be edited")
+        ->and(fn () => $flows->update($id, name: 'Again'))->toThrow(GraphException::class, "Deprecated flows can't be edited");
+
     $draft = $flows->create('Draft', [FlowCategory::Other], cloneFlowId: $id)->id;
 
     expect($flows->retrieve($id)->status())->toBe(FlowStatus::Deprecated)
