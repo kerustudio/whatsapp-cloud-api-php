@@ -18,6 +18,7 @@ use KeruStudio\WhatsAppCloudApi\Resources\CommerceSettings;
 use KeruStudio\WhatsAppCloudApi\Resources\ContactBook;
 use KeruStudio\WhatsAppCloudApi\Resources\Flows;
 use KeruStudio\WhatsAppCloudApi\Resources\Groups;
+use KeruStudio\WhatsAppCloudApi\Resources\MarketingMessages;
 use KeruStudio\WhatsAppCloudApi\Resources\Media;
 use KeruStudio\WhatsAppCloudApi\Resources\Messages;
 use KeruStudio\WhatsAppCloudApi\Resources\PaymentConfigurations;
@@ -65,6 +66,15 @@ final readonly class Client implements ClientContract
     public function contactBook(): ContactBook
     {
         return new ContactBook($this->transporter, $this->phoneNumberId);
+    }
+
+    /**
+     * Marketing templates sent from the client's phone number. Its account settings need the
+     * WhatsApp Business Account ID.
+     */
+    public function marketingMessages(): MarketingMessages
+    {
+        return new MarketingMessages($this->transporter, $this->phoneNumberId, $this->businessAccountId);
     }
 
     /**

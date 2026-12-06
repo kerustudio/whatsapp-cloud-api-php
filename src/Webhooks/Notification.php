@@ -19,6 +19,8 @@ use KeruStudio\WhatsAppCloudApi\Webhooks\BusinessApp\MessageEcho;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Calls\CallEvent;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Flows\FlowEvent;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Groups\GroupEvent;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Marketing\LandingPageView;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Marketing\LinkClick;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Marketing\UserPreferenceUpdate;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Messages\IncomingMessage;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Partners\PartnerSolutionUpdate;
@@ -99,6 +101,24 @@ final readonly class Notification
     public function payments(): array
     {
         return $this->collect(MessagesValue::class, static fn (MessagesValue $value): array => $value->payments);
+    }
+
+    /**
+     * Taps on marketing messages sent through the Marketing Messages API.
+     *
+     * @return list<LinkClick>
+     */
+    public function linkClicks(): array
+    {
+        return $this->collect(MessagesValue::class, static fn (MessagesValue $value): array => $value->linkClicks);
+    }
+
+    /**
+     * @return list<LandingPageView>
+     */
+    public function landingPageViews(): array
+    {
+        return $this->collect(MessagesValue::class, static fn (MessagesValue $value): array => $value->landingPageViews);
     }
 
     /**

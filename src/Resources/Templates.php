@@ -8,6 +8,7 @@ use KeruStudio\WhatsAppCloudApi\Contracts\Resources\TemplatesContract;
 use KeruStudio\WhatsAppCloudApi\Contracts\TransporterContract;
 use KeruStudio\WhatsAppCloudApi\Exceptions\InvalidRequest;
 use KeruStudio\WhatsAppCloudApi\Exceptions\UnexpectedResponse;
+use KeruStudio\WhatsAppCloudApi\Responses\MarketingMessages\TemplateOptimization;
 use KeruStudio\WhatsAppCloudApi\Responses\Page;
 use KeruStudio\WhatsAppCloudApi\Responses\Templates\LibraryTemplateInfo;
 use KeruStudio\WhatsAppCloudApi\Responses\Templates\TemplateBatchResult;
@@ -67,6 +68,15 @@ final readonly class Templates implements TemplatesContract
         $data = $this->transporter->request(Payload::get($this->path(), $query));
 
         return Page::from($data, Data::objects($data, 'data'), TemplateInfo::from(...));
+    }
+
+    /**
+     * The template's automatic creative optimizations and max price, from the Marketing
+     * Messages API.
+     */
+    public function optimization(string $templateId): TemplateOptimization
+    {
+        return TemplateOptimization::from($this->transporter->request(Payload::get(Guard::filled($templateId, 'template ID'), ['fields' => TemplateOptimization::FIELDS])));
     }
 
     public function retrieve(string $templateId): TemplateInfo

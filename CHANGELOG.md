@@ -28,6 +28,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Calling: call settings (hours, holidays, icons, callback permission, permission mode, codecs, voicemail and SIP), placing, pre-accepting, accepting, rejecting and ending calls with recording and transcription, the `calls` webhook events, call button messages and template buttons, `wa.me/call` links, transcripts, voicemail announcements and calling exceptions.
 - Payments in India and Brazil: orders with computed totals, every payment method Meta documents, payment lookups and refunds in India, and payment configurations.
 - Analytics: messages, pricing with volume tiers, calls, templates and template groups with clicks, costs and conversions, and groups; confirming template analytics.
+- The Marketing Messages API: sending marketing templates with a product policy, activity sharing and a bid multiplier; account settings and turning marketing templates off on Cloud API; automatic creative optimizations per template or account; template max prices with country multipliers; reach estimates; and link click and landing page view webhooks.
 - Typed exceptions for the Graph API errors worth handling on their own, and webhook errors convertible to the same exceptions.
 - A `Retryable` marker on the errors a later retry can get past: rate limits, throughput, temporary outages and network failures.
 - `Testing\ClientFake` with assertions, and a fake for every resource that follows Meta's rules.

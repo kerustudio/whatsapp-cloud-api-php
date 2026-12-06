@@ -1,0 +1,30 @@
+{
+  "object": "whatsapp_business_account",
+  "entry": [
+    {
+      "id": "102290129340398",
+      "changes": [
+        {
+          "value": {
+            "messaging_product": "whatsapp",
+            "metadata": {
+              "display_phone_number": "15550783881",
+              "phone_number_id": "106540352242922"
+            },
+            "user_actions": [
+              {
+                "action_type": "landing_page_view",
+                "timestamp": "1739321031",
+                "marketing_messages_link_click_data": {
+                  "tracking_token": "example_token",
+                  "click_id": "click_id"
+                }
+              }
+            ]
+          },
+          "field": "messages"
+        }
+      ]
+    }
+  ]
+}

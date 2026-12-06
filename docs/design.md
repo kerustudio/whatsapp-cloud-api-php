@@ -510,3 +510,17 @@ pub fn routes(whatsapp: &mut WhatsAppRouter) {
   but its sample sends milliseconds, so seconds are sent. Template groups have no documented
   list endpoint, so none is offered. Click tracking is turned off with the template's current
   category, as the analytics page requires.
+- Marketing Messages readings: creative optimizations are set per template
+  (`degrees_of_freedom_spec` on create and edit) or per account, never per message, so they
+  live on `TemplateDefinition`, `TemplateUpdate` and `updateCreativeFeatures()` rather than on
+  `send()`. Meta reads them back in two shapes: templates list `{key, value: {enroll_status}}`
+  with uppercase keys, while accounts nest one lowercase map in `data[].creative_features_spec[]`.
+  Both are read. Max prices are written with `optimization_spec`, which replaced `bid_spec` on
+  templates (accepted until July 31, 2026). The per-message multiplier is still documented
+  under `bid_spec.per_message_bid_multiplier`, so that is sent. Its placeholder is quoted but
+  typed Float, so a number is sent. Country multipliers are written as a map but read as a key
+  and value list. An empty map removes them, so it is sent as `{}`. Only `ELIGIBLE` and
+  `ONBOARDED` onboarding statuses are documented, so the status stays a string, and the
+  deprecated `marketing_messages_lite_api_status` is not used. The paused features stay as
+  enum cases, since the spec still accepts them. Template optimizations are read with
+  `templates()->optimization()` and kept out of the default template fields.

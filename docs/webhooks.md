@@ -244,7 +244,9 @@ foreach ($notification->statuses() as $status) {
 
 `status()` returns the `MessageStatus`, or null for a status Meta added after this release;
 `value` always holds Meta's spelling. `recipient` is the user, `group` the group for group
-messages, and `pricing` and `conversation` say how the message is billed. Each error in
+messages, and `pricing` and `conversation` say how the message is billed. Marketing
+Messages API taps and landing page views come as `linkClicks()` and `landingPageViews()`, as
+[the Marketing Messages guide](marketing-messages.md#clicks-and-landing-page-views) shows. Each error in
 `errors` turns into the exception the same error would throw when sending with
 `toException()`.
 

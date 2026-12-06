@@ -111,6 +111,7 @@ would do for you:
 | `phoneNumbers()` | `add($id, $displayPhoneNumber, $verifiedName)` |
 | `uploads()` | `assertUploaded()` |
 | `analytics()` | `add(...$dataPoints)`, `templateAnalyticsConfirmed()` |
+| `marketingMessages()` | `sent()`, `setOnboardingStatus($status)`, `setReachEstimate($estimate)`. Accounts start onboarded. |
 
 ```php
 use KeruStudio\WhatsAppCloudApi\Templates\Definition\Body;

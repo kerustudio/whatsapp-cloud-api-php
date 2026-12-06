@@ -37,6 +37,8 @@ $whatsapp->messages()->send(Text::to('+16505551234')->body('Your table for 4 is 
   lookups, refunds, payment templates and payment configurations.
 - **Analytics**: messages, spend with volume tiers, calls, templates, template groups and
   groups.
+- **Marketing Messages API**: optimized marketing sends, creative optimizations, max prices,
+  reach estimates, and click and landing page webhooks.
 - **Testing**: a `ClientFake` with assertions, so your own tests never call Meta.
 
 It talks to Graph API **v27.0** unless you choose another version.
@@ -190,6 +192,8 @@ router, read the parts directly: `$notification->messages()`,
   recording, voicemail and call webhooks
 - [Payments](docs/payments.md): orders in India and Brazil, refunds and configurations
 - [Analytics](docs/analytics.md): messages, pricing, calls, templates and groups
+- [Marketing Messages API](docs/marketing-messages.md): sending, creative optimizations,
+  max prices and click tracking
 - [Testing with fakes](docs/testing.md)
 - [Errors and exceptions](docs/errors.md)
 - [Client setup and API versions](docs/configuration.md)

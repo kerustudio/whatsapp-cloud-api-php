@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace KeruStudio\WhatsAppCloudApi\Templates\Definition;
 
 use KeruStudio\WhatsAppCloudApi\Exceptions\InvalidRequest;
+use KeruStudio\WhatsAppCloudApi\MarketingMessages\CreativeFeatures;
+use KeruStudio\WhatsAppCloudApi\MarketingMessages\MaxPrice;
 use KeruStudio\WhatsAppCloudApi\Support\Guard;
 use KeruStudio\WhatsAppCloudApi\Templates\Definition\Concerns\BuildsComponents;
 use KeruStudio\WhatsAppCloudApi\Templates\ParameterFormat;
@@ -33,6 +35,10 @@ final class TemplateDefinition
     private bool $allowCategoryChange = false;
 
     private bool $linkTracking = true;
+
+    private ?CreativeFeatures $creativeFeatures = null;
+
+    private ?MaxPrice $maxPrice = null;
 
     private function __construct(
         public readonly string $name,
@@ -126,6 +132,38 @@ final class TemplateDefinition
     }
 
     /**
+     * Opts the marketing template in to or out of automatic creative optimizations, which all
+     * start on for a new template.
+     *
+     * @see https://developers.facebook.com/documentation/business-messaging/whatsapp/marketing-messages/send-marketing-messages#configure-automatic-creative-optimizations-template-level
+     */
+    public function creativeFeatures(CreativeFeatures $features): self
+    {
+        $this->assertMarketing('creative features');
+
+        $copy = clone $this;
+        $copy->creativeFeatures = $features;
+
+        return $copy;
+    }
+
+    /**
+     * The marketing template's max price. Only the Marketing Messages API sends such a template,
+     * and Cloud API refuses it with error 131061.
+     *
+     * @see https://developers.facebook.com/documentation/business-messaging/whatsapp/marketing-messages/pricing#create-templates-with-max-price
+     */
+    public function maxPrice(MaxPrice $price): self
+    {
+        $this->assertMarketing('max price');
+
+        $copy = clone $this;
+        $copy->maxPrice = $price;
+
+        return $copy;
+    }
+
+    /**
      * The request body for creating the template.
      *
      * @return array<string, mixed>
@@ -164,7 +202,22 @@ final class TemplateDefinition
             $body['cta_url_link_tracking_opted_out'] = true;
         }
 
+        if ($this->creativeFeatures instanceof CreativeFeatures) {
+            $body['degrees_of_freedom_spec'] = $this->creativeFeatures->toArray();
+        }
+
+        if ($this->maxPrice instanceof MaxPrice) {
+            $body['optimization_spec'] = $this->maxPrice->toArray();
+        }
+
         return $body;
+    }
+
+    private function assertMarketing(string $what): void
+    {
+        if ($this->category !== TemplateCategory::Marketing) {
+            throw InvalidRequest::invalid($what, "is for marketing templates, and [{$this->name}] is {$this->category->value}");
+        }
     }
 
     private function assertFitsCategory(ComponentSet $components): void

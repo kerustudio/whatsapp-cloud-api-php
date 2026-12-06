@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KeruStudio\WhatsAppCloudApi\Contracts\Resources;
 
+use KeruStudio\WhatsAppCloudApi\Responses\MarketingMessages\TemplateOptimization;
 use KeruStudio\WhatsAppCloudApi\Responses\Page;
 use KeruStudio\WhatsAppCloudApi\Responses\Templates\LibraryTemplateInfo;
 use KeruStudio\WhatsAppCloudApi\Responses\Templates\TemplateBatchResult;
@@ -23,6 +24,8 @@ interface TemplatesContract
      * @return Page<TemplateInfo>
      */
     public function list(?string $name = null, ?TemplateStatus $status = null, ?int $limit = null, ?string $after = null, ?string $before = null): Page;
+
+    public function optimization(string $templateId): TemplateOptimization;
 
     public function retrieve(string $templateId): TemplateInfo;
 

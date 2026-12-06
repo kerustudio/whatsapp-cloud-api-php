@@ -8,6 +8,8 @@ use DateTimeImmutable;
 use KeruStudio\WhatsAppCloudApi\Responses\ReportedError;
 use KeruStudio\WhatsAppCloudApi\Support\Data;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Concerns\BelongsToPhoneNumber;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Marketing\LandingPageView;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Marketing\LinkClick;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Messages\IncomingMessage;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Messages\MessageFactory;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Statuses\PaymentUpdate;
@@ -15,7 +17,8 @@ use KeruStudio\WhatsAppCloudApi\Webhooks\Statuses\Status;
 
 /**
  * The value of a `messages` change: incoming messages, statuses of sent messages, payment
- * updates, or errors.
+ * updates, marketing message clicks and landing page views, or errors. Meta adds user action
+ * types over time, and those this package doesn't know are skipped.
  */
 final readonly class MessagesValue implements PhoneNumberChange
 {
@@ -29,6 +32,8 @@ final readonly class MessagesValue implements PhoneNumberChange
      * @param  list<Status>  $statuses
      * @param  list<PaymentUpdate>  $payments
      * @param  list<ReportedError>  $errors
+     * @param  list<LinkClick>  $linkClicks
+     * @param  list<LandingPageView>  $landingPageViews
      */
     public function __construct(
         public Metadata $metadata,
@@ -37,6 +42,8 @@ final readonly class MessagesValue implements PhoneNumberChange
         public array $statuses,
         public array $payments,
         public array $errors,
+        public array $linkClicks = [],
+        public array $landingPageViews = [],
     ) {}
 
     /**
@@ -48,6 +55,10 @@ final readonly class MessagesValue implements PhoneNumberChange
         $factory = new MessageFactory($contacts);
         $statuses = Data::objects($value, 'statuses');
         $isPayment = static fn (array $status): bool => Data::string($status, 'type') === PaymentUpdate::TYPE;
+        $actions = static fn (string $type): array => array_values(array_filter(
+            Data::objects($value, 'user_actions'),
+            static fn (array $action): bool => Data::string($action, 'action_type') === $type,
+        ));
 
         return new self(
             Metadata::from(Data::object($value, 'metadata')),
@@ -65,11 +76,13 @@ final readonly class MessagesValue implements PhoneNumberChange
                 static fn (?PaymentUpdate $payment): bool => $payment instanceof PaymentUpdate,
             )),
             ReportedError::listFrom($value),
+            array_map(LinkClick::from(...), $actions(LinkClick::ACTION)),
+            array_map(LandingPageView::from(...), $actions(LandingPageView::ACTION)),
         );
     }
 
     public function updates(): array
     {
-        return [...$this->messages, ...$this->statuses, ...$this->payments];
+        return [...$this->messages, ...$this->statuses, ...$this->payments, ...$this->linkClicks, ...$this->landingPageViews];
     }
 }

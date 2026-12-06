@@ -5,13 +5,17 @@ declare(strict_types=1);
 namespace KeruStudio\WhatsAppCloudApi\Testing;
 
 use KeruStudio\WhatsAppCloudApi\Contracts\Resources\TemplatesContract;
+use KeruStudio\WhatsAppCloudApi\MarketingMessages\MaxPrice;
 use KeruStudio\WhatsAppCloudApi\Resources\Templates;
+use KeruStudio\WhatsAppCloudApi\Responses\MarketingMessages\CreativeFeatureEnrolment;
+use KeruStudio\WhatsAppCloudApi\Responses\MarketingMessages\TemplateOptimization;
 use KeruStudio\WhatsAppCloudApi\Responses\Page;
 use KeruStudio\WhatsAppCloudApi\Responses\Templates\LibraryTemplateInfo;
 use KeruStudio\WhatsAppCloudApi\Responses\Templates\TemplateBatchResult;
 use KeruStudio\WhatsAppCloudApi\Responses\Templates\TemplateComparison;
 use KeruStudio\WhatsAppCloudApi\Responses\Templates\TemplateCreation;
 use KeruStudio\WhatsAppCloudApi\Responses\Templates\TemplateInfo;
+use KeruStudio\WhatsAppCloudApi\Support\Data;
 use KeruStudio\WhatsAppCloudApi\Support\Guard;
 use KeruStudio\WhatsAppCloudApi\Templates\ComparisonWindow;
 use KeruStudio\WhatsAppCloudApi\Templates\Definition\TemplateDefinition;
@@ -51,6 +55,12 @@ final class TemplatesFake implements TemplatesContract
     /** @var list<array{sourceAccountId: string, templateIds: list<string>}> */
     private array $migrations = [];
 
+    /** @var array<array-key, array<string, bool>> */
+    private array $creativeFeatures = [];
+
+    /** @var array<array-key, MaxPrice|null> */
+    private array $maxPrices = [];
+
     /**
      * Every matching template on one page.
      *
@@ -86,6 +96,7 @@ final class TemplatesFake implements TemplatesContract
         $id = (string) (1_000_000_000_000_000 + ++$this->sequence);
 
         $this->templates[$id] = [...$body, 'id' => $id, 'status' => TemplateStatus::Pending->value];
+        $this->rememberOptimization($id, $body);
 
         return new TemplateCreation($id, TemplateStatus::Pending->value, $template->category->value);
     }
@@ -94,7 +105,24 @@ final class TemplatesFake implements TemplatesContract
     {
         $this->retrieve($templateId);
 
-        $this->templates[$templateId] = [...$this->templates[$templateId], ...$changes->toArray()];
+        $body = $changes->toArray();
+
+        $this->templates[$templateId] = [...$this->templates[$templateId], ...$body];
+        $this->rememberOptimization($templateId, $body);
+    }
+
+    /**
+     * Creative features start on for every template, as Meta's do, so only opt-outs and
+     * opt-ins sent for the template are reported.
+     */
+    public function optimization(string $templateId): TemplateOptimization
+    {
+        $this->retrieve($templateId);
+
+        return new TemplateOptimization(
+            new CreativeFeatureEnrolment($this->creativeFeatures[$templateId] ?? []),
+            $this->maxPrices[$templateId] ?? null,
+        );
     }
 
     public function delete(string $name): void
@@ -269,6 +297,39 @@ final class TemplatesFake implements TemplatesContract
         $this->retrieve($templateId);
 
         $this->templates[$templateId]['status'] = $status->value;
+    }
+
+    /**
+     * Keeps a template's creative features and max price as Meta applies them. A max price
+     * without country multipliers keeps the current ones, and an empty set removes them.
+     *
+     * @param  array<string, mixed>  $body
+     */
+    private function rememberOptimization(string $templateId, array $body): void
+    {
+        foreach (Data::object(Data::object($body, 'degrees_of_freedom_spec'), 'creative_features_spec') as $feature => $enrolment) {
+            $this->creativeFeatures[$templateId][$feature] = is_array($enrolment) && ($enrolment['enroll_status'] ?? null) === 'OPT_IN';
+        }
+
+        if (! array_key_exists('optimization_spec', $body)) {
+            return;
+        }
+
+        $spec = Data::object($body, 'optimization_spec');
+        $amount = Data::int($spec, 'bid_amount');
+
+        if ($amount === null) {
+            $this->maxPrices[$templateId] = null;
+
+            return;
+        }
+
+        $multipliers = array_key_exists('bid_country_multiplier_overrides', $spec)
+            ? array_filter(Data::object($spec, 'bid_country_multiplier_overrides'), is_float(...))
+            : ($this->maxPrices[$templateId]->countryMultipliers ?? []);
+        $price = MaxPrice::perThousandDeliveries($amount);
+
+        $this->maxPrices[$templateId] = $multipliers === [] ? $price->withoutCountryMultipliers() : $price->withCountryMultipliers($multipliers);
     }
 
     /**

@@ -10,8 +10,9 @@ use KeruStudio\WhatsAppCloudApi\Support\Data;
 /**
  * One day of a template's or template group's sends, deliveries, reads and button clicks,
  * with what it cost. Reads and clicks are counted for 7 days after a message is sent. Spend
- * is per delivery and per URL button click as well as in total. Marketing Messages API
- * conversions are kept by Meta's metric name, such as `website_purchases`.
+ * is per delivery and per URL button click as well as in total, and for messages with a max
+ * price on their own. Marketing Messages API conversions are kept by Meta's metric name, such
+ * as `website_purchases`.
  *
  * @see https://developers.facebook.com/documentation/business-messaging/whatsapp/analytics#template-analytics-cost-and-click-metrics
  */
@@ -35,6 +36,7 @@ final readonly class TemplateDataPoint
         public ?float $costPerDelivered,
         public ?float $costPerUrlButtonClick,
         public array $conversions,
+        public ?float $amountSpentAtMaxPrice = null,
     ) {}
 
     /**
@@ -63,6 +65,7 @@ final readonly class TemplateDataPoint
                 array_diff_key($data, array_flip(self::KNOWN_KEYS)),
                 static fn (mixed $value): bool => is_int($value) || is_float($value),
             ),
+            $costs['amount_spent_max_price'] ?? null,
         );
     }
 }

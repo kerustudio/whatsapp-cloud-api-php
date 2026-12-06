@@ -15,6 +15,7 @@ use KeruStudio\WhatsAppCloudApi\Contracts\Resources\CommerceSettingsContract;
 use KeruStudio\WhatsAppCloudApi\Contracts\Resources\ContactBookContract;
 use KeruStudio\WhatsAppCloudApi\Contracts\Resources\FlowsContract;
 use KeruStudio\WhatsAppCloudApi\Contracts\Resources\GroupsContract;
+use KeruStudio\WhatsAppCloudApi\Contracts\Resources\MarketingMessagesContract;
 use KeruStudio\WhatsAppCloudApi\Contracts\Resources\MediaContract;
 use KeruStudio\WhatsAppCloudApi\Contracts\Resources\MessagesContract;
 use KeruStudio\WhatsAppCloudApi\Contracts\Resources\PaymentConfigurationsContract;
@@ -66,6 +67,8 @@ interface ClientContract
     public function phoneNumbers(): PhoneNumbersContract;
 
     public function analytics(): AnalyticsContract;
+
+    public function marketingMessages(): MarketingMessagesContract;
 
     public function phoneNumberId(): string;
 }

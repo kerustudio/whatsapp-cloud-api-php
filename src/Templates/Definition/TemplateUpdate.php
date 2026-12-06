@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace KeruStudio\WhatsAppCloudApi\Templates\Definition;
 
 use KeruStudio\WhatsAppCloudApi\Exceptions\InvalidRequest;
+use KeruStudio\WhatsAppCloudApi\MarketingMessages\CreativeFeatures;
+use KeruStudio\WhatsAppCloudApi\MarketingMessages\MaxPrice;
 use KeruStudio\WhatsAppCloudApi\Templates\Definition\Concerns\BuildsComponents;
 use KeruStudio\WhatsAppCloudApi\Templates\ParameterFormat;
 use KeruStudio\WhatsAppCloudApi\Templates\TemplateCategory;
@@ -25,6 +27,11 @@ final class TemplateUpdate
     private ?int $timeToLive = null;
 
     private ?bool $linkTracking = null;
+
+    private ?CreativeFeatures $creativeFeatures = null;
+
+    /** @var array{bid_amount: int|null, bid_strategy: string|null, bid_country_multiplier_overrides?: mixed}|null */
+    private ?array $optimization = null;
 
     public static function make(): self
     {
@@ -73,6 +80,46 @@ final class TemplateUpdate
     }
 
     /**
+     * @see https://developers.facebook.com/documentation/business-messaging/whatsapp/marketing-messages/send-marketing-messages#configure-automatic-creative-optimizations-template-level
+     */
+    public function creativeFeatures(CreativeFeatures $features): self
+    {
+        $copy = clone $this;
+        $copy->creativeFeatures = $features;
+
+        return $copy;
+    }
+
+    /**
+     * Sets or changes the max price. The new price takes up to an hour to apply. Switching
+     * pricing modes needs the account enrolled in max price, and a template not made for
+     * campaigns.
+     *
+     * @see https://developers.facebook.com/documentation/business-messaging/whatsapp/marketing-messages/pricing#update-max-price-for-templates
+     */
+    public function maxPrice(MaxPrice $price): self
+    {
+        $copy = clone $this;
+        $copy->optimization = $price->toArray();
+
+        return $copy;
+    }
+
+    /**
+     * Removes the max price and its country multipliers, so the template is charged the
+     * published rate.
+     *
+     * @see https://developers.facebook.com/documentation/business-messaging/whatsapp/marketing-messages/pricing#remove-a-max-price-and-return-to-rate-card-pricing
+     */
+    public function rateCardPricing(): self
+    {
+        $copy = clone $this;
+        $copy->optimization = ['bid_amount' => null, 'bid_strategy' => null];
+
+        return $copy;
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function toArray(): array
@@ -102,6 +149,14 @@ final class TemplateUpdate
             }
 
             $body['cta_url_link_tracking_opted_out'] = ! $this->linkTracking;
+        }
+
+        if ($this->creativeFeatures instanceof CreativeFeatures) {
+            $body['degrees_of_freedom_spec'] = $this->creativeFeatures->toArray();
+        }
+
+        if ($this->optimization !== null) {
+            $body['optimization_spec'] = $this->optimization;
         }
 
         if ($body === []) {

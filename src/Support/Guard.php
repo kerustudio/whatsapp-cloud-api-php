@@ -70,6 +70,18 @@ final class Guard
         return $value;
     }
 
+    /**
+     * Checks for an ISO 3166-1 alpha-2 country code, such as `IN`, and returns it.
+     */
+    public static function countryCode(string $code, string $field): string
+    {
+        if (preg_match('/^[A-Z]{2}$/', $code) !== 1) {
+            throw InvalidRequest::invalid($field, "[{$code}] is not an ISO 3166-1 alpha-2 country code, such as IN");
+        }
+
+        return $code;
+    }
+
     public static function positive(?int $value, string $field): ?int
     {
         if ($value !== null && $value < 1) {
