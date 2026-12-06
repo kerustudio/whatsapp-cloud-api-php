@@ -491,3 +491,13 @@ pub fn routes(whatsapp: &mut WhatsAppRouter) {
   the prose doesn't say. Thread messages from the business carry no `from_user_id` and come
   from the business's own number, which is how they are told apart. `smb_app_state_sync`
   documents only the `contact` type, so other kinds are skipped.
+- Analytics readings: `conversation_analytics` stopped on November 1, 2026 and the Flows
+  Metrics API on April 30, 2026, so neither is offered. Messaging analytics spell
+  granularity `DAY` and `MONTH`, while pricing and call analytics spell it `DAILY` and
+  `MONTHLY`, so one `Granularity` sends each its own. Call analytics document lowercase
+  dimensions (`phone`, `direction`, `country`) and uppercase directions and metrics, and
+  are sent as documented. Template analytics samples send metric types comma-separated and
+  IDs as a JSON array, while group analytics send both as arrays, so each is sent as its
+  sample shows. Template conversion metrics have no documented response shape, so any
+  other number on a template data point is kept under its own name. Lookback limits need
+  the current time and are left to Meta.

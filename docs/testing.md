@@ -109,6 +109,7 @@ would do for you:
 | `phoneNumber()` | `unverified()`, `expectCode($code)`, `assertCodeRequested($method)`, `assertRegistered()` |
 | `phoneNumbers()` | `add($id, $displayPhoneNumber, $verifiedName)` |
 | `uploads()` | `assertUploaded()` |
+| `analytics()` | `add(...$dataPoints)`, `templateAnalyticsConfirmed()` |
 
 ```php
 use KeruStudio\WhatsAppCloudApi\Templates\Definition\Body;

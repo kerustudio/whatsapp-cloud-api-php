@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KeruStudio\WhatsAppCloudApi\Contracts;
 
+use KeruStudio\WhatsAppCloudApi\Contracts\Resources\AnalyticsContract;
 use KeruStudio\WhatsAppCloudApi\Contracts\Resources\BlockedUsersContract;
 use KeruStudio\WhatsAppCloudApi\Contracts\Resources\BusinessProfileContract;
 use KeruStudio\WhatsAppCloudApi\Contracts\Resources\BusinessUsernamesContract;
@@ -60,6 +61,8 @@ interface ClientContract
     public function paymentConfigurations(): PaymentConfigurationsContract;
 
     public function phoneNumbers(): PhoneNumbersContract;
+
+    public function analytics(): AnalyticsContract;
 
     public function phoneNumberId(): string;
 }
