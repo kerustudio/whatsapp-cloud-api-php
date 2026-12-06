@@ -7,6 +7,7 @@ use KeruStudio\WhatsAppCloudApi\Identity\Group;
 use KeruStudio\WhatsAppCloudApi\Identity\User;
 use KeruStudio\WhatsAppCloudApi\Routing\Filter;
 use KeruStudio\WhatsAppCloudApi\Routing\Router;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Account\AccountUpdate;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Groups\ParticipantsJoined;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Messages\IncomingMessage;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Messages\TextMessage;
@@ -49,7 +50,7 @@ it('lists every update in the order Meta sent it', function (): void {
     expect(array_map(get_class(...), parsedWebhook('status-read-group-from-template')->updates()))->toBe([Status::class])
         ->and(parsedWebhook('group-participants-joined-from-template')->updates()[0])->toBeInstanceOf(ParticipantsJoined::class)
         ->and(parsedWebhook('message-template-status-update')->updates()[0])->toBeInstanceOf(TemplateStatusUpdate::class)
-        ->and(parsedWebhook('account-update')->updates())->toBe([]);
+        ->and(parsedWebhook('account-update')->updates()[0])->toBeInstanceOf(AccountUpdate::class);
 });
 
 it('sends an update to the first route that matches, with its captures', function (): void {

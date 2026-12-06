@@ -32,7 +32,6 @@ final readonly class BusinessProfileInfo
      */
     public static function from(array $data): self
     {
-        $websites = $data['websites'] ?? [];
 
         return new self(
             Data::string($data, 'about'),
@@ -40,7 +39,7 @@ final readonly class BusinessProfileInfo
             Data::string($data, 'description'),
             Data::string($data, 'email'),
             Data::string($data, 'profile_picture_url'),
-            is_array($websites) ? array_values(array_filter($websites, is_string(...))) : [],
+            Data::strings($data, 'websites'),
             Data::string($data, 'vertical'),
         );
     }

@@ -117,6 +117,19 @@ final class Data
     }
 
     /**
+     * The strings in a list, skipping anything that isn't one.
+     *
+     * @param  array<array-key, mixed>  $data
+     * @return list<string>
+     */
+    public static function strings(array $data, string $key): array
+    {
+        $value = $data[$key] ?? null;
+
+        return is_array($value) ? array_values(array_filter($value, is_string(...))) : [];
+    }
+
+    /**
      * The objects in a list, skipping anything that isn't one.
      *
      * @param  array<array-key, mixed>  $data

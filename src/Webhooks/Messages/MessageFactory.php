@@ -12,6 +12,7 @@ use KeruStudio\WhatsAppCloudApi\Identity\User;
 use KeruStudio\WhatsAppCloudApi\Responses\ReportedError;
 use KeruStudio\WhatsAppCloudApi\Support\Data;
 use KeruStudio\WhatsAppCloudApi\Support\Identities;
+use KeruStudio\WhatsAppCloudApi\Webhooks\BusinessApp\MessageEcho;
 use KeruStudio\WhatsAppCloudApi\Webhooks\ContactProfile;
 
 /**
@@ -34,7 +35,31 @@ final readonly class MessageFactory
     {
         $id = Data::string($message, 'id');
 
-        return $id === null ? null : $this->build($message, $this->envelope($id, $message));
+        return $id === null ? null : $this->build($message, $this->envelope($id, $message, $this->user($message, 'from')));
+    }
+
+    /**
+     * A message the business sent, which has no WhatsApp user as its sender.
+     *
+     * @param  array<string, mixed>  $message
+     */
+    public function outgoing(array $message): ?IncomingMessage
+    {
+        $id = Data::string($message, 'id');
+
+        return $id === null ? null : $this->build($message, $this->envelope($id, $message, null));
+    }
+
+    /**
+     * A message the business sent from the WhatsApp Business app, with its recipient.
+     *
+     * @param  array<string, mixed>  $echo
+     */
+    public function echo(array $echo): ?MessageEcho
+    {
+        $message = $this->outgoing($echo);
+
+        return $message instanceof IncomingMessage ? new MessageEcho($message, $this->user($echo, 'to')) : null;
     }
 
     /**
@@ -203,7 +228,7 @@ final readonly class MessageFactory
     /**
      * @param  array<string, mixed>  $message
      */
-    private function envelope(string $id, array $message): Envelope
+    private function envelope(string $id, array $message, ?User $from): Envelope
     {
         $context = Data::object($message, 'context');
         $referral = Data::object($message, 'referral');
@@ -212,7 +237,7 @@ final readonly class MessageFactory
         return new Envelope(
             $id,
             Data::time($message, 'timestamp'),
-            $this->sender($message),
+            $from,
             $groupId === null || trim($groupId) === '' ? null : Group::id($groupId),
             $context === [] ? null : Context::from($context),
             $referral === [] ? null : Referral::from($referral),
@@ -221,34 +246,23 @@ final readonly class MessageFactory
     }
 
     /**
-     * The sender from the message's own fields, with name and username from `contacts`.
+     * The user on the `from` or `to` side of a message, with name and username from `contacts`.
      *
      * @param  array<string, mixed>  $message
      */
-    private function sender(array $message): ?User
+    private function user(array $message, string $side): ?User
     {
-        $phone = Identities::phone(Data::string($message, 'from'));
-        $userId = Data::string($message, 'from_user_id');
-        $profile = $this->profileFor($phone, Bsuid::tryFrom($userId))?->user;
+        $phone = Identities::phone(Data::string($message, $side));
+        $userId = Data::string($message, "{$side}_user_id");
+        $profile = ContactProfile::find($this->contacts, $phone, Bsuid::tryFrom($userId))?->user;
 
         return Identities::user(
-            $phone,
-            $userId,
-            Data::string($message, 'from_parent_user_id') ?? $profile?->parentUserId?->value,
+            $phone ?? $profile?->phone,
+            $userId ?? $profile?->userId?->value,
+            Data::string($message, "{$side}_parent_user_id") ?? $profile?->parentUserId?->value,
             $profile?->username,
             $profile?->name,
         );
-    }
-
-    private function profileFor(?string $phone, ?Bsuid $userId): ?ContactProfile
-    {
-        foreach ($this->contacts as $contact) {
-            if ($contact->matches($phone, $userId)) {
-                return $contact;
-            }
-        }
-
-        return null;
     }
 
     /**

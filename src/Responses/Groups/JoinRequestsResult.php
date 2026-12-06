@@ -29,7 +29,6 @@ final readonly class JoinRequestsResult
      */
     public static function from(array $data, string $succeededKey): self
     {
-        $succeeded = $data[$succeededKey] ?? [];
         $failed = [];
 
         foreach (Data::objects($data, 'failed_join_requests') as $failure) {
@@ -41,7 +40,7 @@ final readonly class JoinRequestsResult
         }
 
         return new self(
-            is_array($succeeded) ? array_values(array_filter($succeeded, is_string(...))) : [],
+            Data::strings($data, $succeededKey),
             $failed,
             ReportedError::listFrom($data),
         );

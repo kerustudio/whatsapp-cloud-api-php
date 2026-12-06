@@ -54,21 +54,29 @@ it('reads every one of Meta\'s sample webhooks without losing anything', functio
     $notification = parsedWebhook($name);
     $change = json_decode(webhookFixture($name), true)['entry'][0]['changes'][0];
     $value = $change['value'];
-    $calls = $change['field'] === 'calls';
+    $count = static fn (string $field, string ...$keys): int => $change['field'] === $field
+        ? array_sum(array_map(static fn (string $key): int => count($value[$key] ?? []), $keys))
+        : 0;
 
     expect($notification->object)->toBe('whatsapp_business_account')
-        ->and($notification->messages())->toHaveCount(count($value['messages'] ?? []))
-        ->and([...$notification->statuses(), ...$notification->payments()])->toHaveCount($calls ? 0 : count($value['statuses'] ?? []))
-        ->and($notification->calls())->toHaveCount($calls ? count($value['calls'] ?? []) + count($value['statuses'] ?? []) : 0);
+        ->and($notification->messages())->toHaveCount($count('messages', 'messages'))
+        ->and([...$notification->statuses(), ...$notification->payments()])->toHaveCount($count('messages', 'statuses'))
+        ->and($notification->calls())->toHaveCount($count('calls', 'calls', 'statuses'))
+        ->and($notification->echoes())->toHaveCount($count('smb_message_echoes', 'message_echoes'))
+        ->and($notification->historyMedia())->toHaveCount($count('history', 'messages', 'message_echoes'))
+        ->and($notification->historyChunks())->toHaveCount($count('history', 'history'));
 })->with(fn (): array => glob(__DIR__.'/../../Fixtures/webhooks/*.json'));
 
-it('keeps fields it does not model, such as account updates', function (): void {
-    $notification = parsedWebhook('account-update');
+it('keeps fields it does not model as Meta sent them', function (): void {
+    $notification = Webhook::parse((string) json_encode([
+        'object' => 'whatsapp_business_account',
+        'entry' => [['id' => '102290129340398', 'changes' => [['field' => 'account_settings_update', 'value' => ['type' => 'calling']]]]],
+    ]));
 
     expect($notification->changes())->toHaveCount(1)
-        ->and($notification->changes('account_update')[0]->value['event'])->toBe('ACCOUNT_DELETED')
-        ->and($notification->changes('account_update')[0]->parsed)->toBeNull()
-        ->and($notification->messages())->toBe([]);
+        ->and($notification->changes('account_settings_update')[0]->value)->toBe(['type' => 'calling'])
+        ->and($notification->changes('account_settings_update')[0]->parsed)->toBeNull()
+        ->and($notification->updates())->toBe([]);
 });
 
 it('tolerates malformed parts without failing the whole payload', function (): void {

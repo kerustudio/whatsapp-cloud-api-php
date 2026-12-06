@@ -30,7 +30,6 @@ final readonly class HealthEntity
      */
     public static function from(array $data): self
     {
-        $info = $data['additional_info'] ?? [];
 
         return new self(
             Data::string($data, 'entity_type'),
@@ -38,7 +37,7 @@ final readonly class HealthEntity
             HealthLevel::tryFrom(Data::string($data, 'can_send_message') ?? ''),
             HealthLevel::tryFrom(Data::string($data, 'can_receive_call_sip') ?? ''),
             array_map(HealthIssue::from(...), Data::objects($data, 'errors')),
-            is_array($info) ? array_values(array_filter($info, is_string(...))) : [],
+            Data::strings($data, 'additional_info'),
         );
     }
 }

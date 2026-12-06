@@ -15,7 +15,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Media upload, lookup, deletion and download with hash checking, including media straight from a webhook message; resumable uploads for template media and profile pictures.
 - Template sending with named and positional parameters, currency, date-time, media, location and product values, buttons, one-time passwords, limited-time offers, carousels, order details and Brazil's payment requests.
 - Template definitions checked against Meta's component rules, and template management: list, retrieve, create, edit and delete by name, ID or in bulk.
-- Webhook verification, signature checking and parsing into typed messages, statuses, payment updates, group events and account events (templates, phone numbers, usernames, flows and payment configurations).
+- Webhook verification, signature checking and parsing into typed messages, statuses, payment updates, group events and account events (templates, phone numbers, usernames, flows, payment configurations, account updates and alerts, review decisions, business limits, two-step verification, multi-partner solutions, marketing preferences and Click to WhatsApp automatic events).
+- WhatsApp Business app webhooks: message echoes, chat history with its media, and contact syncs.
 - `Change::updates()` and `Change::phoneNumberId()`, telling which business phone number each update came to.
 - A `dedupeKey()` on every webhook update for skipping Meta's duplicates, and the time on account events.
 - A `Router` with composable `Filter`s for text, patterns with named captures, buttons, list replies, flows by token, media, orders, reactions, statuses, payments and update classes, narrowed by chat and sender.

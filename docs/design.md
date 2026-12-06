@@ -476,3 +476,18 @@ pub fn routes(whatsapp: &mut WhatsAppRouter) {
   troubleshooting guide mentions aren't in the local docs, so they aren't parsed yet.
 - The template call button send sample leaves out `index`, which every other template
   button has, so `TemplateButton::voiceCall()` sends it, defaulting to 0.
+- Account webhook readings: `business_capability_update` documents
+  `max_daily_conversations_per_business` as a `TIER_*` string, but its sample sends the
+  number `2000`, so the limit is read as a string either way. `account_update` sends
+  `waba_info` with different keys per event (ad account, partner app, solution), so one
+  `SharedAccount` holds them all, each null when absent. Certification rejection reasons
+  include `NONE` on approved submissions, which is left out. Raw event and status names are
+  kept as sent, with enums only where Meta's list is closed and other code needs it.
+- WhatsApp Business app readings: the history sample for a business that declined to share
+  is a bare value rather than a webhook, so its fixture wraps it. History media follow-ups
+  arrive in the `history` field as `messages` (sent by the user) or `message_echoes` (sent
+  by the business), rather than in their own fields, so they are read there and never
+  reach `messages()`. That they reuse the placeholder's message ID is read from the sample;
+  the prose doesn't say. Thread messages from the business carry no `from_user_id` and come
+  from the business's own number, which is how they are told apart. `smb_app_state_sync`
+  documents only the `contact` type, so other kinds are skipped.

@@ -7,6 +7,7 @@ namespace KeruStudio\WhatsAppCloudApi\Webhooks;
 use DateTimeImmutable;
 use KeruStudio\WhatsAppCloudApi\Responses\ReportedError;
 use KeruStudio\WhatsAppCloudApi\Support\Data;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Concerns\BelongsToPhoneNumber;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Messages\IncomingMessage;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Messages\MessageFactory;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Statuses\PaymentUpdate;
@@ -16,8 +17,10 @@ use KeruStudio\WhatsAppCloudApi\Webhooks\Statuses\Status;
  * The value of a `messages` change: incoming messages, statuses of sent messages, payment
  * updates, or errors.
  */
-final readonly class MessagesValue implements ChangeValue
+final readonly class MessagesValue implements PhoneNumberChange
 {
+    use BelongsToPhoneNumber;
+
     public const FIELD = 'messages';
 
     /**
@@ -63,5 +66,10 @@ final readonly class MessagesValue implements ChangeValue
             )),
             ReportedError::listFrom($value),
         );
+    }
+
+    public function updates(): array
+    {
+        return [...$this->messages, ...$this->statuses, ...$this->payments];
     }
 }

@@ -112,7 +112,7 @@ final readonly class CallEventFactory
     {
         $phone = Identities::phone(Data::string($data, $phoneKey ?? $side));
         $userId = Data::string($data, "{$side}_user_id");
-        $profile = $this->profile($phone, Bsuid::tryFrom($userId))?->user;
+        $profile = ContactProfile::find($this->contacts, $phone, Bsuid::tryFrom($userId))?->user;
 
         return Identities::user(
             $phone ?? $profile?->phone,
@@ -121,16 +121,5 @@ final readonly class CallEventFactory
             $profile?->username,
             $profile?->name,
         );
-    }
-
-    private function profile(?string $phone, ?Bsuid $userId): ?ContactProfile
-    {
-        foreach ($this->contacts as $contact) {
-            if ($contact->matches($phone, $userId)) {
-                return $contact;
-            }
-        }
-
-        return null;
     }
 }

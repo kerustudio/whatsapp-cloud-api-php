@@ -6,10 +6,22 @@ namespace KeruStudio\WhatsAppCloudApi\Webhooks;
 
 use KeruStudio\WhatsAppCloudApi\Responses\ReportedError;
 use KeruStudio\WhatsAppCloudApi\Support\Data;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Account\AccountAlert;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Account\AccountReviewUpdate;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Account\AccountUpdate;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Account\BusinessCapabilityUpdate;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Account\SecurityUpdate;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Ads\AutomaticEvent;
+use KeruStudio\WhatsAppCloudApi\Webhooks\BusinessApp\ContactSync;
+use KeruStudio\WhatsAppCloudApi\Webhooks\BusinessApp\HistoryChunk;
+use KeruStudio\WhatsAppCloudApi\Webhooks\BusinessApp\HistoryMessage;
+use KeruStudio\WhatsAppCloudApi\Webhooks\BusinessApp\MessageEcho;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Calls\CallEvent;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Flows\FlowEvent;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Groups\GroupEvent;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Marketing\UserPreferenceUpdate;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Messages\IncomingMessage;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Partners\PartnerSolutionUpdate;
 use KeruStudio\WhatsAppCloudApi\Webhooks\PhoneNumbers\PhoneNumberNameUpdate;
 use KeruStudio\WhatsAppCloudApi\Webhooks\PhoneNumbers\PhoneNumberQualityUpdate;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Statuses\PaymentUpdate;
@@ -68,7 +80,7 @@ final readonly class Notification
      */
     public function messages(): array
     {
-        return $this->collect(static fn (MessagesValue $value): array => $value->messages);
+        return $this->collect(MessagesValue::class, static fn (MessagesValue $value): array => $value->messages);
     }
 
     /**
@@ -76,7 +88,7 @@ final readonly class Notification
      */
     public function statuses(): array
     {
-        return $this->collect(static fn (MessagesValue $value): array => $value->statuses);
+        return $this->collect(MessagesValue::class, static fn (MessagesValue $value): array => $value->statuses);
     }
 
     /**
@@ -86,7 +98,7 @@ final readonly class Notification
      */
     public function payments(): array
     {
-        return $this->collect(static fn (MessagesValue $value): array => $value->payments);
+        return $this->collect(MessagesValue::class, static fn (MessagesValue $value): array => $value->payments);
     }
 
     /**
@@ -97,7 +109,7 @@ final readonly class Notification
      */
     public function errors(): array
     {
-        return $this->collect(static fn (MessagesValue $value): array => $value->errors);
+        return $this->collect(MessagesValue::class, static fn (MessagesValue $value): array => $value->errors);
     }
 
     /**
@@ -107,13 +119,7 @@ final readonly class Notification
      */
     public function calls(): array
     {
-        $events = [];
-
-        foreach ($this->values(CallsValue::class) as $calls) {
-            array_push($events, ...$calls->events, ...$calls->statuses);
-        }
-
-        return $events;
+        return $this->collect(CallsValue::class, static fn (CallsValue $value): array => [...$value->events, ...$value->statuses]);
     }
 
     /**
@@ -123,18 +129,68 @@ final readonly class Notification
      */
     public function groupEvents(): array
     {
-        $events = [];
+        return $this->collect(GroupsValue::class, static fn (GroupsValue $value): array => $value->events);
+    }
 
-        foreach ($this->values(GroupsValue::class) as $groups) {
-            array_push($events, ...$groups->events);
-        }
+    /**
+     * Messages the business sent from the WhatsApp Business app.
+     *
+     * @return list<MessageEcho>
+     */
+    public function echoes(): array
+    {
+        return $this->collect(MessageEchoesValue::class, static fn (MessageEchoesValue $value): array => $value->echoes);
+    }
 
-        return $events;
+    /**
+     * Chunks of WhatsApp Business app chat history.
+     *
+     * @return list<HistoryChunk>
+     */
+    public function historyChunks(): array
+    {
+        return $this->collect(HistoryValue::class, static fn (HistoryValue $value): array => $value->chunks);
+    }
+
+    /**
+     * The media of history messages that arrived as placeholders.
+     *
+     * @return list<HistoryMessage>
+     */
+    public function historyMedia(): array
+    {
+        return $this->collect(HistoryValue::class, static fn (HistoryValue $value): array => $value->media);
+    }
+
+    /**
+     * Contacts synchronized from the WhatsApp Business app.
+     *
+     * @return list<ContactSync>
+     */
+    public function contactSyncs(): array
+    {
+        return $this->collect(AppStateSyncValue::class, static fn (AppStateSyncValue $value): array => $value->contacts);
+    }
+
+    /**
+     * @return list<UserPreferenceUpdate>
+     */
+    public function userPreferences(): array
+    {
+        return $this->collect(UserPreferencesValue::class, static fn (UserPreferencesValue $value): array => $value->preferences);
+    }
+
+    /**
+     * @return list<AutomaticEvent>
+     */
+    public function automaticEvents(): array
+    {
+        return $this->collect(AutomaticEventsValue::class, static fn (AutomaticEventsValue $value): array => $value->events);
     }
 
     /**
      * Everything that happened, in the order Meta sent it: messages, their statuses and payment
-     * updates, call events, group events and account events. Changes this package doesn't
+     * updates, call and group events, WhatsApp Business app updates and account events. Changes this package doesn't
      * parse are left out. Read them with {@see changes()}.
      *
      * @return list<Update>
@@ -239,16 +295,68 @@ final readonly class Notification
     }
 
     /**
+     * @return list<AccountUpdate>
+     */
+    public function accountUpdates(): array
+    {
+        return $this->values(AccountUpdate::class);
+    }
+
+    /**
+     * @return list<AccountAlert>
+     */
+    public function accountAlerts(): array
+    {
+        return $this->values(AccountAlert::class);
+    }
+
+    /**
+     * @return list<AccountReviewUpdate>
+     */
+    public function accountReviewUpdates(): array
+    {
+        return $this->values(AccountReviewUpdate::class);
+    }
+
+    /**
+     * @return list<BusinessCapabilityUpdate>
+     */
+    public function businessCapabilityUpdates(): array
+    {
+        return $this->values(BusinessCapabilityUpdate::class);
+    }
+
+    /**
+     * @return list<SecurityUpdate>
+     */
+    public function securityUpdates(): array
+    {
+        return $this->values(SecurityUpdate::class);
+    }
+
+    /**
+     * @return list<PartnerSolutionUpdate>
+     */
+    public function partnerSolutionUpdates(): array
+    {
+        return $this->values(PartnerSolutionUpdate::class);
+    }
+
+    /**
+     * The items one kind of value carries, across every change.
+     *
+     * @template V of ChangeValue
      * @template T
      *
-     * @param  callable(MessagesValue): list<T>  $pick
+     * @param  class-string<V>  $class
+     * @param  callable(V): list<T>  $pick
      * @return list<T>
      */
-    private function collect(callable $pick): array
+    private function collect(string $class, callable $pick): array
     {
         $items = [];
 
-        foreach ($this->values(MessagesValue::class) as $value) {
+        foreach ($this->values($class) as $value) {
             array_push($items, ...$pick($value));
         }
 

@@ -10,12 +10,15 @@ use KeruStudio\WhatsAppCloudApi\Support\Data;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Calls\CallEvent;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Calls\CallEventFactory;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Calls\CallStatusUpdate;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Concerns\BelongsToPhoneNumber;
 
 /**
  * A change in the `calls` field: call events and the statuses of calls you placed.
  */
-final readonly class CallsValue implements ChangeValue
+final readonly class CallsValue implements PhoneNumberChange
 {
+    use BelongsToPhoneNumber;
+
     public const FIELD = 'calls';
 
     /**
@@ -48,5 +51,10 @@ final readonly class CallsValue implements ChangeValue
             array_values(array_filter(array_map($factory->status(...), Data::objects($value, 'statuses')))),
             $errors,
         );
+    }
+
+    public function updates(): array
+    {
+        return [...$this->events, ...$this->statuses];
     }
 }

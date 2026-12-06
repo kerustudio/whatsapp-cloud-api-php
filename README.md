@@ -21,7 +21,8 @@ $whatsapp->messages()->send(Text::to('+16505551234')->body('Your table for 4 is 
 - **Templates**: send any template, and define, create, edit and delete them, with Meta's
   component rules checked before review.
 - **Webhooks**: signature verification, the subscription challenge, and typed messages,
-  statuses and account events, sent to handlers by a router.
+  statuses, account events and WhatsApp Business app echoes and history, sent to handlers by
+  a router.
 - **Identity**: phone numbers, business-scoped user IDs (BSUIDs) and usernames, wherever
   Meta accepts them.
 - **Groups**: create and manage groups, invite links, join requests and group messages.

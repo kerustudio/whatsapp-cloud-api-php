@@ -39,6 +39,22 @@ final readonly class ContactProfile
     }
 
     /**
+     * The profile of the user identified by these webhook fields, if the webhook has one.
+     *
+     * @param  list<self>  $profiles
+     */
+    public static function find(array $profiles, ?string $phone, ?Bsuid $userId): ?self
+    {
+        foreach ($profiles as $profile) {
+            if ($profile->matches($phone, $userId)) {
+                return $profile;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Whether this profile belongs to the user identified by these webhook fields.
      */
     public function matches(?string $phone, ?Bsuid $userId): bool

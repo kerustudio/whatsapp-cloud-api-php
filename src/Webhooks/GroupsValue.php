@@ -6,6 +6,7 @@ namespace KeruStudio\WhatsAppCloudApi\Webhooks;
 
 use DateTimeImmutable;
 use KeruStudio\WhatsAppCloudApi\Support\Data;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Concerns\BelongsToPhoneNumber;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Groups\GroupEvent;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Groups\GroupEventFactory;
 
@@ -13,8 +14,10 @@ use KeruStudio\WhatsAppCloudApi\Webhooks\Groups\GroupEventFactory;
  * The value of a `group_lifecycle_update`, `group_participants_update`,
  * `group_settings_update` or `group_status_update` change.
  */
-final readonly class GroupsValue implements ChangeValue
+final readonly class GroupsValue implements PhoneNumberChange
 {
+    use BelongsToPhoneNumber;
+
     public const FIELDS = ['group_lifecycle_update', 'group_participants_update', 'group_settings_update', 'group_status_update'];
 
     /**
@@ -37,5 +40,10 @@ final readonly class GroupsValue implements ChangeValue
                 static fn (?GroupEvent $event): bool => $event instanceof GroupEvent,
             )),
         );
+    }
+
+    public function updates(): array
+    {
+        return $this->events;
     }
 }

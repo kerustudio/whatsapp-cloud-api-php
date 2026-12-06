@@ -5,7 +5,13 @@ declare(strict_types=1);
 namespace KeruStudio\WhatsAppCloudApi\Webhooks;
 
 use DateTimeImmutable;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Account\AccountAlert;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Account\AccountReviewUpdate;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Account\AccountUpdate;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Account\BusinessCapabilityUpdate;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Account\SecurityUpdate;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Flows\FlowEvent;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Partners\PartnerSolutionUpdate;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Payments\PaymentConfigurationUpdate;
 use KeruStudio\WhatsAppCloudApi\Webhooks\PhoneNumbers\PhoneNumberNameUpdate;
 use KeruStudio\WhatsAppCloudApi\Webhooks\PhoneNumbers\PhoneNumberQualityUpdate;
@@ -37,6 +43,17 @@ final readonly class Change
         PhoneNumberNameUpdate::class,
         FlowEvent::class,
         PaymentConfigurationUpdate::class,
+        MessageEchoesValue::class,
+        HistoryValue::class,
+        AppStateSyncValue::class,
+        UserPreferencesValue::class,
+        AutomaticEventsValue::class,
+        AccountUpdate::class,
+        AccountAlert::class,
+        AccountReviewUpdate::class,
+        BusinessCapabilityUpdate::class,
+        SecurityUpdate::class,
+        PartnerSolutionUpdate::class,
     ];
 
     /**
@@ -79,16 +96,8 @@ final readonly class Change
      */
     public function updates(): array
     {
-        if ($this->parsed instanceof MessagesValue) {
-            return [...$this->parsed->messages, ...$this->parsed->statuses, ...$this->parsed->payments];
-        }
-
-        if ($this->parsed instanceof GroupsValue) {
-            return $this->parsed->events;
-        }
-
-        if ($this->parsed instanceof CallsValue) {
-            return [...$this->parsed->events, ...$this->parsed->statuses];
+        if ($this->parsed instanceof PhoneNumberChange) {
+            return $this->parsed->updates();
         }
 
         return $this->parsed instanceof Update ? [$this->parsed] : [];
@@ -100,11 +109,7 @@ final readonly class Change
      */
     public function phoneNumberId(): ?string
     {
-        if ($this->parsed instanceof MessagesValue || $this->parsed instanceof CallsValue || $this->parsed instanceof GroupsValue) {
-            return $this->parsed->metadata->phoneNumberId;
-        }
-
-        return null;
+        return $this->parsed instanceof PhoneNumberChange ? $this->parsed->phoneNumberId() : null;
     }
 
     public function messages(): ?MessagesValue

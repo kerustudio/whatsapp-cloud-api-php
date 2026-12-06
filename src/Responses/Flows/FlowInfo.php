@@ -53,14 +53,13 @@ final readonly class FlowInfo
             return null;
         }
 
-        $categories = $data['categories'] ?? [];
         $health = Data::object($data, 'health_status');
 
         return new self(
             $id,
             Data::string($data, 'name'),
             Data::string($data, 'status'),
-            is_array($categories) ? array_values(array_filter($categories, is_string(...))) : [],
+            Data::strings($data, 'categories'),
             FlowValidationError::listFrom($data),
             Data::string($data, 'json_version'),
             Data::string($data, 'data_api_version'),

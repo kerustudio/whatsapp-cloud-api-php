@@ -68,6 +68,10 @@ foreach ($notification->statuses() as $status) {
 | `errors()` | Errors Meta reports outside a message or status. |
 | `templateStatusUpdates()`, `templateQualityUpdates()`, `templateCategoryUpdates()`, `templateComponentsUpdates()` | Template events. |
 | `phoneNumberQualityUpdates()`, `phoneNumberNameUpdates()`, `usernameUpdates()`, `flowEvents()` | Account events. |
+| `accountUpdates()`, `accountAlerts()`, `accountReviewUpdates()`, `businessCapabilityUpdates()`, `securityUpdates()`, `partnerSolutionUpdates()` | Account events. See [Account events](#account-events). |
+| `echoes()`, `historyChunks()`, `historyMedia()`, `contactSyncs()` | Updates from the WhatsApp Business app. See [WhatsApp Business app](#whatsapp-business-app). |
+| `userPreferences()` | Users stopping or resuming your marketing messages. |
+| `automaticEvents()` | Leads and purchases Meta detected in Click to WhatsApp ad chats. |
 | `updates()` | All of the above, in the order Meta sent them. |
 | `changes()` | Every change as Meta sent it, including fields this package doesn't parse. |
 
@@ -277,12 +281,83 @@ Subscribe your app to the fields you need in the Meta developer dashboard. Besid
 | `flows` | `FlowEvent`: status changes and endpoint health alerts. See [Flows](flows.md). |
 | `group_lifecycle_update`, `group_participants_update`, `group_settings_update`, `group_status_update` | `GroupEvent` subclasses. See [Groups](groups.md). |
 | `payment_configuration_update` | `PaymentConfigurationUpdate`. See [Payments](payments.md). |
+| `account_update` | `AccountUpdate`: deletions, restrictions, violations, bans, partner changes, pricing and calling eligibility. |
+| `account_alerts` | `AccountAlert`: messaging limit, Official Business Account and profile photo alerts. |
+| `account_review_update` | `AccountReviewUpdate`: the account's policy review decision. |
+| `business_capability_update` | `BusinessCapabilityUpdate`: the portfolio's messaging and phone number limits. |
+| `security` | `SecurityUpdate`: two-step verification PIN changes and reset requests. |
+| `partner_solutions` | `PartnerSolutionUpdate`: multi-partner solutions created or updated. |
+| `user_preferences` | `UserPreferenceUpdate`: users stopping or resuming marketing messages. |
+| `automatic_events` | `AutomaticEvent`: leads and purchases in Click to WhatsApp ad chats. |
+
+`AccountUpdate` fills only the details of its event. `type()` gives the event as an
+`AccountEvent`, and `is()` checks for one:
+
+```php
+use KeruStudio\WhatsAppCloudApi\Webhooks\Account\AccountEvent;
+
+foreach ($notification->accountUpdates() as $update) {
+    match ($update->type()) {
+        AccountEvent::AccountRestricted => $alerts->restricted($update->restrictions),
+        AccountEvent::PartnerRemoved => $clients->disconnect($update->account?->businessAccountId),
+        AccountEvent::CallingTierUpdated => $limits->calling($update->phoneNumber, $update->callingTier),
+        default => null,
+    };
+}
+```
+
+Events Meta adds later keep their name in `event`, with `type()` returning null.
+
+Purchase values in automatic events are in thousandths of the currency, so `25000` USD is
+$25.
 
 Account events carry no time of their own, so each has `at`: the time on the webhook entry
 Meta sent it in.
 
 Each can be routed with `Filter::of()`. For any other field, read
 `$notification->changes('field_name')`, whose `value` is the change as Meta sent it.
+
+## WhatsApp Business app
+
+A business that uses the WhatsApp Business app and the Cloud API on the same number sends
+three more fields:
+
+| Field | Method | Returns |
+| --- | --- | --- |
+| `smb_message_echoes` | `echoes()` | `MessageEcho`: a message the business sent from the app, with the user it went `to`. |
+| `history` | `historyChunks()` | `HistoryChunk`: part of the chat history the business shared when onboarding. |
+| `history` | `historyMedia()` | `HistoryMessage`: the media of messages that arrived as placeholders. |
+| `smb_app_state_sync` | `contactSyncs()` | `ContactSync`: a contact added, edited or removed in the app. |
+
+An echo's `message` is read like a user's message, with a null `from`, and echoes never
+appear in `messages()`:
+
+```php
+foreach ($notification->echoes() as $echo) {
+    $inbox->recordOutgoing($echo->to, $echo->message);
+}
+```
+
+History arrives in chunks, which may come out of order. Each holds threads, one per user,
+and each message says whether the business sent it:
+
+```php
+foreach ($notification->historyChunks() as $chunk) {
+    if ($chunk->isDeclined()) {
+        continue;
+    }
+
+    foreach ($chunk->threads as $thread) {
+        foreach ($thread->messages as $message) {
+            $inbox->import($thread->user, $message->message, $message->fromBusiness, $message->status);
+        }
+    }
+}
+```
+
+Media messages arrive with type `media_placeholder` (`isMediaPlaceholder()`). Those sent
+within 14 days of onboarding follow later in `historyMedia()`, with the placeholder's message
+ID.
 
 ## Skipping duplicates
 
@@ -302,7 +377,8 @@ foreach (Webhook::parse($rawBody)->updates() as $update) {
 ```
 
 `$handled` stands for your own store, such as a cache entry that expires after 7 days. Keys
-use Meta's message ID where there is one, such as `message:wamid.…:text`; statuses also
+use Meta's message ID where there is one, such as `message:wamid.…:text`, `echo:wamid.…:text`
+or `history:wamid.…:image`; statuses also
 include their status and recipient, so `sent`, `delivered` and each group member's `read`
 are kept apart. Other updates are keyed by their content, including `at` for account
 events.
