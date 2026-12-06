@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace KeruStudio\WhatsAppCloudApi\Testing;
 
 use KeruStudio\WhatsAppCloudApi\Contracts\Resources\MediaContract;
+use KeruStudio\WhatsAppCloudApi\Exceptions\InvalidMedia;
 use KeruStudio\WhatsAppCloudApi\Media\Media;
 use KeruStudio\WhatsAppCloudApi\Media\MediaFile;
 use KeruStudio\WhatsAppCloudApi\Responses\Media\DownloadedMedia;
@@ -26,6 +27,15 @@ final class MediaFake implements MediaContract
 
     /** @var list<string> */
     private array $deleted = [];
+
+    public function uploadVoicemailAnnouncement(MediaFile $file, ?string $description = null): string
+    {
+        if (! str_starts_with($file->mimeType, 'audio/ogg')) {
+            throw InvalidMedia::voicemailAnnouncement($file->mimeType);
+        }
+
+        return $this->upload($file)->id ?? throw new RuntimeException('The fake upload has no ID.');
+    }
 
     public function upload(MediaFile $file): Media
     {

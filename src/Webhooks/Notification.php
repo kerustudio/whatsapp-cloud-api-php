@@ -6,6 +6,7 @@ namespace KeruStudio\WhatsAppCloudApi\Webhooks;
 
 use KeruStudio\WhatsAppCloudApi\Responses\ReportedError;
 use KeruStudio\WhatsAppCloudApi\Support\Data;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Calls\CallEvent;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Flows\FlowEvent;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Groups\GroupEvent;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Messages\IncomingMessage;
@@ -100,6 +101,22 @@ final readonly class Notification
     }
 
     /**
+     * Call events and the statuses of calls you placed, in order.
+     *
+     * @return list<CallEvent>
+     */
+    public function calls(): array
+    {
+        $events = [];
+
+        foreach ($this->values(CallsValue::class) as $calls) {
+            array_push($events, ...$calls->events, ...$calls->statuses);
+        }
+
+        return $events;
+    }
+
+    /**
      * Group events from every group field, in order.
      *
      * @return list<GroupEvent>
@@ -117,9 +134,8 @@ final readonly class Notification
 
     /**
      * Everything that happened, in the order Meta sent it: messages, their statuses and payment
-     * updates, group
-     * events, and account events. Changes this package doesn't parse are left out; read them
-     * with {@see changes()}.
+     * updates, call events, group events and account events. Changes this package doesn't
+     * parse are left out. Read them with {@see changes()}.
      *
      * @return list<Update>
      */

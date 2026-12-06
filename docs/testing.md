@@ -102,6 +102,8 @@ would do for you:
 | `blockedUsers()` | `isBlocked($user)` |
 | `contactBook()` | `add($bsuid)` |
 | `callPermissions()` | `grant($user, CallPermissionStatus::Temporary, $expiresAt)` |
+| `calls()` | `failWith($exception)`, `actions()`, `assertCalled($user)`, `assertNotCalled($user)`, `assertPreAccepted($callId)`, `assertAccepted($callId)`, `assertRejected($callId)`, `assertTerminated($callId)`, `assertNothingCalled()`. Placed calls get IDs `wacid.fake-1`, `wacid.fake-2`… |
+| `callSettings()` | `assertUpdated()`. Each update keeps what it doesn't set, as Meta does. |
 | `payments()` | `setPayment($configuration, $payment)`, `refunds()` |
 | `paymentConfigurations()` | `activate($name)`, `dataEndpoint($name)` |
 | `phoneNumber()` | `unverified()`, `expectCode($code)`, `assertCodeRequested($method)`, `assertRegistered()` |

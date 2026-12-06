@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace KeruStudio\WhatsAppCloudApi\Messages\Templates;
 
 use KeruStudio\WhatsAppCloudApi\Exceptions\InvalidMessage;
+use KeruStudio\WhatsAppCloudApi\Messages\Interactive\CallButton;
 use KeruStudio\WhatsAppCloudApi\Messages\Interactive\ProductSection;
 use KeruStudio\WhatsAppCloudApi\Messages\Support\Assert;
 use KeruStudio\WhatsAppCloudApi\Payments\OrderDetails;
@@ -22,17 +23,22 @@ final readonly class TemplateButton
 
     public const MAX_PRODUCT_SECTIONS = 10;
 
+    /** @var list<array<string, mixed>> */
+    private array $parameters;
+
     /**
-     * @param  array<string, mixed>|null  $parameter  null for buttons sent without parameters
+     * @param  array<string, mixed>  ...$parameters  none for buttons sent without parameters
      */
     private function __construct(
         public string $subType,
         public int $index,
-        private ?array $parameter,
+        array ...$parameters,
     ) {
         if ($index < 0 || $index > self::MAX_INDEX) {
             throw InvalidMessage::invalid('button index', 'must be between 0 and '.self::MAX_INDEX);
         }
+
+        $this->parameters = array_values($parameters);
     }
 
     /**
@@ -45,7 +51,7 @@ final readonly class TemplateButton
 
     /**
      * Fills the variable at the end of a URL button. The value is percent-encoded, as Meta
-     * requires; use {@see encodedUrl()} for a value that is encoded already.
+     * requires. Use {@see encodedUrl()} for a value that is encoded already.
      */
     public static function url(int $index, string $value, ?string $name = null): self
     {
@@ -64,8 +70,29 @@ final readonly class TemplateButton
     }
 
     /**
+     * The values for a template's call button.
+     *
+     * @param  int|null  $ttlMinutes  How long the button works, from 1 minute to 30 days. Replaces the time set on the template.
+     * @param  string|null  $payload  Your own tracking string, sent back as `cta_payload` in the call's webhooks.
+     */
+    public static function voiceCall(int $index = 0, ?int $ttlMinutes = null, ?string $payload = null): self
+    {
+        $parameters = [];
+
+        if ($ttlMinutes !== null) {
+            $parameters[] = ['type' => 'ttl_minutes', 'ttl_minutes' => Assert::range($ttlMinutes, 1, CallButton::MAX_TTL_MINUTES, 'call button time to live')];
+        }
+
+        if ($payload !== null) {
+            $parameters[] = ['type' => 'payload', 'payload' => Assert::text($payload, CallButton::MAX_PAYLOAD_LENGTH, 'call button payload')];
+        }
+
+        return new self('voice_call', $index, ...$parameters);
+    }
+
+    /**
      * The code a copy code button puts on the clipboard. Limited-time offer templates allow
-     * 15 characters; coupon templates allow 20.
+     * 15 characters, and coupon templates 20.
      */
     public static function copyCode(int $index, string $code): self
     {
@@ -107,7 +134,7 @@ final readonly class TemplateButton
     public static function catalog(int $index = 0, ?string $thumbnailProductRetailerId = null): self
     {
         if ($thumbnailProductRetailerId === null) {
-            return new self('CATALOG', $index, null);
+            return new self('CATALOG', $index);
         }
 
         return new self('CATALOG', $index, ['type' => 'action', 'action' => [
@@ -155,6 +182,6 @@ final readonly class TemplateButton
     {
         $button = ['type' => 'button', 'sub_type' => $this->subType, 'index' => (string) $this->index];
 
-        return $this->parameter === null ? $button : [...$button, 'parameters' => [$this->parameter]];
+        return $this->parameters === [] ? $button : [...$button, 'parameters' => $this->parameters];
     }
 }

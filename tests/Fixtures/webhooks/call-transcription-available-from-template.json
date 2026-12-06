@@ -1,0 +1,38 @@
+{
+  "object": "whatsapp_business_account",
+  "entry": [
+    {
+      "id": "366634483210360",
+      "changes": [
+        {
+          "value": {
+            "messaging_product": "whatsapp",
+            "metadata": {
+              "display_phone_number": "13175551399",
+              "phone_number_id": "436666719526789"
+            },
+            "calls": [
+              {
+                "id": "wacid.HBgLMTQxMjYxMzYyNTMVAgASGCBGO",
+                "from": "12185552828",
+                "from_user_id": "US.13491208655302741918",
+                "from_parent_user_id": "US.ENT.11815799212886844830",
+                "timestamp": "1728932177",
+                "event": "call_transcription_available",
+                "call_transcript": {
+                  "document": {
+                    "id": "1002764438271670",
+                    "sha256": "Y9vvGyeo3n76ptkXu3CwDBsnzbRFqpjHskQdMGSVqas=",
+                    "mime_type": "application/json",
+                    "url": "https://lookaside.fbsbx.com/whatsapp_business/attachments/?mid=134"
+                  }
+                }
+              }
+            ]
+          },
+          "field": "calls"
+        }
+      ]
+    }
+  ]
+}

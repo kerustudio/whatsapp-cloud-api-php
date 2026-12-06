@@ -458,3 +458,21 @@ pub fn routes(whatsapp: &mut WhatsAppRouter) {
   unsupported-edit samples share one ID; whether two edits of one message ever share an ID
   isn't documented. Account events are keyed with the entry `time`, so the same event sent
   again on another day gets a new key, and two identical events without a `time` share one.
+- Calling doc readings: in the commented webhook samples the user is on `to` for
+  business-initiated calls and on `from` for user-initiated ones, which the field tables
+  confirm with `to_user_id` and `from_user_id`. Two uncommented samples put the business's
+  own number on the other side, so they're not followed. Recording and transcription
+  events have no `direction`, so the user is read from whichever side carries a user ID.
+  Terminate statuses are `COMPLETED` and `FAILED` in the tables but `Completed` and
+  `Failed` in a sample, so call statuses are read in any case.
+- Call settings readings: `weekly_operating_hours` is marked required, with nothing said
+  for call hours that are turned off, so `CallHours::always()` sends only the status and
+  time zone. Leaving out `holiday_schedule` clears it, so an empty one is left out too.
+  Holidays use `start_time` and `end_time` rather than the week's `open_time` and
+  `close_time`, and their docs don't say whether a holiday means open or closed for those
+  hours, so `holiday()` only passes the hours on. The settings sample sends
+  `announcement_media_id` as a number; it is sent as a string, like every other media ID.
+  The `account_settings_update` webhook and the low pickup rate restrictions the
+  troubleshooting guide mentions aren't in the local docs, so they aren't parsed yet.
+- The template call button send sample leaves out `index`, which every other template
+  button has, so `TemplateButton::voiceCall()` sends it, defaulting to 0.

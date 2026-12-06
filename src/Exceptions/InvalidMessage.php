@@ -34,6 +34,11 @@ final class InvalidMessage extends InvalidArgumentException implements WhatsAppE
         return new self($min === $max ? "There must be exactly {$min} {$items}." : "There must be between {$min} and {$max} {$items}.");
     }
 
+    public static function outOfRange(string $field, int $value, int $min, int $max): self
+    {
+        return new self("The {$field} must be between {$min} and {$max}, not {$value}.");
+    }
+
     public static function duplicate(string $field, string $value): self
     {
         return new self("Each {$field} must be unique, and [{$value}] is used more than once.");

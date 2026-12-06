@@ -52,11 +52,14 @@ it('refuses payloads that are not JSON objects', function (string $payload): voi
 it('reads every one of Meta\'s sample webhooks without losing anything', function (string $file): void {
     $name = basename($file, '.json');
     $notification = parsedWebhook($name);
-    $value = json_decode(webhookFixture($name), true)['entry'][0]['changes'][0]['value'];
+    $change = json_decode(webhookFixture($name), true)['entry'][0]['changes'][0];
+    $value = $change['value'];
+    $calls = $change['field'] === 'calls';
 
     expect($notification->object)->toBe('whatsapp_business_account')
         ->and($notification->messages())->toHaveCount(count($value['messages'] ?? []))
-        ->and([...$notification->statuses(), ...$notification->payments()])->toHaveCount(count($value['statuses'] ?? []));
+        ->and([...$notification->statuses(), ...$notification->payments()])->toHaveCount($calls ? 0 : count($value['statuses'] ?? []))
+        ->and($notification->calls())->toHaveCount($calls ? count($value['calls'] ?? []) + count($value['statuses'] ?? []) : 0);
 })->with(fn (): array => glob(__DIR__.'/../../Fixtures/webhooks/*.json'));
 
 it('keeps fields it does not model, such as account updates', function (): void {

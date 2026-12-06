@@ -90,6 +90,15 @@ Every `GraphException` carries Meta's details:
 | `TemplatePaused` | 132015, 132016 | The template was paused for low quality. |
 | `FlowBlocked`, `FlowThrottled` | 132068, 132069 | The flow is blocked or throttled because of its endpoint's health. |
 | `PhoneNumberNotRegistered` | 133010 | The business phone number isn't registered. |
+| `CallingUnavailable` | 138000, 138013–138015, 138018, 138039 | Calling isn't on, is paused, or can't be turned on for the number. |
+| `RecipientUncallable` | 138001 | The user can't receive calls. |
+| `CallRateLimitExceeded` | 138002, 138005 | Too many calls at once or in a short time. Retry with backoff. |
+| `CallInProgress` | 138003 | A call with the user is already going on. |
+| `CallConnectionFailed` | 138004, 138007 | The call couldn't connect. Retry, and check the session you sent. |
+| `CallPermissionRequired` | 138006 | The user hasn't given permission to be called. |
+| `CallPermissionRequestLimitReached` | 138009 | The user was asked for call permission as often as allowed for now. |
+| `CallLimitReached` | 138012, 138037 | The number placed as many calls as it may in 24 hours. |
+| `CallPermissionAlreadyGranted` | 138017 | The user already gave permanent permission. |
 | `BlocklistFull` | 139101 | The blocklist holds its 64,000 users. |
 | `UsernameUnavailable` | 147001 | The username is taken or not allowed. |
 | `UsernameTransferRequired` | 147005 | Another of your numbers uses the username; request it with `transfer: true`. |
@@ -136,8 +145,8 @@ than one message.
 The package doesn't retry on its own, since whether a retry is safe depends on your
 application. The errors a later retry can get past implement
 `KeruStudio\WhatsAppCloudApi\Exceptions\Retryable`: `ThroughputExceeded`,
-`RateLimitExceeded`, `AppRateLimitExceeded`, `PairRateLimitExceeded`, `ServiceUnavailable`
-and `TransporterException`.
+`RateLimitExceeded`, `AppRateLimitExceeded`, `PairRateLimitExceeded`, `ServiceUnavailable`,
+`CallRateLimitExceeded`, `CallInProgress`, `CallConnectionFailed` and `TransporterException`.
 
 ```php
 use KeruStudio\WhatsAppCloudApi\Exceptions\Retryable;

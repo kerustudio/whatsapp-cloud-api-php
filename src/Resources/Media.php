@@ -6,12 +6,14 @@ namespace KeruStudio\WhatsAppCloudApi\Resources;
 
 use KeruStudio\WhatsAppCloudApi\Contracts\Resources\MediaContract;
 use KeruStudio\WhatsAppCloudApi\Contracts\TransporterContract;
+use KeruStudio\WhatsAppCloudApi\Exceptions\InvalidMedia;
 use KeruStudio\WhatsAppCloudApi\Exceptions\UnexpectedResponse;
 use KeruStudio\WhatsAppCloudApi\Exceptions\UntrustedMediaUrl;
 use KeruStudio\WhatsAppCloudApi\Media\Media as MediaReference;
 use KeruStudio\WhatsAppCloudApi\Media\MediaFile;
 use KeruStudio\WhatsAppCloudApi\Responses\Media\DownloadedMedia;
 use KeruStudio\WhatsAppCloudApi\Responses\Media\MediaInfo;
+use KeruStudio\WhatsAppCloudApi\Support\Data;
 use KeruStudio\WhatsAppCloudApi\Transporters\Multipart;
 use KeruStudio\WhatsAppCloudApi\Transporters\Payload;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Messages\ReceivedMedia;
@@ -21,6 +23,8 @@ final readonly class Media implements MediaContract
     /**
      * Hosts Meta serves media from. The access token is never sent anywhere else.
      */
+    private const VOICEMAIL_ANNOUNCEMENT = 'call_voicemail_announcement';
+
     private const TRUSTED_HOSTS = ['fbsbx.com', 'facebook.com', 'fbcdn.net', 'whatsapp.net'];
 
     public function __construct(
@@ -39,6 +43,27 @@ final readonly class Media implements MediaContract
         $id = $data['id'] ?? null;
 
         return MediaReference::id(is_string($id) ? $id : throw UnexpectedResponse::missing('media ID', $data));
+    }
+
+    /**
+     * Uploads a voicemail announcement: Ogg Opus audio under 60 seconds, which can't be sent as
+     * a message.
+     */
+    public function uploadVoicemailAnnouncement(MediaFile $file, ?string $description = null): string
+    {
+        if (! str_starts_with($file->mimeType, 'audio/ogg')) {
+            throw InvalidMedia::voicemailAnnouncement($file->mimeType);
+        }
+
+        $fields = ['messaging_product' => 'whatsapp', 'type' => $file->mimeType, 'use_case' => self::VOICEMAIL_ANNOUNCEMENT];
+
+        if ($description !== null) {
+            $fields['description'] = $description;
+        }
+
+        $data = $this->transporter->request(Payload::upload($this->phoneNumberId.'/media', new Multipart($fields, ['file' => $file])));
+
+        return Data::string($data, 'id') ?? throw UnexpectedResponse::missing('media ID', $data);
     }
 
     public function retrieve(string $mediaId): MediaInfo

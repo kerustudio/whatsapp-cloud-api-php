@@ -11,6 +11,8 @@ use KeruStudio\WhatsAppCloudApi\Resources\BlockedUsers;
 use KeruStudio\WhatsAppCloudApi\Resources\BusinessProfile;
 use KeruStudio\WhatsAppCloudApi\Resources\BusinessUsernames;
 use KeruStudio\WhatsAppCloudApi\Resources\CallPermissions;
+use KeruStudio\WhatsAppCloudApi\Resources\Calls;
+use KeruStudio\WhatsAppCloudApi\Resources\CallSettings;
 use KeruStudio\WhatsAppCloudApi\Resources\CommerceSettings;
 use KeruStudio\WhatsAppCloudApi\Resources\ContactBook;
 use KeruStudio\WhatsAppCloudApi\Resources\Flows;
@@ -100,6 +102,16 @@ final readonly class Client implements ClientContract
     public function callPermissions(): CallPermissions
     {
         return new CallPermissions($this->transporter, $this->phoneNumberId);
+    }
+
+    public function calls(): Calls
+    {
+        return new Calls($this->transporter, $this->phoneNumberId);
+    }
+
+    public function callSettings(): CallSettings
+    {
+        return new CallSettings($this->transporter, $this->phoneNumberId);
     }
 
     public function payments(): Payments

@@ -13,4 +13,12 @@ final class AudioMessage extends IncomingMessage
     {
         parent::__construct($envelope);
     }
+
+    /**
+     * Whether it is a voicemail, whose ID is the call's.
+     */
+    public function isVoicemail(): bool
+    {
+        return str_starts_with($this->id, 'wacid.');
+    }
 }

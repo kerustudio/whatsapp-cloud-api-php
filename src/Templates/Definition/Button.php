@@ -22,6 +22,12 @@ final readonly class Button
 
     public const MAX_COPY_CODE_LENGTH = 20;
 
+    public const MAX_VOICE_CALL_TEXT_LENGTH = 20;
+
+    public const MIN_VOICE_CALL_TTL_MINUTES = 1440;
+
+    public const MAX_VOICE_CALL_TTL_MINUTES = 43200;
+
     /**
      * @param  array<string, mixed>  $fields
      */
@@ -82,7 +88,7 @@ final readonly class Button
     }
 
     /**
-     * Opens a published flow. With a screen, the flow opens on it; without, it starts by
+     * Opens a published flow, on the screen if one is given. Without one, the flow starts by
      * asking your endpoint for data.
      */
     public static function flow(string $text, string $flowId, ?string $navigateScreen = null): self
@@ -137,6 +143,22 @@ final readonly class Button
         }
 
         return self::otp('zero_tap', $text, $autofillText, $apps, ['zero_tap_terms_accepted' => true]);
+    }
+
+    /**
+     * A button that calls the number sending the template.
+     *
+     * @param  string|null  $text  The label, up to 20 characters. WhatsApp shows "Call Now" without one.
+     * @param  int|null  $ttlMinutes  How long the button works, from 1 to 30 days in minutes. Each send can change it.
+     */
+    public static function voiceCall(?string $text = null, ?int $ttlMinutes = null): self
+    {
+        $fields = array_filter([
+            'text' => Guard::optionalText($text, self::MAX_VOICE_CALL_TEXT_LENGTH, 'call button text'),
+            'ttl_minutes' => Guard::range($ttlMinutes, self::MIN_VOICE_CALL_TTL_MINUTES, self::MAX_VOICE_CALL_TTL_MINUTES, 'call button time to live'),
+        ], static fn (string|int|null $value): bool => $value !== null);
+
+        return new self('voice_call', $fields);
     }
 
     /**

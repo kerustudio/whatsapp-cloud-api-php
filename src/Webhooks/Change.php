@@ -27,6 +27,7 @@ final readonly class Change
      */
     private const VALUES = [
         MessagesValue::class,
+        CallsValue::class,
         UsernameUpdate::class,
         TemplateStatusUpdate::class,
         TemplateQualityUpdate::class,
@@ -71,8 +72,8 @@ final readonly class Change
     }
 
     /**
-     * The updates the change carries: its messages, statuses and payments, its group events,
-     * or the account event it is.
+     * The updates the change carries: its messages, statuses and payments, its call events,
+     * its group events, or the account event it is.
      *
      * @return list<Update>
      */
@@ -86,16 +87,20 @@ final readonly class Change
             return $this->parsed->events;
         }
 
+        if ($this->parsed instanceof CallsValue) {
+            return [...$this->parsed->events, ...$this->parsed->statuses];
+        }
+
         return $this->parsed instanceof Update ? [$this->parsed] : [];
     }
 
     /**
-     * The business phone number a message or group change came to, so replies can go out from
-     * the same number. Account events belong to the business account and have none.
+     * The business phone number a message, call or group change came to, so replies can go out
+     * from the same number. Account events belong to the business account and have none.
      */
     public function phoneNumberId(): ?string
     {
-        if ($this->parsed instanceof MessagesValue || $this->parsed instanceof GroupsValue) {
+        if ($this->parsed instanceof MessagesValue || $this->parsed instanceof CallsValue || $this->parsed instanceof GroupsValue) {
             return $this->parsed->metadata->phoneNumberId;
         }
 
@@ -105,6 +110,11 @@ final readonly class Change
     public function messages(): ?MessagesValue
     {
         return $this->parsedAs(MessagesValue::class);
+    }
+
+    public function calls(): ?CallsValue
+    {
+        return $this->parsedAs(CallsValue::class);
     }
 
     public function groups(): ?GroupsValue

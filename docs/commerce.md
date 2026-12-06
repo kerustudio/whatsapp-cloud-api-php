@@ -1,14 +1,14 @@
-# Commerce and calling
+# Commerce
 
-Show products from your Meta catalog, take orders, collect delivery addresses and ask
-permission to call. For order details and payments, see [Payments](payments.md).
+Show products from your Meta catalog, take orders and collect delivery addresses. For order
+details and payments, see [Payments](payments.md). Call permissions are covered in
+[Calling](calling.md#call-permissions).
 
 - [Catalog and product messages](#catalog-and-product-messages)
 - [Product templates](#product-templates)
 - [Orders from the cart](#orders-from-the-cart)
 - [Commerce settings](#commerce-settings)
 - [Address messages](#address-messages)
-- [Call permissions](#call-permissions)
 
 Products are named by their retailer ID: the SKU, shown as "Content ID" in Commerce
 Manager.
@@ -184,40 +184,3 @@ $router = Router::make()->on(Filter::of(AddressReply::class), function (AddressR
     }
 });
 ```
-
-## Call permissions
-
-Before calling a user, your business needs their permission. Within a conversation, ask
-with a `CallPermissionRequest`; outside one, send a template defined with
-`->callPermissionRequest()`, in the marketing or utility category.
-
-```php
-use KeruStudio\WhatsAppCloudApi\Messages\Interactive\CallPermissionRequest;
-
-$whatsapp->messages()->send(
-    CallPermissionRequest::to('+16505551234')->body('Can we call you to arrange your delivery?'),
-);
-```
-
-Users can be asked at most once a day and twice a week. Their answer arrives as a
-`CallPermissionReply`: `isAccepted()`, `isPermanent`, `expiresAt` for a temporary permission,
-and `isAutomatic()` when WhatsApp decided rather than the user, as for a revocation.
-
-Check the permission and the limits on asking and calling before you act:
-
-```php
-$permission = $whatsapp->callPermissions()->retrieve('+16505551234');
-
-if ($permission->canStartCall()) {
-    // Place the call.
-} elseif ($permission->canRequestPermission()) {
-    // Ask again.
-}
-
-$permission->status();     // CallPermissionStatus::Temporary, Permanent or NoPermission
-$permission->expiresAt;    // when a temporary permission ends
-```
-
-`retrieve()` takes a phone number, a BSUID or a `User`. Each of `$permission->actions`
-reports whether it's allowed and its `limits`: the period, how many are allowed, how many
-are used, and when the count resets.

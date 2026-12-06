@@ -28,8 +28,9 @@ $whatsapp->messages()->send(Text::to('+16505551234')->body('Your table for 4 is 
 - **Flows**: a Flow JSON builder, flow management, sending and answers, and the
   endpoint's public key. The encrypted data endpoint itself is handled by
   [`kerustudio/whatsapp-flows-crypto-php`](https://github.com/kerustudio/whatsapp-flows-crypto-php).
-- **Commerce and calling**: catalog and product messages, commerce settings, address
-  messages and call permissions.
+- **Commerce**: catalog and product messages, commerce settings and address messages.
+- **Calling**: call settings, call permissions, placing and answering calls, recording,
+  transcription, voicemail, call buttons and the call webhooks.
 - **Payments**: order details and order status messages for India and Brazil, payment
   lookups, refunds, payment templates and payment configurations.
 - **Testing**: a `ClientFake` with assertions, so your own tests never call Meta.
@@ -180,8 +181,9 @@ router, read the parts directly: `$notification->messages()`,
   update type
 - [Flows](docs/flows.md): building Flow JSON, publishing, sending and endpoints
 - [Groups, BSUIDs and usernames](docs/groups.md)
-- [Commerce and calling](docs/commerce.md): catalogs, products, addresses and call
-  permissions
+- [Commerce](docs/commerce.md): catalogs, products, orders and addresses
+- [Calling](docs/calling.md): call settings, permissions, placing and answering calls,
+  recording, voicemail and call webhooks
 - [Payments](docs/payments.md): orders in India and Brazil, refunds and configurations
 - [Testing with fakes](docs/testing.md)
 - [Errors and exceptions](docs/errors.md)

@@ -61,6 +61,15 @@ final class Assert
         }
     }
 
+    public static function range(int $value, int $min, int $max, string $field): int
+    {
+        if ($value < $min || $value > $max) {
+            throw InvalidMessage::outOfRange($field, $value, $min, $max);
+        }
+
+        return $value;
+    }
+
     public static function url(string $url, string $field): string
     {
         $scheme = parse_url($url, PHP_URL_SCHEME);

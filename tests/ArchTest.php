@@ -8,6 +8,7 @@ use KeruStudio\WhatsAppCloudApi\Factory;
 use KeruStudio\WhatsAppCloudApi\Messages\Interactive\InteractiveMessage;
 use KeruStudio\WhatsAppCloudApi\Messages\MediaMessage;
 use KeruStudio\WhatsAppCloudApi\Messages\Message;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Calls\CallEvent;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Groups\GroupEvent;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Messages\IncomingMessage;
 
@@ -31,7 +32,7 @@ arch('concrete classes are final')
     ->expect('KeruStudio\WhatsAppCloudApi')
     ->classes()
     ->toBeFinal()
-    ->ignoring([GraphException::class, Message::class, MediaMessage::class, InteractiveMessage::class, IncomingMessage::class, GroupEvent::class]);
+    ->ignoring([GraphException::class, Message::class, MediaMessage::class, InteractiveMessage::class, IncomingMessage::class, GroupEvent::class, CallEvent::class]);
 
 arch('exceptions share a marker interface')
     ->expect('KeruStudio\WhatsAppCloudApi\Exceptions')

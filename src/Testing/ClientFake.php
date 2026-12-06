@@ -53,6 +53,10 @@ final readonly class ClientFake implements ClientContract
 
     private CallPermissionsFake $callPermissions;
 
+    private CallsFake $calls;
+
+    private CallSettingsFake $callSettings;
+
     private PaymentsFake $payments;
 
     private PaymentConfigurationsFake $paymentConfigurations;
@@ -73,6 +77,8 @@ final readonly class ClientFake implements ClientContract
         $this->businessProfile = new BusinessProfileFake;
         $this->commerceSettings = new CommerceSettingsFake;
         $this->callPermissions = new CallPermissionsFake;
+        $this->calls = new CallsFake;
+        $this->callSettings = new CallSettingsFake;
         $this->payments = new PaymentsFake;
         $this->paymentConfigurations = new PaymentConfigurationsFake;
     }
@@ -145,6 +151,16 @@ final readonly class ClientFake implements ClientContract
     public function callPermissions(): CallPermissionsFake
     {
         return $this->callPermissions;
+    }
+
+    public function calls(): CallsFake
+    {
+        return $this->calls;
+    }
+
+    public function callSettings(): CallSettingsFake
+    {
+        return $this->callSettings;
     }
 
     public function payments(): PaymentsFake

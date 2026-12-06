@@ -18,6 +18,11 @@ interface MediaContract
     public function upload(MediaFile $file): Media;
 
     /**
+     * Uploads a voicemail announcement and returns its media ID.
+     */
+    public function uploadVoicemailAnnouncement(MediaFile $file, ?string $description = null): string;
+
+    /**
      * Looks up a media ID, from an upload or a webhook, for its short-lived download URL.
      */
     public function retrieve(string $mediaId): MediaInfo;

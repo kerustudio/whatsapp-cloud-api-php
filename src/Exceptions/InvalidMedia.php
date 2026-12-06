@@ -35,4 +35,9 @@ final class InvalidMedia extends InvalidArgumentException implements WhatsAppExc
     {
         return new self("A group picture must be a JPEG, not [{$mimeType}].");
     }
+
+    public static function voicemailAnnouncement(string $mimeType): self
+    {
+        return new self("A voicemail announcement must be Ogg Opus audio, not [{$mimeType}].");
+    }
 }

@@ -64,6 +64,7 @@ foreach ($notification->statuses() as $status) {
 | `statuses()` | Status updates for messages you sent. |
 | `payments()` | Payment status updates. See [Payments](payments.md). |
 | `groupEvents()` | Group lifecycle, participant and settings events. See [Groups](groups.md). |
+| `calls()` | Call events and the statuses of calls you placed. See [Calling](calling.md#call-webhooks). |
 | `errors()` | Errors Meta reports outside a message or status. |
 | `templateStatusUpdates()`, `templateQualityUpdates()`, `templateCategoryUpdates()`, `templateComponentsUpdates()` | Template events. |
 | `phoneNumberQualityUpdates()`, `phoneNumberNameUpdates()`, `usernameUpdates()`, `flowEvents()` | Account events. |

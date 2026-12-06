@@ -8,6 +8,7 @@ use Closure;
 use KeruStudio\WhatsAppCloudApi\Exceptions\InvalidRequest;
 use KeruStudio\WhatsAppCloudApi\Identity\Group;
 use KeruStudio\WhatsAppCloudApi\Identity\User;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Calls\CallEvent;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Messages\AudioMessage;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Messages\ButtonMessage;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Messages\ButtonReply;
@@ -195,6 +196,16 @@ final readonly class Filter
     {
         return self::when(static fn (Update $update): bool => $update instanceof Status
             && ($statuses === [] || in_array($update->status(), $statuses, true)));
+    }
+
+    /**
+     * Call events, or only those of the classes, such as `CallConnected::class`.
+     *
+     * @param  class-string<CallEvent>  ...$events
+     */
+    public static function call(string ...$events): self
+    {
+        return self::of(...($events === [] ? [CallEvent::class] : $events));
     }
 
     /**
