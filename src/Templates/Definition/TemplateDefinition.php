@@ -32,6 +32,8 @@ final class TemplateDefinition
 
     private bool $allowCategoryChange = false;
 
+    private bool $linkTracking = true;
+
     private function __construct(
         public readonly string $name,
         public readonly string $language,
@@ -44,11 +46,19 @@ final class TemplateDefinition
             throw InvalidRequest::invalid('template category', 'FREE_SERVICE is assigned by Meta and cannot be chosen');
         }
 
+        return new self(self::name($name), Guard::filled($language, 'template language'), $category);
+    }
+
+    /**
+     * A template name: at most 512 lowercase letters, digits and underscores.
+     */
+    public static function name(string $name): string
+    {
         if (strlen($name) > self::MAX_NAME_LENGTH || preg_match('/^[a-z0-9_]+$/', $name) !== 1) {
             throw InvalidRequest::invalid("template name [{$name}]", 'must be at most 512 lowercase letters, digits and underscores');
         }
 
-        return new self($name, Guard::filled($language, 'template language'), $category);
+        return $name;
     }
 
     public static function marketing(string $name, string $language): self
@@ -105,6 +115,17 @@ final class TemplateDefinition
     }
 
     /**
+     * Stops Meta tracking clicks on the template's URL buttons, which it does by default.
+     */
+    public function withoutLinkTracking(): self
+    {
+        $copy = clone $this;
+        $copy->linkTracking = false;
+
+        return $copy;
+    }
+
+    /**
      * The request body for creating the template.
      *
      * @return array<string, mixed>
@@ -137,6 +158,10 @@ final class TemplateDefinition
 
         if ($this->allowCategoryChange) {
             $body['allow_category_change'] = true;
+        }
+
+        if (! $this->linkTracking) {
+            $body['cta_url_link_tracking_opted_out'] = true;
         }
 
         return $body;

@@ -39,6 +39,8 @@ final readonly class ClientFake implements ClientContract
 
     private TemplatesFake $templates;
 
+    private TemplateGroupsFake $templateGroups;
+
     private UploadsFake $uploads;
 
     private FlowsFake $flows;
@@ -72,6 +74,7 @@ final readonly class ClientFake implements ClientContract
         $this->username = new BusinessUsernamesFake;
         $this->contactBook = new ContactBookFake;
         $this->templates = new TemplatesFake;
+        $this->templateGroups = new TemplateGroupsFake($this->templates);
         $this->uploads = new UploadsFake;
         $this->flows = new FlowsFake;
         $this->phoneNumber = new PhoneNumberFake($phoneNumberId);
@@ -119,6 +122,11 @@ final readonly class ClientFake implements ClientContract
     public function templates(): TemplatesFake
     {
         return $this->templates;
+    }
+
+    public function templateGroups(): TemplateGroupsFake
+    {
+        return $this->templateGroups;
     }
 
     public function uploads(): UploadsFake

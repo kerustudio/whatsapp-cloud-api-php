@@ -12,14 +12,16 @@ use KeruStudio\WhatsAppCloudApi\Templates\TemplateStatus;
 
 /**
  * A template as Meta stores it. Status and category stay as sent, since Meta adds values,
- * and {@see status()} and {@see category()} read them.
+ * and {@see status()} and {@see category()} read them. Templates created from the Template
+ * Library name the library template, and their parameters are checked against its types
+ * when sent.
  */
 final readonly class TemplateInfo
 {
     /**
      * Fields requested for every template.
      */
-    public const FIELDS = 'id,name,language,status,category,sub_category,parameter_format,components,rejected_reason,quality_score,message_send_ttl_seconds,last_updated_time';
+    public const FIELDS = 'id,name,language,status,category,sub_category,parameter_format,components,rejected_reason,quality_score,message_send_ttl_seconds,cta_url_link_tracking_opted_out,library_template_name,last_updated_time';
 
     /**
      * @param  list<array<string, mixed>>  $components
@@ -37,6 +39,8 @@ final readonly class TemplateInfo
         public ?string $rejectedReason,
         public ?string $qualityScore,
         public ?int $timeToLive,
+        public bool $linkTrackingOptedOut,
+        public ?string $libraryTemplateName,
         public ?DateTimeImmutable $updatedAt,
         public array $raw,
     ) {}
@@ -66,6 +70,8 @@ final readonly class TemplateInfo
             $reason === 'NONE' ? null : $reason,
             Data::string(Data::object($data, 'quality_score'), 'score') ?? Data::string($data, 'quality_score'),
             Data::int($data, 'message_send_ttl_seconds'),
+            Data::bool($data, 'cta_url_link_tracking_opted_out'),
+            Data::string($data, 'library_template_name'),
             Data::time($data, 'last_updated_time'),
             $data,
         );

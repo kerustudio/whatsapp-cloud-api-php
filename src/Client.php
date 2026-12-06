@@ -24,6 +24,7 @@ use KeruStudio\WhatsAppCloudApi\Resources\PaymentConfigurations;
 use KeruStudio\WhatsAppCloudApi\Resources\Payments;
 use KeruStudio\WhatsAppCloudApi\Resources\PhoneNumber;
 use KeruStudio\WhatsAppCloudApi\Resources\PhoneNumbers;
+use KeruStudio\WhatsAppCloudApi\Resources\TemplateGroups;
 use KeruStudio\WhatsAppCloudApi\Resources\Templates;
 use KeruStudio\WhatsAppCloudApi\Resources\Uploads;
 
@@ -72,6 +73,14 @@ final readonly class Client implements ClientContract
     public function templates(): Templates
     {
         return new Templates($this->transporter, $this->businessAccountId ?? throw InvalidConfiguration::businessAccountRequired('Templates'));
+    }
+
+    /**
+     * @throws InvalidConfiguration when the client has no WhatsApp Business Account ID
+     */
+    public function templateGroups(): TemplateGroups
+    {
+        return new TemplateGroups($this->transporter, $this->businessAccountId ?? throw InvalidConfiguration::businessAccountRequired('Template groups'));
     }
 
     /**

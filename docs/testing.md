@@ -96,7 +96,8 @@ would do for you:
 | Fake | Helpers |
 | --- | --- |
 | `media()` | `add($mediaId, $contents, $mimeType)` (or `ClientFake::withMedia()`), `uploads()`, `deleted()` |
-| `templates()` | `setStatus($templateId, TemplateStatus::Approved)`, as review would |
+| `templates()` | `setStatus($templateId, TemplateStatus::Approved)`, as review would. `addLibraryTemplate($id, $name, $fields)`, `setComparison($templateId, $otherTemplateId, $comparison)`, `migrations()`. Archiving follows Meta's rules and restores the earlier status. |
+| `templateGroups()` | Groups of the fake's templates, with Meta's unique names and one group per template |
 | `flows()` | `setStatus($flowId, FlowStatus::Blocked)`, as endpoint monitoring would |
 | `groups()` | `addParticipant($group, $user)` and `addJoinRequest($group, $user)`, as if people used the invite link. Created groups exist at once, as `fake-group-1`, `fake-group-2`… |
 | `blockedUsers()` | `isBlocked($user)` |

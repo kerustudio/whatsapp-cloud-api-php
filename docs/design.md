@@ -501,3 +501,12 @@ pub fn routes(whatsapp: &mut WhatsAppRouter) {
   sample shows. Template conversion metrics have no documented response shape, so any
   other number on a template data point is kept under its own name. Lookback limits need
   the current time and are left to Meta.
+- Template readings: the Template Library page's sample request calls
+  `/<WABA_ID>/message_templates?search=` and its sample response is one bare template, but
+  the endpoint it documents is `GET /message_template_library`, which the groups docs also
+  call, so that is used, and its results are read as a `data` list. Library button inputs
+  are shown as a single-quoted string, while the API reference types them as an array of
+  objects, which is what is sent. Comparison documents `start` and `end` as Unix timestamps,
+  but its sample sends milliseconds, so seconds are sent. Template groups have no documented
+  list endpoint, so none is offered. Click tracking is turned off with the template's current
+  category, as the analytics page requires.

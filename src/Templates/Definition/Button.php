@@ -54,7 +54,7 @@ final readonly class Button
         Guard::text($url, self::MAX_URL_LENGTH, 'button URL');
         $fields = ['text' => self::label($text), 'url' => $url];
 
-        if (! self::hasUrlVariable($url)) {
+        if (! self::urlHasVariable($url)) {
             if ($example !== null) {
                 throw InvalidRequest::invalid('button URL', 'has an example but no variable');
             }
@@ -241,7 +241,10 @@ final readonly class Button
     /**
      * Whether the URL ends with its one variable, {{1}}, the only form Meta documents.
      */
-    private static function hasUrlVariable(string $url): bool
+    /**
+     * Whether a button URL ends with its one variable, `{{1}}`. Any other variable is refused.
+     */
+    public static function urlHasVariable(string $url): bool
     {
         $count = preg_match_all('/\{\{([^}]*)\}\}/', $url, $matches);
 

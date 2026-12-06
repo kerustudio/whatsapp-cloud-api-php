@@ -19,7 +19,8 @@ $whatsapp->messages()->send(Text::to('+16505551234')->body('Your table for 4 is 
   messages: reply buttons, lists, call-to-action links, flows, carousels, location and
   contact requests.
 - **Templates**: send any template, and define, create, edit and delete them, with Meta's
-  component rules checked before review.
+  component rules checked before review. The Template Library, comparison, archiving,
+  migration and template groups.
 - **Webhooks**: signature verification, the subscription challenge, and typed messages,
   statuses, account events and WhatsApp Business app echoes and history, sent to handlers by
   a router.

@@ -24,6 +24,8 @@ final class TemplateUpdate
 
     private ?int $timeToLive = null;
 
+    private ?bool $linkTracking = null;
+
     public static function make(): self
     {
         return new self;
@@ -57,6 +59,20 @@ final class TemplateUpdate
     }
 
     /**
+     * Turns button click tracking on or off. Meta asks for the template's current category
+     * with it, and a different category sends the template back to review.
+     *
+     * @see https://developers.facebook.com/documentation/business-messaging/whatsapp/analytics#disabling-button-click-analytics
+     */
+    public function linkTracking(bool $tracked): self
+    {
+        $copy = clone $this;
+        $copy->linkTracking = $tracked;
+
+        return $copy;
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function toArray(): array
@@ -78,6 +94,14 @@ final class TemplateUpdate
 
         if ($this->timeToLive !== null) {
             $body['message_send_ttl_seconds'] = $this->timeToLive;
+        }
+
+        if ($this->linkTracking !== null) {
+            if (! $this->category instanceof TemplateCategory) {
+                throw InvalidRequest::invalid('link tracking change', "needs the template's current category");
+            }
+
+            $body['cta_url_link_tracking_opted_out'] = ! $this->linkTracking;
         }
 
         if ($body === []) {
