@@ -69,6 +69,8 @@ Every `GraphException` carries Meta's details:
 
 | Exception | Meta code | Meaning |
 | --- | --- | --- |
+| `ServiceUnavailable` | 2, 131016, 133004 | Meta's service is temporarily down or overloaded. |
+| `AppRateLimitExceeded` | 4 | The Meta app reached its API call rate limit. |
 | `AccessTokenExpired` | 190 | The access token expired or was revoked. |
 | `RateLimitExceeded` | 80007 | The business account reached its API rate limit. |
 | `ThroughputExceeded` | 130429 | Message throughput reached. Retry with backoff. |
@@ -132,8 +134,23 @@ than one message.
 ## Retrying
 
 The package doesn't retry on its own, since whether a retry is safe depends on your
-application. Errors worth retrying later, with backoff, are `ThroughputExceeded`,
-`RateLimitExceeded`, `PairRateLimitExceeded` and `TransporterException`. A send that timed
-out may still have reached Meta, so a retry can deliver the message twice; check the status
-webhooks first when duplicates matter. Don't retry the other errors unchanged: they need a
-different message, a template, or a fix on your side.
+application. The errors a later retry can get past implement
+`KeruStudio\WhatsAppCloudApi\Exceptions\Retryable`: `ThroughputExceeded`,
+`RateLimitExceeded`, `AppRateLimitExceeded`, `PairRateLimitExceeded`, `ServiceUnavailable`
+and `TransporterException`.
+
+```php
+use KeruStudio\WhatsAppCloudApi\Exceptions\Retryable;
+
+try {
+    $whatsapp->messages()->send(Text::to('+16505551234')->body('Your table is ready.'));
+} catch (Retryable $exception) {
+    // Send it again later, with backoff.
+}
+```
+
+A send that timed out may still have reached Meta, so a retry can deliver the message twice;
+check the status webhooks first when duplicates matter. Don't retry the other errors
+unchanged: they need a different message, a template, or a fix on your side.
+`MarketingMessageNotDelivered` isn't marked: Meta asks you to wait at least 24 hours, and
+says a retry doesn't guarantee delivery.

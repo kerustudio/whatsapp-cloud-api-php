@@ -23,6 +23,8 @@ abstract class GraphException extends RuntimeException implements WhatsAppExcept
      * @var array<int, class-string<self>>
      */
     private const CLASSES = [
+        2 => ServiceUnavailable::class,
+        4 => AppRateLimitExceeded::class,
         190 => AccessTokenExpired::class,
         80007 => RateLimitExceeded::class,
         130429 => ThroughputExceeded::class,
@@ -33,6 +35,7 @@ abstract class GraphException extends RuntimeException implements WhatsAppExcept
         131049 => MarketingMessageNotDelivered::class,
         131050 => MarketingOptedOut::class,
         131053 => MediaUploadFailed::class,
+        131016 => ServiceUnavailable::class,
         131056 => PairRateLimitExceeded::class,
         131062 => BsuidRecipientNotSupported::class,
         132000 => TemplateParametersMismatch::class,
@@ -43,6 +46,7 @@ abstract class GraphException extends RuntimeException implements WhatsAppExcept
         132016 => TemplatePaused::class,
         132068 => FlowBlocked::class,
         132069 => FlowThrottled::class,
+        133004 => ServiceUnavailable::class,
         133010 => PhoneNumberNotRegistered::class,
         139101 => BlocklistFull::class,
         147001 => UsernameUnavailable::class,

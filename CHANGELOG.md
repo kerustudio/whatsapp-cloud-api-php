@@ -23,5 +23,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Commerce settings and call permission lookups.
 - Payments in India and Brazil: orders with computed totals, every payment method Meta documents, payment lookups and refunds in India, and payment configurations.
 - Typed exceptions for the Graph API errors worth handling on their own, and webhook errors convertible to the same exceptions.
+- A `Retryable` marker on the errors a later retry can get past: rate limits, throughput, temporary outages and network failures.
 - `Testing\ClientFake` with assertions, and a fake for every resource that follows Meta's rules.
 - Guides for every part of the package in `docs/`.

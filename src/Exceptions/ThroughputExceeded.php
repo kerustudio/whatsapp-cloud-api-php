@@ -7,4 +7,4 @@ namespace KeruStudio\WhatsAppCloudApi\Exceptions;
 /**
  * Cloud API message throughput has been reached (130429). Retry with backoff.
  */
-final class ThroughputExceeded extends GraphException {}
+final class ThroughputExceeded extends GraphException implements Retryable {}

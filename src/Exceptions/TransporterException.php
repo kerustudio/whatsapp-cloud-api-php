@@ -10,7 +10,7 @@ use RuntimeException;
 /**
  * The request never got an answer: a network failure, a timeout or a refused connection.
  */
-final class TransporterException extends RuntimeException implements WhatsAppException
+final class TransporterException extends RuntimeException implements Retryable
 {
     public function __construct(ClientExceptionInterface $exception)
     {
