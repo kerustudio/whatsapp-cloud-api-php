@@ -10,7 +10,9 @@ use KeruStudio\WhatsAppCloudApi\PhoneNumbers\CodeMethod;
 use KeruStudio\WhatsAppCloudApi\PhoneNumbers\ConversationalAutomation;
 use KeruStudio\WhatsAppCloudApi\Resources\PhoneNumber;
 use KeruStudio\WhatsAppCloudApi\Responses\Health\HealthStatus;
+use KeruStudio\WhatsAppCloudApi\Responses\PhoneNumbers\BusinessPublicKey;
 use KeruStudio\WhatsAppCloudApi\Responses\PhoneNumbers\PhoneNumberInfo;
+use KeruStudio\WhatsAppCloudApi\Support\Guard;
 use PHPUnit\Framework\Assert;
 use SensitiveParameter;
 
@@ -31,6 +33,8 @@ final class PhoneNumberFake implements PhoneNumberContract
     private ?CodeMethod $codeRequestedBy = null;
 
     private ConversationalAutomation $automation;
+
+    private ?string $publicKey = null;
 
     public function __construct(private readonly string $phoneNumberId = 'fake-phone-number')
     {
@@ -130,6 +134,16 @@ final class PhoneNumberFake implements PhoneNumberContract
         }
 
         $this->automation = $merged;
+    }
+
+    public function businessPublicKey(): BusinessPublicKey
+    {
+        return new BusinessPublicKey($this->publicKey, $this->publicKey === null ? null : BusinessPublicKey::VALID);
+    }
+
+    public function setBusinessPublicKey(string $publicKey): void
+    {
+        $this->publicKey = Guard::filled($publicKey, 'business public key');
     }
 
     /**

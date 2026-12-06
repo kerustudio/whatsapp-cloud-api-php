@@ -7,6 +7,7 @@ namespace KeruStudio\WhatsAppCloudApi\Contracts\Resources;
 use KeruStudio\WhatsAppCloudApi\PhoneNumbers\CodeMethod;
 use KeruStudio\WhatsAppCloudApi\PhoneNumbers\ConversationalAutomation;
 use KeruStudio\WhatsAppCloudApi\Responses\Health\HealthStatus;
+use KeruStudio\WhatsAppCloudApi\Responses\PhoneNumbers\BusinessPublicKey;
 use KeruStudio\WhatsAppCloudApi\Responses\PhoneNumbers\PhoneNumberInfo;
 
 interface PhoneNumberContract
@@ -28,4 +29,11 @@ interface PhoneNumberContract
     public function automation(): ConversationalAutomation;
 
     public function configureAutomation(ConversationalAutomation $automation): void;
+
+    public function businessPublicKey(): BusinessPublicKey;
+
+    /**
+     * Uploads the public key of the 2048-bit RSA key pair your flow endpoint decrypts with.
+     */
+    public function setBusinessPublicKey(string $publicKey): void;
 }

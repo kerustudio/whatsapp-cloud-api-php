@@ -147,6 +147,40 @@ it('reads the current conversational components', function (): void {
         ->and($automation->welcomeMessage)->toBeFalse();
 });
 
+it('sets and reads the business public key for flow endpoints as Meta documents', function (): void {
+    $key = "-----BEGIN PUBLIC KEY-----\nAAA\n-----END PUBLIC KEY-----";
+    [$client, $graph] = fakeGraph([
+        graphJson(['success' => true]),
+        graphJson(['business_public_key' => $key, 'business_public_key_signature_status' => 'VALID']),
+        graphJson(['business_public_key' => $key, 'business_public_key_signature_status' => 'MISMATCH']),
+    ]);
+
+    $client->phoneNumber()->setBusinessPublicKey($key);
+    $stored = $client->phoneNumber()->businessPublicKey();
+
+    expect($graph->request()->getMethod())->toBe('POST')
+        ->and($graph->request()->getUri()->getPath())->toEndWith('/106540352242922/whatsapp_business_encryption')
+        ->and($graph->body())->toBe(['business_public_key' => $key])
+        ->and($graph->request(1)->getMethod())->toBe('GET')
+        ->and($graph->request(1)->getUri()->getPath())->toEndWith('/106540352242922/whatsapp_business_encryption')
+        ->and($stored->key)->toBe($key)
+        ->and($stored->isValid())->toBeTrue()
+        ->and($client->phoneNumber()->businessPublicKey()->isValid())->toBeFalse()
+        ->and(fn () => $client->phoneNumber()->setBusinessPublicKey(' '))->toThrow(InvalidRequest::class);
+});
+
+it('fakes the business public key', function (): void {
+    $fake = new ClientFake;
+
+    expect($fake->phoneNumber()->businessPublicKey()->isValid())->toBeFalse();
+
+    $fake->phoneNumber()->setBusinessPublicKey('-----BEGIN PUBLIC KEY-----');
+
+    expect($fake->phoneNumber()->businessPublicKey())
+        ->key->toBe('-----BEGIN PUBLIC KEY-----')
+        ->isValid()->toBeTrue();
+});
+
 it('refuses conversational components over Meta\'s limits', function (Closure $build, string $message): void {
     expect($build)->toThrow(InvalidRequest::class, $message);
 })->with([

@@ -11,6 +11,7 @@ use KeruStudio\WhatsAppCloudApi\Exceptions\UnexpectedResponse;
 use KeruStudio\WhatsAppCloudApi\PhoneNumbers\CodeMethod;
 use KeruStudio\WhatsAppCloudApi\PhoneNumbers\ConversationalAutomation;
 use KeruStudio\WhatsAppCloudApi\Responses\Health\HealthStatus;
+use KeruStudio\WhatsAppCloudApi\Responses\PhoneNumbers\BusinessPublicKey;
 use KeruStudio\WhatsAppCloudApi\Responses\PhoneNumbers\PhoneNumberInfo;
 use KeruStudio\WhatsAppCloudApi\Support\Data;
 use KeruStudio\WhatsAppCloudApi\Support\Guard;
@@ -121,6 +122,27 @@ final readonly class PhoneNumber implements PhoneNumberContract
     public function configureAutomation(ConversationalAutomation $automation): void
     {
         $this->transporter->request(Payload::post($this->phoneNumberId.'/conversational_automation', $automation->toArray()));
+    }
+
+    /**
+     * The public key stored for flow endpoints, and whether Meta's signature of it is valid.
+     *
+     * @see https://developers.facebook.com/documentation/business-messaging/whatsapp/flows/guides/whatsapp-business-encryption
+     */
+    public function businessPublicKey(): BusinessPublicKey
+    {
+        return BusinessPublicKey::from($this->transporter->request(Payload::get($this->phoneNumberId.'/whatsapp_business_encryption')));
+    }
+
+    /**
+     * Uploads the public key of the 2048-bit RSA key pair your flow endpoint decrypts with,
+     * in PEM format. Each phone number needs it set.
+     */
+    public function setBusinessPublicKey(string $publicKey): void
+    {
+        $this->transporter->request(Payload::post($this->phoneNumberId.'/whatsapp_business_encryption', [
+            'business_public_key' => Guard::filled($publicKey, 'business public key'),
+        ]));
     }
 
     private function digits(string $value, string $field): string
