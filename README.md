@@ -25,7 +25,9 @@ $whatsapp->messages()->send(Text::to('+16505551234')->body('Your table for 4 is 
 - **Identity**: phone numbers, business-scoped user IDs (BSUIDs) and usernames, wherever
   Meta accepts them.
 - **Groups**: create and manage groups, invite links, join requests and group messages.
-- **Flows**: a Flow JSON builder, flow management, and the encrypted data endpoint.
+- **Flows**: a Flow JSON builder, flow management, sending and answers, and the
+  endpoint's public key. The encrypted data endpoint itself is handled by
+  [`kerustudio/whatsapp-flows-crypto-php`](https://github.com/kerustudio/whatsapp-flows-crypto-php).
 - **Commerce and calling**: catalog and product messages, commerce settings, address
   messages and call permissions.
 - **Payments**: order details and order status messages for India and Brazil, payment
