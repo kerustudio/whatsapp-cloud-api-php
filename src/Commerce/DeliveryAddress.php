@@ -48,11 +48,17 @@ final readonly class DeliveryAddress
     ) {}
 
     /**
+     * Fields the user left empty are null, so they aren't sent back as values.
+     *
      * @param  array<string, mixed>  $data  fields under Meta's names
      */
     public static function from(array $data): self
     {
-        return new self(...array_map(static fn (string $field): ?string => Data::string($data, $field), self::FIELDS));
+        return new self(...array_map(static function (string $field) use ($data): ?string {
+            $value = Data::string($data, $field);
+
+            return $value === '' ? null : $value;
+        }, self::FIELDS));
     }
 
     /**
