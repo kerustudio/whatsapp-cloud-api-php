@@ -167,8 +167,25 @@ Router::make()
 requests with HTTP 403. Reply to Meta with HTTP 200 quickly: if handling takes time, queue
 the updates and handle them after responding.
 
-Without the router, read the parts directly: `$notification->messages()`,
+See [Receiving webhooks](docs/webhooks.md) for every filter and update type. Without the
+router, read the parts directly: `$notification->messages()`,
 `statuses()`, `groupEvents()`, `payments()` or everything in order with `updates()`.
+
+## Guides
+
+- [Sending messages](docs/messages.md): text, media, locations, contacts, reactions,
+  interactive messages, replies, read receipts and groups
+- [Templates](docs/templates.md): sending them, and defining and managing them
+- [Receiving webhooks](docs/webhooks.md): verification, the router, filters and every
+  update type
+- [Flows](docs/flows.md): building Flow JSON, publishing, sending and endpoints
+- [Groups, BSUIDs and usernames](docs/groups.md)
+- [Commerce and calling](docs/commerce.md): catalogs, products, addresses and call
+  permissions
+- [Payments](docs/payments.md): orders in India and Brazil, refunds and configurations
+- [Testing with fakes](docs/testing.md)
+- [Errors and exceptions](docs/errors.md)
+- [Client setup and API versions](docs/configuration.md)
 
 ## Handling errors
 
@@ -196,7 +213,8 @@ try {
 Others include `AccessTokenExpired`, `RecipientUnreachable`, `TemplateNotFound`,
 `TemplateParametersMismatch`, `MarketingOptedOut` and `ThroughputExceeded`; see
 [`src/Exceptions`](src/Exceptions) for the full list. Mistakes caught before sending throw
-`InvalidMessage` (messages) or `InvalidRequest` (other calls).
+`InvalidMessage` (messages) or `InvalidRequest` (other calls). See
+[Errors and exceptions](docs/errors.md) for every class and when to retry.
 
 ## Testing your code
 
@@ -217,7 +235,7 @@ $whatsapp->assertSentTo('+16505551234');
 
 Each resource has a fake too, such as `$whatsapp->templates()` or `$whatsapp->payments()`,
 which keeps what you create in memory. `failNextWith()` makes the next call throw, to test
-your error handling.
+your error handling. See [Testing with fakes](docs/testing.md).
 
 ## Configuration
 
@@ -247,6 +265,9 @@ $whatsapp = WhatsApp::factory()
     ->withHttpClient($psr18Client, $requestFactory, $streamFactory)
     ->make();
 ```
+
+See [Client setup and API versions](docs/configuration.md) for timeouts, several phone
+numbers and what each setting unlocks.
 
 ## Contributing
 
