@@ -8,6 +8,7 @@ use KeruStudio\WhatsAppCloudApi\Media\Media;
 use KeruStudio\WhatsAppCloudApi\Media\MediaFile;
 use KeruStudio\WhatsAppCloudApi\Responses\Media\DownloadedMedia;
 use KeruStudio\WhatsAppCloudApi\Responses\Media\MediaInfo;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Messages\ReceivedMedia;
 
 interface MediaContract
 {
@@ -24,7 +25,8 @@ interface MediaContract
     public function delete(string $mediaId): void;
 
     /**
-     * Downloads media by ID, by the info from {@see retrieve()}, or by a Meta media URL.
+     * Downloads media by ID, by the info from {@see retrieve()}, by a Meta media URL, or as
+     * a webhook gave it.
      */
-    public function download(MediaInfo|string $media): DownloadedMedia;
+    public function download(MediaInfo|ReceivedMedia|string $media): DownloadedMedia;
 }

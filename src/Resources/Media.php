@@ -14,6 +14,7 @@ use KeruStudio\WhatsAppCloudApi\Responses\Media\DownloadedMedia;
 use KeruStudio\WhatsAppCloudApi\Responses\Media\MediaInfo;
 use KeruStudio\WhatsAppCloudApi\Transporters\Multipart;
 use KeruStudio\WhatsAppCloudApi\Transporters\Payload;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Messages\ReceivedMedia;
 
 final readonly class Media implements MediaContract
 {
@@ -50,8 +51,12 @@ final readonly class Media implements MediaContract
         $this->transporter->request(Payload::delete($mediaId, $this->scope()));
     }
 
-    public function download(MediaInfo|string $media): DownloadedMedia
+    public function download(MediaInfo|ReceivedMedia|string $media): DownloadedMedia
     {
+        if ($media instanceof ReceivedMedia) {
+            $media = $media->reference();
+        }
+
         if (is_string($media) && ! str_contains($media, '://')) {
             $media = $this->retrieve($media);
         }

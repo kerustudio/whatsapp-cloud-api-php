@@ -9,6 +9,7 @@ use KeruStudio\WhatsAppCloudApi\Media\Media;
 use KeruStudio\WhatsAppCloudApi\Media\MediaFile;
 use KeruStudio\WhatsAppCloudApi\Responses\Media\DownloadedMedia;
 use KeruStudio\WhatsAppCloudApi\Responses\Media\MediaInfo;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Messages\ReceivedMedia;
 use RuntimeException;
 
 /**
@@ -68,8 +69,12 @@ final class MediaFake implements MediaContract
         $this->deleted[] = $mediaId;
     }
 
-    public function download(MediaInfo|string $media): DownloadedMedia
+    public function download(MediaInfo|ReceivedMedia|string $media): DownloadedMedia
     {
+        if ($media instanceof ReceivedMedia) {
+            $media = $media->reference();
+        }
+
         $mediaId = $media instanceof MediaInfo ? $media->id : $this->idFromUrl($media);
 
         $stored = $this->media[$mediaId] ?? throw FakeErrors::unknownObject($mediaId);

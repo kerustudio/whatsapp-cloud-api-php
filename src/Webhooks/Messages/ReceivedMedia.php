@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace KeruStudio\WhatsAppCloudApi\Webhooks\Messages;
 
+use KeruStudio\WhatsAppCloudApi\Exceptions\UnexpectedResponse;
 use KeruStudio\WhatsAppCloudApi\Resources\Media;
 use KeruStudio\WhatsAppCloudApi\Support\Data;
 
 /**
- * Media a user sent. Download it with {@see Media::download()}
- * by its ID within 7 days; the hash is checked on download.
+ * Media a user sent. Pass it to {@see Media::download()} within 7 days; the hash is
+ * checked on download.
  */
 final readonly class ReceivedMedia
 {
@@ -33,5 +34,13 @@ final readonly class ReceivedMedia
             Data::string($data, 'sha256'),
             Data::string($data, 'caption'),
         );
+    }
+
+    /**
+     * The media ID, or the download URL when Meta sent no ID.
+     */
+    public function reference(): string
+    {
+        return $this->id ?? $this->url ?? throw UnexpectedResponse::missing('media ID', ['mime_type' => $this->mimeType, 'sha256' => $this->sha256]);
     }
 }

@@ -23,6 +23,7 @@ use KeruStudio\WhatsAppCloudApi\Responses\Media\MediaInfo;
 use KeruStudio\WhatsAppCloudApi\Responses\Messages\SendResponse;
 use KeruStudio\WhatsAppCloudApi\Testing\ClientFake;
 use KeruStudio\WhatsAppCloudApi\Testing\MemoryStream;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Messages\ReceivedMedia;
 use PHPUnit\Framework\AssertionFailedError;
 
 it('records sent messages and answers like the API', function (): void {
@@ -115,6 +116,7 @@ it('serves media users sent, as received by webhook', function (): void {
 
     expect($download->contents())->toBe('voice-note')
         ->and($download->mimeType)->toBe('audio/ogg')
+        ->and($whatsapp->media()->download(new ReceivedMedia('1003383421387256', null, 'audio/ogg', null, null))->contents())->toBe('voice-note')
         ->and(fn (): DownloadedMedia => $whatsapp->media()->download('unknown'))->toThrow(GraphException::class);
 });
 

@@ -14,6 +14,7 @@ use KeruStudio\WhatsAppCloudApi\Media\Media;
 use KeruStudio\WhatsAppCloudApi\Media\MediaFile;
 use KeruStudio\WhatsAppCloudApi\Messages\Image;
 use KeruStudio\WhatsAppCloudApi\Responses\Media\MediaInfo;
+use KeruStudio\WhatsAppCloudApi\Webhooks\Messages\ReceivedMedia;
 
 const MEDIA_URL = 'https://lookaside.fbsbx.com/whatsapp_business/attachments/?mid=1037543291543636&ext=1717082407';
 
@@ -125,6 +126,27 @@ it('downloads media by ID with the access token and checks its hash', function (
         ->and((string) $graph->request(1)->getUri())->toBe(MEDIA_URL)
         ->and($graph->request(1)->getHeaderLine('Authorization'))->toBe('Bearer test-token');
 })->with(['hex', 'base64']);
+
+it('downloads media from a webhook by its ID, or by its URL when it has none', function (): void {
+    [$client, $graph] = fakeGraph([
+        graphJson(mediaInfo('jpeg-bytes')),
+        new Response(200, ['Content-Type' => 'image/jpeg'], 'jpeg-bytes'),
+        new Response(200, ['Content-Type' => 'image/jpeg'], 'jpeg-bytes'),
+    ]);
+
+    $client->media()->download(new ReceivedMedia('1037543291543636', MEDIA_URL, 'image/jpeg', null, null));
+    $client->media()->download(new ReceivedMedia(null, MEDIA_URL, 'image/jpeg', null, null));
+
+    expect($graph->request(0)->getUri()->getPath())->toEndWith('/1037543291543636')
+        ->and((string) $graph->request(2)->getUri())->toBe(MEDIA_URL);
+});
+
+it('refuses webhook media with neither an ID nor a URL', function (): void {
+    [$client] = fakeGraph([]);
+
+    expect(fn () => $client->media()->download(new ReceivedMedia(null, null, 'image/jpeg', null, null)))
+        ->toThrow(UnexpectedResponse::class, 'no media ID');
+});
 
 it('saves downloads to disk', function (): void {
     [$client] = fakeGraph([new Response(200, ['Content-Type' => 'image/jpeg'], 'jpeg-bytes')]);
