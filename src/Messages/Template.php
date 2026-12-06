@@ -147,6 +147,16 @@ final class Template extends Message implements SendableToGroup
         return $message;
     }
 
+    public function getName(): ?string
+    {
+        return $this->name;
+    }
+
+    public function getLanguage(): ?string
+    {
+        return $this->language;
+    }
+
     public function type(): string
     {
         return 'template';

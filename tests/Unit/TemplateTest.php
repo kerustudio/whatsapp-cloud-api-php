@@ -17,6 +17,14 @@ function templateOf(Template $template): array
     return json_decode(json_encode($template->toArray(), JSON_THROW_ON_ERROR), true, 512, JSON_THROW_ON_ERROR)['template'];
 }
 
+it('tells tests which template it sends', function (): void {
+    $template = Template::to('16505551234')->name('order_shipped', 'en_US');
+
+    expect($template->getName())->toBe('order_shipped')
+        ->and($template->getLanguage())->toBe('en_US')
+        ->and(Template::make()->getName())->toBeNull();
+});
+
 it('builds Meta\'s named parameters example', function (): void {
     $message = Template::to('+16505551234')
         ->name('order_confirmation', 'en_US')
