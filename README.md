@@ -43,7 +43,11 @@ $whatsapp->messages()->send(Text::to('+16505551234')->body('Your table for 4 is 
   subscriptions, QR codes, Official Business Account requests, India's compliance
   information, payload encryption, the account's details and activity, scheduled campaigns
   and Click to WhatsApp welcome sequences.
-- **Testing**: a `ClientFake` with assertions, so your own tests never call Meta.
+- **Tech Providers and Solution Partners**: a partner client for Embedded Signup, customer
+  business accounts and their users, phone numbers, pre-verified numbers, multi-partner
+  solutions, migrations, lines of credit, Marketing Messages Lite onboarding and message
+  history.
+- **Testing**: a `ClientFake` and a `PartnerClientFake`, so your own tests never call Meta.
 
 It talks to Graph API **v27.0** unless you choose another version.
 
@@ -201,6 +205,8 @@ router, read the parts directly: `$notification->messages()`,
 - [Phone numbers and business accounts](docs/accounts.md): display names, webhook
   callback URLs, QR codes, Official Business Account, compliance, payload encryption and
   welcome sequences
+- [Tech Providers and Solution Partners](docs/partners.md): Embedded Signup, customer
+  accounts, pre-verified numbers, multi-partner solutions and lines of credit
 - [Testing with fakes](docs/testing.md)
 - [Errors and exceptions](docs/errors.md)
 - [Client setup and API versions](docs/configuration.md)

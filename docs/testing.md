@@ -119,6 +119,24 @@ would do for you:
 | `businessAccount()` | `withActivities(...$activities)`. `subscriptions()` has `assertSubscribed($callbackUrl)` and starts subscribed. Scheduled campaigns stay scheduled. |
 | `welcomeSequences()` | `useInAd($sequenceId)`, after which changes and deletion fail with error 4027012 |
 
+### Partner client fakes
+
+`Testing\Partners\PartnerClientFake` stands in for the partner client. Its app ID is
+`530117429394781` and its business portfolio `506914307656634`, unless the constructor
+says otherwise.
+
+| Fake | Helpers |
+| --- | --- |
+| `signup()` | `withCode($code, $token, $businessAccountIds)`. Each code exchanges once, and any other code fails as an expired one. `debugToken()` grants a token's accounts. |
+| `businessAccounts()` | `addOwned($id, $name)`, `addClient($id, $name)`, `addSystemUser($wabaId, $id, $name)`. Users can be assigned only to accounts the fake knows. |
+| `phoneNumbers($wabaId)` | New numbers start unverified and pending, and the same number can't be added twice. |
+| `preverifiedNumbers()` | Codes are `123456`. A verification lasts 90 days and can be renewed only within 45 days of expiring. `expire($id)` ends one early. |
+| `solutions()` | `receive($name, $ownerAppId)` adds a solution sent to the app, and `onboard($solutionId, $wabaId)` links an account. States follow Meta's: a sent solution is accepted or rejected once, and deactivation waits for an answer. |
+| `migrations()` | `setStatus($intentId, MigrationStatus::Completed)`, as the customer's approval would |
+| `creditLines()` | `addCreditLine($id, $legalEntityName)`. Revoked sharing stays, as `DELETED`. |
+| `clientBusinesses()` | `connect($id, $name)`, `onboardingRequests()` |
+| `messageHistory($phoneNumberId)` | `record($wamid, DeliveryStatus::Sent, DeliveryStatus::Delivered…)` |
+
 ```php
 use KeruStudio\WhatsAppCloudApi\Templates\Definition\Body;
 use KeruStudio\WhatsAppCloudApi\Templates\Definition\TemplateDefinition;

@@ -97,6 +97,27 @@ final class Guard
     }
 
     /**
+     * Checks for a string of digits only, and returns it.
+     */
+    public static function digits(string $value, int $min, int $max, string $field): string
+    {
+        if (preg_match('/^\d{'.$min.','.$max.'}$/', $value) !== 1) {
+            throw InvalidRequest::invalid($field, $min === $max ? "must be {$min} digits" : "must be {$min} to {$max} digits");
+        }
+
+        return $value;
+    }
+
+    /**
+     * Checks for the 6 digits of a verification code or two-step verification PIN, and
+     * returns them.
+     */
+    public static function sixDigits(string $value, string $field): string
+    {
+        return self::digits($value, 6, 6, $field);
+    }
+
+    /**
      * Checks for an ISO 3166-1 alpha-2 country code, such as `IN`, and returns it.
      */
     public static function countryCode(string $code, string $field): string

@@ -418,6 +418,20 @@ pub fn routes(whatsapp: &mut WhatsAppRouter) {
   list samples show a bare JSON array, which Graph edges don't otherwise return, so the
   transporter reads a bare list of objects as `data`. Meta calls quick replies "ice
   breakers" in the payload and FAQs in the guide. No limit on their number is documented.
+- Partner doc readings: the migration intent reference describes a `{waba}/migration_intent`
+  edge with a destination account and reason that no guide uses. Every guide posts
+  `solution_id` or `app_id` to `set_solution_migration_intent`, which is what is sent. The
+  two migration status lists differ, and the detail reference's is the enum. Statuses stay
+  strings. The solution access token reference returns it flat, and the migration guide in
+  a `data` list, so both are read. Assigned users' `tasks` go as a JSON query parameter, as
+  the guide's sample does, and are requested on reads though the reference doesn't list the
+  field. The guide's tasks `VIEW_INSIGHTS`, `MANAGE_USERS` and `MANAGE_BILLING` are in the
+  enum, though the reference lacks them. Pre-verified numbers take SMS or voice codes, as the
+  guide says. The reference adds IVR, which isn't offered. Only `MESSAGING` is configurable on
+  solutions, so other tasks are refused before sending. Message history is documented only in
+  the spec and the events reference. History entries carry `timestamp` and the events edge
+  `occurrence_timestamp`, so both are read. Graph's `debug_token` reference doesn't say what an
+  `expires_at` of 0 means. It can't be a real expiry, so it is read as null.
 - Flow JSON doc readings: `TextCaption` is limited to 409 characters as written (maybe a
   typo for 4096); `RadioButtonsGroup` and `Dropdown` `init-value` is a string (the form
   table) though one component table says array; `min-chars`, `max-chars` and `max-length`

@@ -8,6 +8,7 @@ use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Middleware;
 use GuzzleHttp\Psr7\Response;
 use KeruStudio\WhatsAppCloudApi\Client;
+use KeruStudio\WhatsAppCloudApi\PartnerClient;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Messages\IncomingMessage;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Notification;
 use KeruStudio\WhatsAppCloudApi\Webhooks\Webhook;
@@ -66,6 +67,29 @@ function fakeGraph(array $responses): array
         ->make();
 
     return [$client, $graph];
+}
+
+/**
+ * A partner client whose Graph API answers with the given responses, recording every request.
+ *
+ * @param  list<Response|Throwable>  $responses
+ * @return array{PartnerClient, Graph}
+ */
+function fakePartner(array $responses): array
+{
+    $graph = new Graph(new MockHandler($responses));
+    $stack = HandlerStack::create($graph->handler);
+    $stack->push(Middleware::history($graph->history));
+
+    $partner = WhatsApp::factory()
+        ->withAccessToken('test-token')
+        ->withAppId('530117429394781')
+        ->withAppSecret('test-app-secret')
+        ->withBusinessId('506914307656634')
+        ->withHttpClient(new Guzzle(['handler' => $stack]))
+        ->makePartner();
+
+    return [$partner, $graph];
 }
 
 /**

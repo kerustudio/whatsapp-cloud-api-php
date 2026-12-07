@@ -49,6 +49,11 @@ Calling a resource without the ID it needs throws `InvalidConfiguration`, naming
 setting to add. All three IDs are in your app's WhatsApp settings in the Meta developer
 dashboard.
 
+Tech Providers and Solution Partners also have a partner client, made with
+`WhatsApp::partner()` or the factory's `makePartner()`. It takes the app's secret
+(`withAppSecret()`) and the business portfolio's ID (`withBusinessId()`) instead of a phone
+number. See [Tech Providers and Solution Partners](partners.md).
+
 ## API versions
 
 The client talks to Graph API **v27.0** unless you choose another version with

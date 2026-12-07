@@ -25,8 +25,8 @@ use SensitiveParameter;
 /**
  * The client's own business phone number: its details and health, verification,
  * registration, two-step verification PIN, display name, webhook callback URL, payload
- * encryption and conversational components. Local storage keeps the number's data at rest in one of the
- * countries Meta lists for it.
+ * encryption and conversational components. Local storage keeps the number's data at rest
+ * in one of the countries Meta lists for it.
  *
  * @see https://developers.facebook.com/documentation/business-messaging/whatsapp/business-phone-numbers/phone-numbers
  */
@@ -72,7 +72,7 @@ final readonly class PhoneNumber implements PhoneNumberContract
 
     public function verifyCode(#[SensitiveParameter] string $code): void
     {
-        $this->transporter->request(Payload::post($this->phoneNumberId.'/verify_code', ['code' => $this->digits($code, 'verification code')]));
+        $this->transporter->request(Payload::post($this->phoneNumberId.'/verify_code', ['code' => Guard::sixDigits($code, 'verification code')]));
     }
 
     /**
@@ -82,7 +82,7 @@ final readonly class PhoneNumber implements PhoneNumberContract
      */
     public function register(#[SensitiveParameter] string $pin, ?string $dataLocalizationRegion = null): void
     {
-        $body = ['messaging_product' => 'whatsapp', 'pin' => $this->digits($pin, 'PIN')];
+        $body = ['messaging_product' => 'whatsapp', 'pin' => Guard::sixDigits($pin, 'PIN')];
 
         if ($dataLocalizationRegion !== null) {
             if (! in_array($dataLocalizationRegion, self::DATA_LOCALIZATION_REGIONS, true)) {
@@ -109,7 +109,7 @@ final readonly class PhoneNumber implements PhoneNumberContract
      */
     public function setPin(#[SensitiveParameter] string $pin): void
     {
-        $this->transporter->request(Payload::post($this->phoneNumberId, ['pin' => $this->digits($pin, 'PIN')]));
+        $this->transporter->request(Payload::post($this->phoneNumberId, ['pin' => Guard::sixDigits($pin, 'PIN')]));
     }
 
     public function automation(): ConversationalAutomation
@@ -215,14 +215,5 @@ final readonly class PhoneNumber implements PhoneNumberContract
     public function disablePayloadEncryption(): void
     {
         $this->transporter->request(Payload::post($this->phoneNumberId.'/settings', ['payload_encryption' => ['status' => 'disabled']]));
-    }
-
-    private function digits(string $value, string $field): string
-    {
-        if (preg_match('/^\d{6}$/', $value) !== 1) {
-            throw InvalidRequest::invalid($field, 'must be 6 digits');
-        }
-
-        return $value;
     }
 }

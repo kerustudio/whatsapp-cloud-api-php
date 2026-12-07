@@ -172,7 +172,7 @@ final readonly class Client implements ClientContract
      */
     public function uploads(): Uploads
     {
-        return new Uploads($this->transporter, $this->appId ?? throw InvalidConfiguration::appIdRequired());
+        return new Uploads($this->transporter, $this->appId ?? throw InvalidConfiguration::appIdRequired('Resumable uploads'));
     }
 
     public function qrCodes(): QrCodes

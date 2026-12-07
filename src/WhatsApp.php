@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace KeruStudio\WhatsAppCloudApi;
 
+use SensitiveParameter;
+
 final class WhatsApp
 {
     public const DEFAULT_API_VERSION = 'v27.0';
@@ -20,6 +22,24 @@ final class WhatsApp
             ->withPhoneNumberId($phoneNumberId);
 
         return ($businessAccountId === null ? $factory : $factory->withBusinessAccountId($businessAccountId))->make();
+    }
+
+    /**
+     * A client for a Tech Provider's or Solution Partner's app and business portfolio, using
+     * Guzzle when it is installed.
+     */
+    public static function partner(
+        string $accessToken,
+        string $appId,
+        string $businessId,
+        #[SensitiveParameter] ?string $appSecret = null,
+    ): PartnerClient {
+        $factory = self::factory()
+            ->withAccessToken($accessToken)
+            ->withAppId($appId)
+            ->withBusinessId($businessId);
+
+        return ($appSecret === null ? $factory : $factory->withAppSecret($appSecret))->makePartner();
     }
 
     public static function factory(): Factory

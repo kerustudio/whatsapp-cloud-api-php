@@ -93,7 +93,7 @@ final class PhoneNumberFake implements PhoneNumberContract
 
     public function register(#[SensitiveParameter] string $pin, ?string $dataLocalizationRegion = null): void
     {
-        $this->assertSixDigits($pin);
+        Guard::sixDigits($pin, 'PIN');
 
         if ($dataLocalizationRegion !== null && ! in_array($dataLocalizationRegion, PhoneNumber::DATA_LOCALIZATION_REGIONS, true)) {
             throw InvalidRequest::invalid("data localization region [{$dataLocalizationRegion}]", 'is not supported');
@@ -123,7 +123,7 @@ final class PhoneNumberFake implements PhoneNumberContract
 
     public function setPin(#[SensitiveParameter] string $pin): void
     {
-        $this->assertSixDigits($pin);
+        Guard::sixDigits($pin, 'PIN');
         $this->pin = $pin;
     }
 
@@ -253,12 +253,5 @@ final class PhoneNumberFake implements PhoneNumberContract
     public function assertRegistered(): void
     {
         Assert::assertTrue($this->registered, 'The phone number is not registered.');
-    }
-
-    private function assertSixDigits(string $pin): void
-    {
-        if (preg_match('/^\d{6}$/', $pin) !== 1) {
-            throw InvalidRequest::invalid('PIN', 'must be 6 digits');
-        }
     }
 }

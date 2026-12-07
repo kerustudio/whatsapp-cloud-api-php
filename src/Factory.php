@@ -12,9 +12,12 @@ use KeruStudio\WhatsAppCloudApi\Transporters\HttpTransporter;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestFactoryInterface;
 use Psr\Http\Message\StreamFactoryInterface;
+use SensitiveParameter;
 
 /**
- * Builds a {@see Client}. Every `with…` method returns a new factory.
+ * Builds a {@see Client} for a business phone number, or a {@see PartnerClient} for a Tech
+ * Provider's or Solution Partner's app and business portfolio. Every `with…` method returns a
+ * new factory.
  */
 final class Factory
 {
@@ -25,6 +28,10 @@ final class Factory
     private ?string $businessAccountId = null;
 
     private ?string $appId = null;
+
+    private ?string $appSecret = null;
+
+    private ?string $businessId = null;
 
     private string $apiVersion = WhatsApp::DEFAULT_API_VERSION;
 
@@ -64,12 +71,34 @@ final class Factory
     }
 
     /**
-     * Your Meta app's ID, for the Resumable Upload API.
+     * Your Meta app's ID, for the Resumable Upload API and the partner APIs.
      */
     public function withAppId(string $appId): self
     {
         $factory = clone $this;
         $factory->appId = $appId;
+
+        return $factory;
+    }
+
+    /**
+     * Your Meta app's secret, for exchanging Embedded Signup codes.
+     */
+    public function withAppSecret(#[SensitiveParameter] string $appSecret): self
+    {
+        $factory = clone $this;
+        $factory->appSecret = $appSecret;
+
+        return $factory;
+    }
+
+    /**
+     * Your business portfolio's ID, for the partner APIs.
+     */
+    public function withBusinessId(string $businessId): self
+    {
+        $factory = clone $this;
+        $factory->businessId = $businessId;
 
         return $factory;
     }
@@ -123,19 +152,29 @@ final class Factory
 
     public function make(): Client
     {
-        if ($this->accessToken === null || $this->accessToken === '') {
-            throw InvalidConfiguration::missing('access token');
-        }
-
         if ($this->phoneNumberId === null || $this->phoneNumberId === '') {
             throw InvalidConfiguration::missing('phone number ID');
+        }
+
+        return new Client($this->transporter(), $this->phoneNumberId, $this->businessAccountId, $this->appId);
+    }
+
+    public function makePartner(): PartnerClient
+    {
+        return new PartnerClient($this->transporter(), $this->appId, $this->appSecret, $this->businessId);
+    }
+
+    private function transporter(): HttpTransporter
+    {
+        if ($this->accessToken === null || $this->accessToken === '') {
+            throw InvalidConfiguration::missing('access token');
         }
 
         $guzzleFactory = $this->requestFactory instanceof RequestFactoryInterface && $this->streamFactory instanceof StreamFactoryInterface
             ? null
             : $this->guzzleFactory();
 
-        $transporter = new HttpTransporter(
+        return new HttpTransporter(
             $this->httpClient ?? $this->guzzle(),
             $this->requestFactory ?? $guzzleFactory ?? throw InvalidConfiguration::missingHttpClient(),
             $this->streamFactory ?? $guzzleFactory ?? throw InvalidConfiguration::missingHttpClient(),
@@ -143,8 +182,6 @@ final class Factory
             $this->accessToken,
             $this->headers,
         );
-
-        return new Client($transporter, $this->phoneNumberId, $this->businessAccountId, $this->appId);
     }
 
     private function guzzle(): ClientInterface
