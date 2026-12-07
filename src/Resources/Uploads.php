@@ -16,16 +16,13 @@ use RuntimeException;
 
 /**
  * Meta's Resumable Upload API, which turns a file into the handle that template media
- * headers and the business profile picture ask for. These handles are not media IDs: send
- * messages with the media resource instead.
+ * headers and the business profile picture ask for. These handles are not media IDs, so
+ * messages can't use them. The supported types are the MIME types the API documents.
  *
  * @see https://developers.facebook.com/docs/graph-api/guides/upload
  */
 final readonly class Uploads implements UploadsContract
 {
-    /**
-     * The MIME types the Resumable Upload API documents.
-     */
     public const SUPPORTED_TYPES = ['application/pdf', 'image/jpeg', 'image/jpg', 'image/png', 'video/mp4'];
 
     public function __construct(

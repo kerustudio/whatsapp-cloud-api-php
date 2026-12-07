@@ -71,6 +71,32 @@ final class Guard
     }
 
     /**
+     * Checks for an absolute http or https URL, or https only, and returns it.
+     */
+    public static function url(string $url, string $field, bool $httpsOnly = false): string
+    {
+        $schemes = $httpsOnly ? ['https'] : ['http', 'https'];
+
+        if (filter_var($url, FILTER_VALIDATE_URL) === false || ! in_array(parse_url($url, PHP_URL_SCHEME), $schemes, true)) {
+            throw InvalidRequest::invalid($field, "[{$url}] is not an ".implode(' or ', $schemes).' URL');
+        }
+
+        return $url;
+    }
+
+    /**
+     * Checks for an email address within the limit, and returns it.
+     */
+    public static function email(string $email, int $limit, string $field): string
+    {
+        if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+            throw InvalidRequest::invalid($field, "[{$email}] is not an email address");
+        }
+
+        return self::text($email, $limit, $field);
+    }
+
+    /**
      * Checks for an ISO 3166-1 alpha-2 country code, such as `IN`, and returns it.
      */
     public static function countryCode(string $code, string $field): string

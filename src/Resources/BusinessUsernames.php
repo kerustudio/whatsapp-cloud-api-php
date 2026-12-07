@@ -14,15 +14,13 @@ use KeruStudio\WhatsAppCloudApi\Transporters\Payload;
 /**
  * The username of the business phone number. Adopting one doesn't hide the phone number.
  * Each number can change it twice in a rolling 14 days, or 10 times for reserved usernames.
+ * Meta gives the domain endings it refuses as examples, so it may refuse endings beyond
+ * the ones checked here.
  *
  * @see https://developers.facebook.com/documentation/business-messaging/whatsapp/business-scoped-user-ids#business-usernames
  */
 final readonly class BusinessUsernames implements BusinessUsernamesContract
 {
-    /**
-     * Endings Meta names as not allowed. Its list is given as examples, so Meta may refuse
-     * other domain endings too.
-     */
     private const FORBIDDEN_ENDINGS = ['.com', '.org', '.net', '.int', '.edu', '.gov', '.mil', '.arpa', '.html', '.htm', '.txt', '.xml'];
 
     public function __construct(

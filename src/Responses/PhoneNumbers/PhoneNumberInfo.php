@@ -15,9 +15,6 @@ use KeruStudio\WhatsAppCloudApi\Support\Data;
  */
 final readonly class PhoneNumberInfo
 {
-    /**
-     * Fields requested for every phone number.
-     */
     public const FIELDS = 'id,display_phone_number,verified_name,status,quality_rating,code_verification_status,name_status,messaging_limit_tier,account_mode,is_official_business_account,country_code,country_dial_code';
 
     /**

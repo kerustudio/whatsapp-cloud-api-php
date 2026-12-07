@@ -12,23 +12,26 @@ use KeruStudio\WhatsAppCloudApi\PhoneNumbers\CodeMethod;
 use KeruStudio\WhatsAppCloudApi\PhoneNumbers\ConversationalAutomation;
 use KeruStudio\WhatsAppCloudApi\Responses\Health\HealthStatus;
 use KeruStudio\WhatsAppCloudApi\Responses\PhoneNumbers\BusinessPublicKey;
+use KeruStudio\WhatsAppCloudApi\Responses\PhoneNumbers\DisplayNameRequest;
+use KeruStudio\WhatsAppCloudApi\Responses\PhoneNumbers\PayloadEncryption;
 use KeruStudio\WhatsAppCloudApi\Responses\PhoneNumbers\PhoneNumberInfo;
+use KeruStudio\WhatsAppCloudApi\Responses\PhoneNumbers\WebhookConfiguration;
 use KeruStudio\WhatsAppCloudApi\Support\Data;
 use KeruStudio\WhatsAppCloudApi\Support\Guard;
 use KeruStudio\WhatsAppCloudApi\Transporters\Payload;
+use KeruStudio\WhatsAppCloudApi\Webhooks\WebhookOverride;
 use SensitiveParameter;
 
 /**
  * The client's own business phone number: its details and health, verification,
- * registration, two-step verification PIN and conversational components.
+ * registration, two-step verification PIN, display name, webhook callback URL, payload
+ * encryption and conversational components. Local storage keeps the number's data at rest in one of the
+ * countries Meta lists for it.
  *
  * @see https://developers.facebook.com/documentation/business-messaging/whatsapp/business-phone-numbers/phone-numbers
  */
 final readonly class PhoneNumber implements PhoneNumberContract
 {
-    /**
-     * Countries where a number's data at rest can be kept, as Meta lists them for local storage.
-     */
     public const DATA_LOCALIZATION_REGIONS = ['AU', 'ID', 'IN', 'JP', 'SG', 'KR', 'DE', 'CH', 'GB', 'BR', 'BH', 'ZA', 'AE', 'CA'];
 
     public function __construct(
@@ -143,6 +146,75 @@ final readonly class PhoneNumber implements PhoneNumberContract
         $this->transporter->request(Payload::post($this->phoneNumberId.'/whatsapp_business_encryption', [
             'business_public_key' => Guard::filled($publicKey, 'business public key'),
         ]));
+    }
+
+    /**
+     * Submits a new display name for review. Meta allows 10 changes in 30 days. An approved
+     * name applies once the number is registered again, within 14 days. A number with Official
+     * Business Account status changes its name through Meta's support instead.
+     *
+     * @see https://developers.facebook.com/documentation/business-messaging/whatsapp/display-names#update-display-name-via-api
+     */
+    public function requestDisplayName(string $name): void
+    {
+        $this->transporter->request(Payload::post($this->phoneNumberId, query: ['new_display_name' => Guard::filled($name, 'display name')]));
+    }
+
+    public function displayNameRequest(): DisplayNameRequest
+    {
+        return DisplayNameRequest::from($this->transporter->request(Payload::get($this->phoneNumberId, ['fields' => DisplayNameRequest::FIELDS])));
+    }
+
+    public function webhookConfiguration(): WebhookConfiguration
+    {
+        $data = $this->transporter->request(Payload::get($this->phoneNumberId, ['fields' => 'webhook_configuration']));
+
+        return WebhookConfiguration::from(Data::object($data, 'webhook_configuration'));
+    }
+
+    /**
+     * Sends the number's webhooks to another callback URL, ahead of its business account's
+     * and the app's.
+     */
+    public function overrideWebhook(string $callbackUrl, #[SensitiveParameter] string $verifyToken): void
+    {
+        $override = new WebhookOverride($callbackUrl, $verifyToken);
+
+        $this->transporter->request(Payload::post($this->phoneNumberId, ['webhook_configuration' => $override->toArray()]));
+    }
+
+    /**
+     * Sends the number's webhooks back to its business account's or the app's callback URL.
+     */
+    public function removeWebhookOverride(): void
+    {
+        $this->transporter->request(Payload::post($this->phoneNumberId, ['webhook_configuration' => ['override_callback_uri' => '']]));
+    }
+
+    public function payloadEncryption(): PayloadEncryption
+    {
+        $data = $this->transporter->request(Payload::get($this->phoneNumberId.'/settings'));
+
+        return PayloadEncryption::from(Data::object($data, 'payload_encryption'));
+    }
+
+    /**
+     * Encrypts the number's message requests, responses and echo webhooks as JWE, with the
+     * public key of the business's 2048-bit RSA key pair, base64 encoded.
+     *
+     * @see https://developers.facebook.com/documentation/business-messaging/whatsapp/messages/payload-encryption
+     */
+    public function enablePayloadEncryption(string $publicKey): void
+    {
+        $this->transporter->request(Payload::post($this->phoneNumberId.'/settings', ['payload_encryption' => [
+            'status' => 'enabled',
+            'client_encryption_key' => Guard::filled($publicKey, 'client encryption key'),
+        ]]));
+    }
+
+    public function disablePayloadEncryption(): void
+    {
+        $this->transporter->request(Payload::post($this->phoneNumberId.'/settings', ['payload_encryption' => ['status' => 'disabled']]));
     }
 
     private function digits(string $value, string $field): string

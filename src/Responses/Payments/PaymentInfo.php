@@ -10,15 +10,12 @@ use KeruStudio\WhatsAppCloudApi\Support\Data;
 
 /**
  * The payment of an order in India, from a lookup or a payment webhook: its status, the
- * gateway attempts, refunds, and the gateway fields the order details carried.
+ * gateway attempts, refunds, and the gateway fields the order details carried. Those are
+ * Razorpay's `notes` and `receipt`, PayU's `udf1`–`udf4`, Zaakpay's `extra1`–`extra2` and
+ * BillDesk's `additional_info1`–`additional_info7`.
  */
 final readonly class PaymentInfo
 {
-    /**
-     * Fields a gateway echoes back from the order details: Razorpay's `notes` and
-     * `receipt`, PayU's `udf1`–`udf4`, Zaakpay's `extra1`–`extra2` and BillDesk's
-     * `additional_info1`–`additional_info7`.
-     */
     private const GATEWAY_FIELD = '/^(notes|receipt|udf[1-4]|extra[12]|additional_info[1-7])$/';
 
     /**

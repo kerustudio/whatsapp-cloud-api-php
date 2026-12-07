@@ -22,15 +22,12 @@ use KeruStudio\WhatsAppCloudApi\Webhooks\Templates\TemplateStatusUpdate;
 
 /**
  * One change in a webhook, named by the field you subscribed to. Fields this package knows are
- * parsed into a {@see ChangeValue}. Every change keeps its value as Meta sent it.
+ * parsed into a {@see ChangeValue}, and the group fields share {@see GroupsValue}. Every
+ * change keeps its value as Meta sent it.
  */
 final readonly class Change
 {
-    /**
-     * The value class for each single-field change. Group fields share {@see GroupsValue}.
-     *
-     * @var list<class-string<ChangeValue>>
-     */
+    /** @var list<class-string<ChangeValue>> */
     private const VALUES = [
         MessagesValue::class,
         CallsValue::class,

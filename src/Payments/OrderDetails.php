@@ -12,13 +12,13 @@ use KeruStudio\WhatsAppCloudApi\Payments\Methods\PaymentMethod;
 /**
  * What the user is asked to pay: the order, its total and how to pay it, in India or
  * Brazil. It is sent in an order details message or a template's order details button.
+ * Up to 10 of its items have their own images.
  *
  * @see https://developers.facebook.com/documentation/business-messaging/whatsapp/payments/payments-in/pg#step-1
  * @see https://developers.facebook.com/documentation/business-messaging/whatsapp/payments/payments-br/orders
  */
 final readonly class OrderDetails
 {
-    /** Items with their own images are limited to 10 per order. */
     public const MAX_ITEMS_WITH_IMAGES = 10;
 
     /**
@@ -43,8 +43,8 @@ final readonly class OrderDetails
     }
 
     /**
-     * An order paid in rupees. The reference is unique per message: add a sequence number,
-     * such as `BM345A-12`, to send the same order again.
+     * An order paid in rupees. The reference is unique per message, so the same order sent
+     * again carries a sequence number, such as `BM345A-12`.
      */
     public static function india(string $referenceId, GoodsType $goods, PaymentMethod $payment): self
     {

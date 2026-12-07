@@ -249,10 +249,6 @@ final readonly class Flows implements FlowsContract
 
     private function endpoint(string $endpointUri): string
     {
-        if (filter_var($endpointUri, FILTER_VALIDATE_URL) === false || ! str_starts_with($endpointUri, 'https://')) {
-            throw InvalidRequest::invalid("endpoint URI [{$endpointUri}]", 'must be an https URL');
-        }
-
-        return $endpointUri;
+        return Guard::url($endpointUri, 'endpoint URI', httpsOnly: true);
     }
 }

@@ -107,11 +107,17 @@ would do for you:
 | `callSettings()` | `assertUpdated()`. Each update keeps what it doesn't set, as Meta does. |
 | `payments()` | `setPayment($configuration, $payment)`, `refunds()` |
 | `paymentConfigurations()` | `activate($name)`, `dataEndpoint($name)` |
-| `phoneNumber()` | `unverified()`, `expectCode($code)`, `assertCodeRequested($method)`, `assertRegistered()` |
+| `phoneNumber()` | `unverified()`, `expectCode($code)`, `assertCodeRequested($method)`, `assertRegistered()`, `approveDisplayName()`. An approved name applies at the next registration, as Meta's does. |
 | `phoneNumbers()` | `add($id, $displayPhoneNumber, $verifiedName)` |
 | `uploads()` | `assertUploaded()` |
 | `analytics()` | `add(...$dataPoints)`, `templateAnalyticsConfirmed()` |
 | `marketingMessages()` | `sent()`, `setOnboardingStatus($status)`, `setReachEstimate($estimate)`. Accounts start onboarded. |
+| `messages()` | `sentEncrypted()`, the JWEs given to `sendEncrypted()` |
+| `qrCodes()` | Codes `FAKEQR00000001`, `FAKEQR00000002`…, refused past 2,000 |
+| `officialBusinessAccount()` | `setStatus(OfficialBusinessStatus::Approved)`, as review would, and `applications()`. Requests start at `NOT_STARTED` and a pending or approved number can't apply again. |
+| `complianceInfo()` | Starts with none |
+| `businessAccount()` | `withActivities(...$activities)`. `subscriptions()` has `assertSubscribed($callbackUrl)` and starts subscribed. Scheduled campaigns stay scheduled. |
+| `welcomeSequences()` | `useInAd($sequenceId)`, after which changes and deletion fail with error 4027012 |
 
 ```php
 use KeruStudio\WhatsAppCloudApi\Templates\Definition\Body;

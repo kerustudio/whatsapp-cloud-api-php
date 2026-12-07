@@ -63,6 +63,16 @@ final readonly class ClientFake implements ClientContract
 
     private MarketingMessagesFake $marketingMessages;
 
+    private QrCodesFake $qrCodes;
+
+    private OfficialBusinessAccountFake $officialBusinessAccount;
+
+    private BusinessComplianceFake $complianceInfo;
+
+    private BusinessAccountFake $businessAccount;
+
+    private WelcomeSequencesFake $welcomeSequences;
+
     public function __construct(private string $phoneNumberId = '106540352242922')
     {
         $this->messages = new MessagesFake;
@@ -86,6 +96,11 @@ final readonly class ClientFake implements ClientContract
         $this->paymentConfigurations = new PaymentConfigurationsFake;
         $this->analytics = new AnalyticsFake;
         $this->marketingMessages = new MarketingMessagesFake;
+        $this->qrCodes = new QrCodesFake;
+        $this->officialBusinessAccount = new OfficialBusinessAccountFake;
+        $this->complianceInfo = new BusinessComplianceFake;
+        $this->businessAccount = new BusinessAccountFake;
+        $this->welcomeSequences = new WelcomeSequencesFake;
     }
 
     public function messages(): MessagesFake
@@ -191,6 +206,31 @@ final readonly class ClientFake implements ClientContract
     public function marketingMessages(): MarketingMessagesFake
     {
         return $this->marketingMessages;
+    }
+
+    public function qrCodes(): QrCodesFake
+    {
+        return $this->qrCodes;
+    }
+
+    public function officialBusinessAccount(): OfficialBusinessAccountFake
+    {
+        return $this->officialBusinessAccount;
+    }
+
+    public function complianceInfo(): BusinessComplianceFake
+    {
+        return $this->complianceInfo;
+    }
+
+    public function businessAccount(): BusinessAccountFake
+    {
+        return $this->businessAccount;
+    }
+
+    public function welcomeSequences(): WelcomeSequencesFake
+    {
+        return $this->welcomeSequences;
     }
 
     public function phoneNumberId(): string

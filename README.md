@@ -39,6 +39,10 @@ $whatsapp->messages()->send(Text::to('+16505551234')->body('Your table for 4 is 
   groups.
 - **Marketing Messages API**: optimized marketing sends, creative optimizations, max prices,
   reach estimates, and click and landing page webhooks.
+- **Phone numbers and accounts**: display names, webhook callback overrides and
+  subscriptions, QR codes, Official Business Account requests, India's compliance
+  information, payload encryption, the account's details and activity, scheduled campaigns
+  and Click to WhatsApp welcome sequences.
 - **Testing**: a `ClientFake` with assertions, so your own tests never call Meta.
 
 It talks to Graph API **v27.0** unless you choose another version.
@@ -194,6 +198,9 @@ router, read the parts directly: `$notification->messages()`,
 - [Analytics](docs/analytics.md): messages, pricing, calls, templates and groups
 - [Marketing Messages API](docs/marketing-messages.md): sending, creative optimizations,
   max prices and click tracking
+- [Phone numbers and business accounts](docs/accounts.md): display names, webhook
+  callback URLs, QR codes, Official Business Account, compliance, payload encryption and
+  welcome sequences
 - [Testing with fakes](docs/testing.md)
 - [Errors and exceptions](docs/errors.md)
 - [Client setup and API versions](docs/configuration.md)

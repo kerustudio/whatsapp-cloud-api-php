@@ -9,8 +9,8 @@ use KeruStudio\WhatsAppCloudApi\Responses\Username\BusinessUsername;
 use KeruStudio\WhatsAppCloudApi\Responses\Username\UsernameStatus;
 
 /**
- * Holds one username in memory. Requested usernames are approved at once, and taken
- * usernames or Meta's format rules are not checked: use the real client's tests for those.
+ * Holds one username in memory. Requested usernames are approved at once. Taken usernames
+ * and Meta's format rules are not checked.
  */
 final class BusinessUsernamesFake implements BusinessUsernamesContract
 {

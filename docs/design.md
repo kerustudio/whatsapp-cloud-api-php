@@ -397,6 +397,27 @@ pub fn routes(whatsapp: &mut WhatsAppRouter) {
 - `phone_number_quality_update`: `current_limit` and `old_limit` are being removed in favour
   of `max_daily_conversations_per_business`, which Meta's sample doesn't include yet. All
   three are read.
+- Phone number and account doc readings: the display name guide passes `new_display_name`
+  as a query parameter, as sent here, though the reference lists it as a field. The
+  Official Business Account status is read from the phone number's
+  `official_business_account` field, as the guide's sample does. The guide shows
+  `NOT_STARTED`, which the reference's status list lacks, so statuses stay strings with an
+  enum reader. The business account's `currency` and `status` come from the guide's sample.
+  The reference doesn't list them. The verification status is `verified` in the guide and
+  `VERIFIED` in the reference, so it is read in either case. The compliance reference writes
+  "Other" and "Partnership" in its rules but upper case in its enum. Entity types are sent
+  upper case and read in either case. Email addresses "under 128 characters" are held to
+  127. Activities document no date filter, so the roadmap's `since:` is not offered.
+- Payload encryption doc readings: Meta's guide page isn't served as Markdown, and the spec
+  doesn't say which key encrypts a request or which JWE header fields are needed. So
+  `sendEncrypted()` takes and returns the JWE as a string, and building it is left to a
+  JOSE library, rather than guessing and adding a dependency. Settings follow the spec's
+  `payload_encryption` object.
+- Welcome sequence doc readings: the samples send `welcome_message_sequence` as a JSON
+  string in form data, so it is sent JSON-encoded. Reads accept a string or an object. The
+  list samples show a bare JSON array, which Graph edges don't otherwise return, so the
+  transporter reads a bare list of objects as `data`. Meta calls quick replies "ice
+  breakers" in the payload and FAQs in the guide. No limit on their number is documented.
 - Flow JSON doc readings: `TextCaption` is limited to 409 characters as written (maybe a
   typo for 4096); `RadioButtonsGroup` and `Dropdown` `init-value` is a string (the form
   table) though one component table says array; `min-chars`, `max-chars` and `max-length`

@@ -33,6 +33,16 @@ final class Graph
     {
         return json_decode((string) $this->request($index)->getBody(), true, 512, JSON_THROW_ON_ERROR);
     }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function query(int $index = 0): array
+    {
+        parse_str($this->request($index)->getUri()->getQuery(), $query);
+
+        return $query;
+    }
 }
 
 /**

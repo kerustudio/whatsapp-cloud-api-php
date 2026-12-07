@@ -18,9 +18,6 @@ use KeruStudio\WhatsAppCloudApi\Templates\TemplateStatus;
  */
 final readonly class TemplateInfo
 {
-    /**
-     * Fields requested for every template.
-     */
     public const FIELDS = 'id,name,language,status,category,sub_category,parameter_format,components,rejected_reason,quality_score,message_send_ttl_seconds,cta_url_link_tracking_opted_out,library_template_name,last_updated_time';
 
     /**

@@ -8,17 +8,23 @@ use KeruStudio\WhatsAppCloudApi\Contracts\Resources\PhoneNumberContract;
 use KeruStudio\WhatsAppCloudApi\Exceptions\InvalidRequest;
 use KeruStudio\WhatsAppCloudApi\PhoneNumbers\CodeMethod;
 use KeruStudio\WhatsAppCloudApi\PhoneNumbers\ConversationalAutomation;
+use KeruStudio\WhatsAppCloudApi\PhoneNumbers\NameStatus;
 use KeruStudio\WhatsAppCloudApi\Resources\PhoneNumber;
 use KeruStudio\WhatsAppCloudApi\Responses\Health\HealthStatus;
 use KeruStudio\WhatsAppCloudApi\Responses\PhoneNumbers\BusinessPublicKey;
+use KeruStudio\WhatsAppCloudApi\Responses\PhoneNumbers\DisplayNameRequest;
+use KeruStudio\WhatsAppCloudApi\Responses\PhoneNumbers\PayloadEncryption;
 use KeruStudio\WhatsAppCloudApi\Responses\PhoneNumbers\PhoneNumberInfo;
+use KeruStudio\WhatsAppCloudApi\Responses\PhoneNumbers\WebhookConfiguration;
 use KeruStudio\WhatsAppCloudApi\Support\Guard;
+use KeruStudio\WhatsAppCloudApi\Webhooks\WebhookOverride;
 use PHPUnit\Framework\Assert;
 use SensitiveParameter;
 
 /**
  * A phone number that starts verified and connected. Verification codes are `123456`
- * unless a test sets another with {@see expectCode()}.
+ * unless a test sets another with {@see expectCode()}. A requested display name waits for
+ * {@see approveDisplayName()}, and then applies at the next registration, as Meta's does.
  */
 final class PhoneNumberFake implements PhoneNumberContract
 {
@@ -36,6 +42,16 @@ final class PhoneNumberFake implements PhoneNumberContract
 
     private ?string $publicKey = null;
 
+    private string $verifiedName = 'Fake Business';
+
+    private ?string $requestedName = null;
+
+    private ?NameStatus $requestedNameStatus = null;
+
+    private ?string $webhookOverride = null;
+
+    private ?string $clientEncryptionKey = null;
+
     public function __construct(private readonly string $phoneNumberId = 'fake-phone-number')
     {
         $this->automation = ConversationalAutomation::from([]);
@@ -45,6 +61,7 @@ final class PhoneNumberFake implements PhoneNumberContract
     {
         return PhoneNumberInfo::from([
             'id' => $this->phoneNumberId,
+            'verified_name' => $this->verifiedName,
             'status' => $this->registered ? 'CONNECTED' : 'DISCONNECTED',
             'quality_rating' => 'GREEN',
             'code_verification_status' => $this->verified ? 'VERIFIED' : 'NOT_VERIFIED',
@@ -92,6 +109,11 @@ final class PhoneNumberFake implements PhoneNumberContract
 
         $this->pin = $pin;
         $this->registered = true;
+
+        if ($this->requestedName !== null && $this->requestedNameStatus === NameStatus::Approved) {
+            $this->verifiedName = $this->requestedName;
+            $this->requestedName = $this->requestedNameStatus = null;
+        }
     }
 
     public function deregister(): void
@@ -149,6 +171,65 @@ final class PhoneNumberFake implements PhoneNumberContract
     /**
      * Starts the number unverified and deregistered, as a newly added number is.
      */
+    public function requestDisplayName(string $name): void
+    {
+        $this->requestedName = Guard::filled($name, 'display name');
+        $this->requestedNameStatus = NameStatus::PendingReview;
+    }
+
+    public function displayNameRequest(): DisplayNameRequest
+    {
+        return new DisplayNameRequest($this->requestedName, $this->requestedNameStatus?->value);
+    }
+
+    public function webhookConfiguration(): WebhookConfiguration
+    {
+        return new WebhookConfiguration($this->webhookOverride, null, null);
+    }
+
+    public function overrideWebhook(string $callbackUrl, #[SensitiveParameter] string $verifyToken): void
+    {
+        $this->webhookOverride = (new WebhookOverride($callbackUrl, $verifyToken))->callbackUrl;
+    }
+
+    public function removeWebhookOverride(): void
+    {
+        $this->webhookOverride = null;
+    }
+
+    public function payloadEncryption(): PayloadEncryption
+    {
+        if ($this->clientEncryptionKey === null) {
+            return new PayloadEncryption(false);
+        }
+
+        return new PayloadEncryption(true, hash('sha256', $this->clientEncryptionKey), 'fake-cloud-encryption-key');
+    }
+
+    public function enablePayloadEncryption(string $publicKey): void
+    {
+        $this->clientEncryptionKey = Guard::filled($publicKey, 'client encryption key');
+    }
+
+    public function disablePayloadEncryption(): void
+    {
+        $this->clientEncryptionKey = null;
+    }
+
+    /**
+     * Approves the requested display name, as Meta's review would.
+     */
+    public function approveDisplayName(): self
+    {
+        if ($this->requestedName === null) {
+            throw FakeErrors::invalidParameter('No display name was requested.');
+        }
+
+        $this->requestedNameStatus = NameStatus::Approved;
+
+        return $this;
+    }
+
     public function unverified(): self
     {
         $this->verified = false;

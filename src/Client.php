@@ -9,6 +9,8 @@ use KeruStudio\WhatsAppCloudApi\Contracts\TransporterContract;
 use KeruStudio\WhatsAppCloudApi\Exceptions\InvalidConfiguration;
 use KeruStudio\WhatsAppCloudApi\Resources\Analytics;
 use KeruStudio\WhatsAppCloudApi\Resources\BlockedUsers;
+use KeruStudio\WhatsAppCloudApi\Resources\BusinessAccount;
+use KeruStudio\WhatsAppCloudApi\Resources\BusinessCompliance;
 use KeruStudio\WhatsAppCloudApi\Resources\BusinessProfile;
 use KeruStudio\WhatsAppCloudApi\Resources\BusinessUsernames;
 use KeruStudio\WhatsAppCloudApi\Resources\CallPermissions;
@@ -21,13 +23,16 @@ use KeruStudio\WhatsAppCloudApi\Resources\Groups;
 use KeruStudio\WhatsAppCloudApi\Resources\MarketingMessages;
 use KeruStudio\WhatsAppCloudApi\Resources\Media;
 use KeruStudio\WhatsAppCloudApi\Resources\Messages;
+use KeruStudio\WhatsAppCloudApi\Resources\OfficialBusinessAccount;
 use KeruStudio\WhatsAppCloudApi\Resources\PaymentConfigurations;
 use KeruStudio\WhatsAppCloudApi\Resources\Payments;
 use KeruStudio\WhatsAppCloudApi\Resources\PhoneNumber;
 use KeruStudio\WhatsAppCloudApi\Resources\PhoneNumbers;
+use KeruStudio\WhatsAppCloudApi\Resources\QrCodes;
 use KeruStudio\WhatsAppCloudApi\Resources\TemplateGroups;
 use KeruStudio\WhatsAppCloudApi\Resources\Templates;
 use KeruStudio\WhatsAppCloudApi\Resources\Uploads;
+use KeruStudio\WhatsAppCloudApi\Resources\WelcomeSequences;
 
 final readonly class Client implements ClientContract
 {
@@ -168,6 +173,37 @@ final readonly class Client implements ClientContract
     public function uploads(): Uploads
     {
         return new Uploads($this->transporter, $this->appId ?? throw InvalidConfiguration::appIdRequired());
+    }
+
+    public function qrCodes(): QrCodes
+    {
+        return new QrCodes($this->transporter, $this->phoneNumberId);
+    }
+
+    public function officialBusinessAccount(): OfficialBusinessAccount
+    {
+        return new OfficialBusinessAccount($this->transporter, $this->phoneNumberId);
+    }
+
+    public function complianceInfo(): BusinessCompliance
+    {
+        return new BusinessCompliance($this->transporter, $this->phoneNumberId);
+    }
+
+    /**
+     * @throws InvalidConfiguration when the client has no WhatsApp Business Account ID
+     */
+    public function businessAccount(): BusinessAccount
+    {
+        return new BusinessAccount($this->transporter, $this->businessAccountId ?? throw InvalidConfiguration::businessAccountRequired('Business account management'));
+    }
+
+    /**
+     * @throws InvalidConfiguration when the client has no WhatsApp Business Account ID
+     */
+    public function welcomeSequences(): WelcomeSequences
+    {
+        return new WelcomeSequences($this->transporter, $this->businessAccountId ?? throw InvalidConfiguration::businessAccountRequired('Welcome message sequences'));
     }
 
     public function phoneNumberId(): string

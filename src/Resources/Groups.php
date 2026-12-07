@@ -27,9 +27,9 @@ use KeruStudio\WhatsAppCloudApi\Transporters\Multipart;
 use KeruStudio\WhatsAppCloudApi\Transporters\Payload;
 
 /**
- * Creates and manages groups of up to 8 participants. Groups are invite-only: send people
- * the invite link, as Meta offers no way to add them directly. Most changes are confirmed
- * by webhook rather than in the response.
+ * Creates and manages groups of up to 8 participants. Groups are invite-only, since Meta
+ * offers no way to add people directly, so people join through the invite link. Most
+ * changes are confirmed by webhook rather than in the response.
  *
  * @see https://developers.facebook.com/documentation/business-messaging/whatsapp/groups/reference
  */

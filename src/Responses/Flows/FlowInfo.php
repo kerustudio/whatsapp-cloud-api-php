@@ -11,17 +11,12 @@ use KeruStudio\WhatsAppCloudApi\Support\Data;
 
 /**
  * A flow as Meta stores it. Status and categories stay as sent, since Meta adds values.
+ * The preview isn't requested, since asking for it creates a link.
  */
 final readonly class FlowInfo
 {
-    /**
-     * Fields requested when listing flows.
-     */
     public const LIST_FIELDS = 'id,name,status,categories,validation_errors';
 
-    /**
-     * Fields requested for one flow. The preview is left out: asking for it creates a link.
-     */
     public const FIELDS = 'id,name,status,categories,validation_errors,json_version,data_api_version,endpoint_uri,health_status';
 
     /**

@@ -93,6 +93,12 @@ it('wraps network failures', function (): void {
     expect(fn () => $client->messages()->send(Text::to('16505551234')->body('Hi')))->toThrow(TransporterException::class, 'Connection refused');
 });
 
+it('reads a bare list of objects as Graph\'s data list', function (): void {
+    [$client] = fakeGraph([graphJson([['sequence_id' => '4362', 'name' => 'Basic Triage', 'is_used_in_ad' => false]])]);
+
+    expect($client->welcomeSequences()->list()[0]->name)->toBe('Basic Triage');
+});
+
 it('rejects responses that are not JSON objects', function (Response $response): void {
     [$client] = fakeGraph([$response]);
 

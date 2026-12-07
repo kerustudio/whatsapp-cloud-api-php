@@ -71,6 +71,9 @@ final readonly class HttpTransporter implements TransporterContract
     }
 
     /**
+     * The response as an object. A bare list of objects, as some of Meta's endpoints document,
+     * is read as Graph's `data` list.
+     *
      * @return array<string, mixed>
      */
     private function decode(int $status, string $contents): array
@@ -79,6 +82,10 @@ final readonly class HttpTransporter implements TransporterContract
             $data = json_decode($contents, true, 512, JSON_THROW_ON_ERROR);
         } catch (JsonException $exception) {
             throw UnexpectedResponse::unreadable($status, $contents, $exception);
+        }
+
+        if (is_array($data) && $data !== [] && array_is_list($data) && array_filter($data, is_array(...)) === $data) {
+            return ['data' => $data];
         }
 
         if (! is_array($data) || ($data !== [] && array_is_list($data))) {
