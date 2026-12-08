@@ -19,6 +19,8 @@ use RuntimeException;
  */
 final class MediaFake implements MediaContract
 {
+    private const DOWNLOAD_URL = 'https://lookaside.fbsbx.com/whatsapp_business/attachments/?mid=';
+
     /** @var array<string, array{contents: string, mimeType: string}> */
     private array $media = [];
 
@@ -62,7 +64,7 @@ final class MediaFake implements MediaContract
 
         return new MediaInfo(
             $mediaId,
-            'https://lookaside.fbsbx.com/whatsapp_business/attachments/?mid='.rawurlencode($mediaId),
+            self::DOWNLOAD_URL.rawurlencode($mediaId),
             $media['mimeType'],
             hash('sha256', $media['contents']),
             strlen($media['contents']),
@@ -118,8 +120,10 @@ final class MediaFake implements MediaContract
      */
     private function idFromUrl(string $media): string
     {
-        parse_str((string) parse_url($media, PHP_URL_QUERY), $query);
+        if (! str_starts_with($media, self::DOWNLOAD_URL)) {
+            return $media;
+        }
 
-        return isset($query['mid']) && is_string($query['mid']) ? $query['mid'] : $media;
+        return rawurldecode(explode('&', substr($media, strlen(self::DOWNLOAD_URL)))[0]);
     }
 }

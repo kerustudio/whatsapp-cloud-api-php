@@ -100,6 +100,7 @@ it('keeps uploaded media so it can be looked up, downloaded and deleted', functi
         ->and($info->fileSize)->toBe(8)
         ->and($whatsapp->media()->download($info)->contents())->toBe('%PDF-1.7')
         ->and($whatsapp->media()->download($info->url)->contents())->toBe('%PDF-1.7')
+        ->and($whatsapp->media()->download($info->url.'&ext=1717082407')->contents())->toBe('%PDF-1.7')
         ->and($whatsapp->media()->download($media->id)->contents())->toBe('%PDF-1.7');
 
     $whatsapp->assertUploaded(fn (MediaFile $file): bool => $file->filename === 'invoice.pdf');
