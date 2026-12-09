@@ -25,6 +25,7 @@ use SensitiveParameter;
  * A phone number that starts verified and connected. Verification codes are `123456`
  * unless a test sets another with {@see expectCode()}. A requested display name waits for
  * {@see approveDisplayName()}, and then applies at the next registration, as Meta's does.
+ * Local storage changes only while the number is deregistered.
  */
 final class PhoneNumberFake implements PhoneNumberContract
 {
@@ -51,6 +52,8 @@ final class PhoneNumberFake implements PhoneNumberContract
     private ?string $webhookOverride = null;
 
     private ?string $clientEncryptionKey = null;
+
+    private ?string $localStorageRegion = null;
 
     public function __construct(private readonly string $phoneNumberId = 'fake-phone-number')
     {
@@ -91,13 +94,9 @@ final class PhoneNumberFake implements PhoneNumberContract
         $this->verified = true;
     }
 
-    public function register(#[SensitiveParameter] string $pin, ?string $dataLocalizationRegion = null): void
+    public function register(#[SensitiveParameter] string $pin): void
     {
         Guard::sixDigits($pin, 'PIN');
-
-        if ($dataLocalizationRegion !== null && ! in_array($dataLocalizationRegion, PhoneNumber::DATA_LOCALIZATION_REGIONS, true)) {
-            throw InvalidRequest::invalid("data localization region [{$dataLocalizationRegion}]", 'is not supported');
-        }
 
         if (! $this->verified) {
             throw FakeErrors::invalidParameter('Verify the phone number before registering it.');
@@ -119,6 +118,20 @@ final class PhoneNumberFake implements PhoneNumberContract
     public function deregister(): void
     {
         $this->registered = false;
+    }
+
+    public function enableLocalStorage(string $region): void
+    {
+        if (! in_array($region, PhoneNumber::DATA_LOCALIZATION_REGIONS, true)) {
+            throw InvalidRequest::invalid("data localization region [{$region}]", 'must be one of '.implode(', ', PhoneNumber::DATA_LOCALIZATION_REGIONS));
+        }
+
+        $this->changeLocalStorage($region);
+    }
+
+    public function disableLocalStorage(): void
+    {
+        $this->changeLocalStorage(null);
     }
 
     public function setPin(#[SensitiveParameter] string $pin): void
@@ -250,8 +263,22 @@ final class PhoneNumberFake implements PhoneNumberContract
         Assert::assertSame($method, $this->codeRequestedBy, "No verification code was requested by {$method->value}.");
     }
 
+    public function assertLocalStorage(?string $region): void
+    {
+        Assert::assertSame($region, $this->localStorageRegion, 'The local storage region differs.');
+    }
+
     public function assertRegistered(): void
     {
         Assert::assertTrue($this->registered, 'The phone number is not registered.');
+    }
+
+    private function changeLocalStorage(?string $region): void
+    {
+        if ($this->registered) {
+            throw FakeErrors::invalidParameter('Deregister the phone number before changing its local storage.');
+        }
+
+        $this->localStorageRegion = $region;
     }
 }

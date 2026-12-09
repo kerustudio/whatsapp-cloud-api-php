@@ -77,22 +77,46 @@ final readonly class PhoneNumber implements PhoneNumberContract
 
     /**
      * Registers the verified number with Cloud API. The PIN is the number's two-step
-     * verification PIN, or becomes it when none is set. A region turns on local storage.
-     * Meta allows 10 registration requests per number in 72 hours.
+     * verification PIN, or becomes it when none is set. Meta allows 10 registration requests
+     * per number in 72 hours.
      */
-    public function register(#[SensitiveParameter] string $pin, ?string $dataLocalizationRegion = null): void
+    public function register(#[SensitiveParameter] string $pin): void
     {
-        $body = ['messaging_product' => 'whatsapp', 'pin' => Guard::sixDigits($pin, 'PIN')];
+        $this->transporter->request(Payload::post($this->phoneNumberId.'/register', [
+            'messaging_product' => 'whatsapp',
+            'pin' => Guard::sixDigits($pin, 'PIN'),
+        ]));
+    }
 
-        if ($dataLocalizationRegion !== null) {
-            if (! in_array($dataLocalizationRegion, self::DATA_LOCALIZATION_REGIONS, true)) {
-                throw InvalidRequest::invalid("data localization region [{$dataLocalizationRegion}]", 'must be one of '.implode(', ', self::DATA_LOCALIZATION_REGIONS));
-            }
-
-            $body['data_localization_region'] = $dataLocalizationRegion;
+    /**
+     * Keeps the number's message content at rest in one region. Meta changes local storage
+     * only while the number is unregistered.
+     *
+     * @see https://developers.facebook.com/documentation/business-messaging/whatsapp/local-storage
+     */
+    public function enableLocalStorage(string $region): void
+    {
+        if (! in_array($region, self::DATA_LOCALIZATION_REGIONS, true)) {
+            throw InvalidRequest::invalid("data localization region [{$region}]", 'must be one of '.implode(', ', self::DATA_LOCALIZATION_REGIONS));
         }
 
-        $this->transporter->request(Payload::post($this->phoneNumberId.'/register', $body));
+        $this->transporter->request(Payload::post($this->phoneNumberId.'/settings', ['storage_configuration' => [
+            'status' => 'IN_COUNTRY_STORAGE_ENABLED',
+            'data_localization_region' => $region,
+        ]]));
+    }
+
+    /**
+     * Stops keeping the number's message content in one region. Meta changes local storage
+     * only while the number is unregistered.
+     *
+     * @see https://developers.facebook.com/documentation/business-messaging/whatsapp/local-storage#disable-local-storage
+     */
+    public function disableLocalStorage(): void
+    {
+        $this->transporter->request(Payload::post($this->phoneNumberId.'/settings', ['storage_configuration' => [
+            'status' => 'IN_COUNTRY_STORAGE_DISABLED',
+        ]]));
     }
 
     /**

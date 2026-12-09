@@ -80,7 +80,7 @@ it('verifies, registers and deregisters as Meta documents', function (): void {
 
     $client->phoneNumber()->requestCode(CodeMethod::Sms, 'en_US');
     $client->phoneNumber()->verifyCode('000000');
-    $client->phoneNumber()->register('212834', 'CH');
+    $client->phoneNumber()->register('212834');
     $client->phoneNumber()->setPin('150954');
     $client->phoneNumber()->deregister();
 
@@ -91,10 +91,36 @@ it('verifies, registers and deregisters as Meta documents', function (): void {
         ->and($graph->request(1)->getUri()->getPath())->toBe('/v27.0/106540352242922/verify_code')
         ->and($graph->body(1))->toBe(['code' => '000000'])
         ->and($graph->request(2)->getUri()->getPath())->toBe('/v27.0/106540352242922/register')
-        ->and($graph->body(2))->toBe(['messaging_product' => 'whatsapp', 'pin' => '212834', 'data_localization_region' => 'CH'])
+        ->and($graph->body(2))->toBe(['messaging_product' => 'whatsapp', 'pin' => '212834'])
         ->and($graph->request(3)->getUri()->getPath())->toBe('/v27.0/106540352242922')
         ->and($graph->body(3))->toBe(['pin' => '150954'])
         ->and([$graph->request(4)->getMethod(), $graph->request(4)->getUri()->getPath()])->toBe(['POST', '/v27.0/106540352242922/deregister']);
+});
+
+it('turns local storage on and off through the settings, as Meta documents', function (): void {
+    [$client, $graph] = fakeGraph([graphJson(['success' => true]), graphJson(['success' => true])]);
+
+    $client->phoneNumber()->enableLocalStorage('BR');
+    $client->phoneNumber()->disableLocalStorage();
+
+    expect([$graph->request()->getMethod(), $graph->request()->getUri()->getPath()])->toBe(['POST', '/v27.0/106540352242922/settings'])
+        ->and($graph->body())->toBe(['storage_configuration' => ['status' => 'IN_COUNTRY_STORAGE_ENABLED', 'data_localization_region' => 'BR']])
+        ->and($graph->request(1)->getUri()->getPath())->toBe('/v27.0/106540352242922/settings')
+        ->and($graph->body(1))->toBe(['storage_configuration' => ['status' => 'IN_COUNTRY_STORAGE_DISABLED']]);
+});
+
+it('fakes local storage, which changes only while the number is unregistered', function (): void {
+    $number = (new ClientFake)->phoneNumber();
+
+    expect(fn () => $number->enableLocalStorage('DE'))->toThrow(GraphException::class, 'Deregister');
+
+    $number->deregister();
+    $number->enableLocalStorage('DE');
+    $number->assertLocalStorage('DE');
+    $number->disableLocalStorage();
+    $number->assertLocalStorage(null);
+
+    expect(fn () => $number->enableLocalStorage('US'))->toThrow(InvalidRequest::class, 'must be one of AU');
 });
 
 it('refuses PINs, codes and regions Meta would reject', function (Closure $call, string $message): void {
@@ -105,7 +131,7 @@ it('refuses PINs, codes and regions Meta would reject', function (Closure $call,
     'short pin' => [fn ($number) => $number->register('1234'), 'PIN must be 6 digits'],
     'letters in pin' => [fn ($number) => $number->setPin('12a456'), 'PIN must be 6 digits'],
     'code' => [fn ($number) => $number->verifyCode('12345'), 'verification code must be 6 digits'],
-    'region' => [fn ($number) => $number->register('123456', 'US'), 'must be one of AU'],
+    'region' => [fn ($number) => $number->enableLocalStorage('US'), 'must be one of AU'],
     'language' => [fn ($number) => $number->requestCode(CodeMethod::Voice, ''), 'language is empty'],
     'empty automation' => [fn ($number) => $number->configureAutomation(ConversationalAutomation::make()), 'changes nothing'],
 ]);

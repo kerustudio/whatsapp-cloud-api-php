@@ -135,6 +135,21 @@ $whatsapp->complianceInfo()->retrieve(); // null until given
 `EntityType::Other` takes a description as the fifth argument. Only `Other` and
 `Partnership` entities can state whether they are registered, with `->registered()`.
 
+## Local storage
+
+Local storage keeps a number's message content at rest in one country, for businesses
+with data residency rules. Meta changes it only while the number is unregistered, so turn
+it on before registering, or deregister first:
+
+```php
+$whatsapp->phoneNumber()->deregister();
+$whatsapp->phoneNumber()->enableLocalStorage('DE');
+$whatsapp->phoneNumber()->register($pin);
+```
+
+`PhoneNumber::DATA_LOCALIZATION_REGIONS` lists the country codes Meta accepts.
+`disableLocalStorage()` turns it off the same way.
+
 ## Payload encryption
 
 Payload encryption adds JWE on top of TLS. Message requests, their responses and message

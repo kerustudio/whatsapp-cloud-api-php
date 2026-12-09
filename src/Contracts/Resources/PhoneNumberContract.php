@@ -23,7 +23,11 @@ interface PhoneNumberContract
 
     public function verifyCode(string $code): void;
 
-    public function register(string $pin, ?string $dataLocalizationRegion = null): void;
+    public function register(string $pin): void;
+
+    public function enableLocalStorage(string $region): void;
+
+    public function disableLocalStorage(): void;
 
     public function deregister(): void;
 
