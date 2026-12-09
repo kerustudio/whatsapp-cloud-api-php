@@ -316,8 +316,8 @@ pub fn routes(whatsapp: &mut WhatsAppRouter) {
    `Flows::create()` and `updateJson()`. `RawComponent` covers NavigationList,
    ChipsSelector, CalendarPicker, ImageCarousel and the media pickers until modelled.
 8. Commerce and regional features: catalog and product messages, product templates, payments
-   (`order_details`, `order_status`), address messages, call permission requests. Done so
-   far: `Catalog`, `Product`, `ProductList` and `ProductCarousel` messages; catalog, single-
+   (`order_details`, `order_status`), address messages, call permission requests. **Done.**
+   `Catalog`, `Product`, `ProductList` and `ProductCarousel` messages; catalog, single-
    and multi-product templates and media and product card carousel templates, defined
    (`Header::product()`, `Button::catalog()`/`multiProduct()`/`singleProduct()`, `Card`,
    `Carousel`) and sent (`Parameter::product()`, `TemplateButton::catalog()`/`multiProduct()`,
@@ -340,6 +340,33 @@ pub fn routes(whatsapp: &mut WhatsAppRouter) {
    `paymentConfigurations()` lists, creates (gateway, with its OAuth link, or UPI handle),
    links data endpoints to and removes India's payment configurations, with
    `PaymentConfigurationUpdate` webhooks.
+9. Calling. **Done.** Call settings (call hours with holidays, the call button, SIP with key
+   exchange), starting, pre-accepting, accepting, rejecting and ending calls with SDP
+   offers and answers, recording and transcription, call links, the `calls` webhook,
+   voicemail announcements, template call buttons and the calling exceptions.
+10. The remaining webhook fields. **Done.** Every field Meta documents is parsed into a typed
+    update, except `account_settings_update` (see the known gaps).
+11. Analytics. **Done.** Messaging, pricing and call analytics, per-template and template
+    group analytics. Conversation analytics and the Flows Metrics API are retired by Meta.
+12. Template extras. **Done.** The template library, template groups, comparison,
+    archiving and migration between accounts.
+13. Marketing Messages. **Done.** Sends through the Marketing Messages API, onboarding,
+    creative optimizations per template or account, and max prices.
+14. Phone number and account extras. **Done.** Display names, the Official Business
+    Account, compliance information, the business account, payload encryption settings,
+    welcome sequences, QR codes and activities.
+15. The partner client. **Done.** Embedded Signup, customer business accounts and their
+    users, phone numbers, pre-verified numbers, multi-partner solutions, migrations, lines
+    of credit, Marketing Messages Lite onboarding and message history.
+
+## Known gaps
+
+- Interactive `product` replies, sent when a user sends a product from a business's catalog,
+  are documented in the interactive webhook reference but not modelled, so they arrive as
+  `UnknownMessage`.
+- The `account_settings_update` webhook field, which reports changes to a phone number's
+  calling settings, is documented in the call settings guide but not parsed.
+- `request_welcome` messages aren't in Meta's reference, so they arrive as `UnknownMessage`.
 
 ## Still to confirm against live traffic
 
@@ -357,9 +384,9 @@ pub fn routes(whatsapp: &mut WhatsAppRouter) {
   refused locally.
 - Blocking partial failures (139100): the HTTP status isn't documented; the result is read
   from the body whatever the status.
-- Whether sending to a BSUID is live: the docs said it would start in July 2026.
-- Interactive `product` replies, `call_permission_reply` and `request_welcome` arrive as
-  `UnknownMessage` until milestone 8 models them.
+- Sending to a BSUID: the business-scoped user ID page still says sending starts in July
+  2026, but its November 5, 2026 changelog documents the responses to such sends, so
+  sending is treated as live.
 - Reactions, location and Flows in groups: not listed as supported, so treated as unsupported.
 - Stickers in groups: Meta defines media as audio, document, image and video, so stickers are
   refused for groups.
@@ -407,7 +434,7 @@ pub fn routes(whatsapp: &mut WhatsAppRouter) {
   `VERIFIED` in the reference, so it is read in either case. The compliance reference writes
   "Other" and "Partnership" in its rules but upper case in its enum. Entity types are sent
   upper case and read in either case. Email addresses "under 128 characters" are held to
-  127. Activities document no date filter, so the roadmap's `since:` is not offered.
+  127. Activities document no date filter, so none is offered.
 - Payload encryption doc readings: Meta's guide page isn't served as Markdown, and the spec
   doesn't say which key encrypts a request or which JWE header fields are needed. So
   `sendEncrypted()` takes and returns the JWE as a string, and building it is left to a
@@ -507,8 +534,8 @@ pub fn routes(whatsapp: &mut WhatsAppRouter) {
   `close_time`, and their docs don't say whether a holiday means open or closed for those
   hours, so `holiday()` only passes the hours on. The settings sample sends
   `announcement_media_id` as a number; it is sent as a string, like every other media ID.
-  The `account_settings_update` webhook and the low pickup rate restrictions the
-  troubleshooting guide mentions aren't in the local docs, so they aren't parsed yet.
+  Low pickup rate warnings and enforcement arrive as `account_update` violations and as
+  restrictions in the call settings, which are both read.
 - The template call button send sample leaves out `index`, which every other template
   button has, so `TemplateButton::voiceCall()` sends it, defaulting to 0.
 - Account webhook readings: `business_capability_update` documents
