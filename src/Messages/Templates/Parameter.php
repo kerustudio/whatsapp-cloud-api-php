@@ -78,8 +78,8 @@ final readonly class Parameter
      */
     public static function location(float $latitude, float $longitude, ?string $name = null, ?string $address = null): self
     {
-        if ($latitude < -90 || $latitude > 90 || $longitude < -180 || $longitude > 180) {
-            throw InvalidMessage::invalid('location', "[{$latitude}, {$longitude}] is not a latitude and longitude");
+        if (! ($latitude >= -90 && $latitude <= 90 && $longitude >= -180 && $longitude <= 180)) {
+            throw InvalidMessage::invalid('location', sprintf('[%.15g, %.15g] is not a latitude and longitude', $latitude, $longitude));
         }
 
         return new self('location', ['location' => array_filter([
@@ -147,12 +147,17 @@ final readonly class Parameter
     }
 
     /**
-     * Writes a coordinate in plain decimal notation without losing digits, which a string
-     * cast would do past 14 significant digits.
+     * Writes a coordinate in plain decimal notation, as the shortest digits that read back as
+     * the same float. A string cast would cut them to 14 significant digits, and below 0.0001
+     * JSON uses an exponent, so those values are written to 14 decimal places instead.
      */
     private static function decimal(float $value): string
     {
-        $decimal = rtrim(rtrim(number_format($value, 14, '.', ''), '0'), '.');
+        $decimal = json_encode($value, JSON_THROW_ON_ERROR);
+
+        if (str_contains($decimal, 'e')) {
+            $decimal = rtrim(rtrim(number_format($value, 14, '.', ''), '0'), '.');
+        }
 
         return $decimal === '-0' ? '0' : $decimal;
     }

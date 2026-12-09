@@ -66,6 +66,7 @@ it('refuses incomplete or invalid messages', function (Closure $build): void {
     'ftp url' => [fn (): Media => Media::url('ftp://example.com/a.jpg')],
     'no coordinates' => [fn (): array => Location::to('16505551234')->toArray()],
     'impossible coordinates' => [fn (): Location => Location::make()->at(91, 0)],
+    'coordinates that are not numbers' => [fn (): Location => Location::make()->at(NAN, 0)],
 ])->throws(InvalidMessage::class);
 
 it('sends a message and reads the response', function (): void {

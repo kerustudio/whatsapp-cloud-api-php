@@ -93,7 +93,13 @@ it('writes coordinates without losing digits or using exponents', function (floa
     'whole number' => [12.0, '12'],
     'tiny value' => [0.0000001, '0.0000001'],
     'negative zero' => [-0.0, '0'],
+    'no float noise' => [-12.148981, '-12.148981'],
+    'shortest round trip' => [0.1 + 0.2, '0.30000000000000004'],
 ]);
+
+it('refuses coordinates that are not numbers', function (): void {
+    Parameter::location(NAN, 0);
+})->throws(InvalidMessage::class, 'is not a latitude and longitude');
 
 it('builds Meta\'s authentication template example', function (): void {
     expect(templateOf(Template::to('16505551234')->name('verification_code', 'en_US')->oneTimePassword('J$FpnYnP'))['components'])->toBe([

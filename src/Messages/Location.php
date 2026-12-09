@@ -18,8 +18,8 @@ final class Location extends Message
 
     public function at(float $latitude, float $longitude): self
     {
-        if ($latitude < -90 || $latitude > 90 || $longitude < -180 || $longitude > 180) {
-            throw InvalidMessage::invalid('location', "[{$latitude}, {$longitude}] is not a latitude and longitude");
+        if (! ($latitude >= -90 && $latitude <= 90 && $longitude >= -180 && $longitude <= 180)) {
+            throw InvalidMessage::invalid('location', sprintf('[%.15g, %.15g] is not a latitude and longitude', $latitude, $longitude));
         }
 
         $message = clone $this;
