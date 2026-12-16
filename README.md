@@ -300,9 +300,7 @@ composer install
 composer test        # Pint, Rector, PHPStan (level max) and Pest
 ```
 
-Every format the package sends or reads is checked against Meta's documentation, and
-where the documentation is unclear or contradicts itself, the choice made is recorded in
-[`docs/design.md`](docs/design.md).
+Every format the package sends or reads is checked against Meta's documentation.
 
 ## Security
 
