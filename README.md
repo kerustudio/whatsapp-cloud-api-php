@@ -4,6 +4,8 @@ A fluent, framework-agnostic client for Meta's WhatsApp Cloud API. Build message
 immutable builders that check Meta's rules before anything is sent, receive webhooks as
 typed objects, and route them to handlers.
 
+> An open-source community package by [Keru Studios](https://github.com/kerustudio), built on Meta's official WhatsApp Cloud API.
+
 ```php
 use KeruStudio\WhatsAppCloudApi\Messages\Text;
 use KeruStudio\WhatsAppCloudApi\WhatsApp;
@@ -311,3 +313,9 @@ rather than public issues.
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+## Disclaimer
+
+This is a community package, maintained by Keru Studios. It is not affiliated with,
+endorsed by or sponsored by Meta Platforms, Inc. WhatsApp and Meta are trademarks of Meta
+Platforms, Inc.
